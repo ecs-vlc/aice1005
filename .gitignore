@@ -314,3 +314,9 @@ TSWLatexianTemp*
 #*Notes.bib
 
 *.o
+
+# Spreadsheets are not versioned: they are downloaded or generated, and they
+# often carry personal data (staff details, student numbers, attendance QR
+# links). Add an explicit exception if a particular file really is source.
+*.csv
+*.tsv
