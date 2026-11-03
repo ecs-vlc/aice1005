@@ -1,0 +1,32 @@
+%!PS
+%%BoundingBox: 99 498 457 702 
+%%Creator: MetaPost
+%%CreationDate: 2006.01.09:1102
+%%Pages: 1
+%%EndProlog
+%%Page: 1 1
+ 0.53 0.81 1 setrgbcolor 0 1.8 dtransform truncate idtransform setlinewidth pop
+ [] 0 setdash 0 setlinejoin 10 setmiterlimit
+newpath 413.45999 583.2 moveto
+413.45999 585.80984 412.42308 588.31248 410.57777 590.15778 curveto
+408.73248 592.00308 406.22984 593.04 403.62 593.04 curveto
+401.01015 593.04 398.5075 592.00308 396.66222 590.15778 curveto
+394.81691 588.31248 393.78 585.80984 393.78 583.2 curveto
+393.78 580.59015 394.81691 578.08751 396.66222 576.24222 curveto
+398.5075 574.39691 401.01015 573.36 403.62 573.36 curveto
+406.22984 573.36 408.73248 574.39691 410.57777 576.24222 curveto
+412.42308 578.08751 413.45999 580.59015 413.45999 583.2 curveto closepath
+ stroke
+ 0 setlinecap
+newpath 384.72 605.28 moveto
+396.9 593.1 lineto stroke
+newpath 388.97578 597.36684 moveto
+396.9 593.1 lineto
+392.63316 601.02422 lineto
+ closepath fill
+newpath 388.97578 597.36684 moveto
+396.9 593.1 lineto
+392.63316 601.02422 lineto
+ closepath stroke
+showpage
+%%EOF

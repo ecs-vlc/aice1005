@@ -1,4 +1,7 @@
-%Master File:lectures.tex
+%% Standalone lecture -- build with:  pdflatex -shell-escape generics
+\input{preamble}
+
+\begin{document}
 
 \lesson{Make it Generic}
 \vspace*{-2cm}
@@ -676,3 +679,5 @@ public static <T> void copy(List<? super T> dest, List<? extends T> src)
   \end{itemize}
 \end{PauseHighLight}
 \end{slide}
+
+\end{document}

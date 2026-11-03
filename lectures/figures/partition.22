@@ -1,0 +1,44 @@
+%!PS
+%%BoundingBox: -2 -21 229 49 
+%%Creator: MetaPost
+%%CreationDate: 2003.05.15:0635
+%%Pages: 1
+%*Font: cmr10 9.96265 9.96265 34:90000000000004
+%%EndProlog
+%%Page: 1 1
+ 1 setgray 0 0.5 dtransform truncate idtransform setlinewidth pop [] 0 setdash
+ 1 setlinejoin 10 setmiterlimit
+newpath -1.4174 -19.84239 moveto
+-1.4174 48.1888 lineto
+228.18864 48.1888 lineto
+228.18864 -19.84239 lineto
+ closepath stroke
+ 1 0.6 0.6 setrgbcolor
+newpath 85.03922 0 moveto
+85.03922 14.1732 lineto
+99.21242 14.1732 lineto
+99.21242 0 lineto
+ closepath fill
+ 0 setgray
+newpath 85.03922 0 moveto
+85.03922 14.1732 lineto
+99.21242 14.1732 lineto
+99.21242 0 lineto
+ closepath stroke
+87.14449 3.87642 moveto
+(47) cmr10 9.96265 fshow
+ 1 setgray
+newpath 85.03922 -1.4174 moveto
+85.03922 -18.4252 lineto
+99.21242 -18.4252 lineto
+99.21242 -1.4174 lineto
+ closepath fill
+ 0 setgray
+newpath 106.29903 -1.4174 moveto
+104.17313 -5.66919 lineto
+108.42493 -5.66919 lineto
+ closepath fill
+104.91533 -14.6654 moveto
+(i) cmr10 9.96265 fshow
+showpage
+%%EOF

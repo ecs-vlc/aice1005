@@ -1,0 +1,178 @@
+%!PS
+%%BoundingBox: 207 536 605 705 
+%%Creator: MetaPost
+%%CreationDate: 2006.01.20:1716
+%%Pages: 1
+%*Font: ptmr8r 16.13943 9.96265 30:c000000000007f
+%*Font: pcrr8r 16.13943 9.96265 30:c
+%%EndProlog
+%%Page: 1 1
+ 0 0.9 dtransform truncate idtransform setlinewidth pop [] 0 setdash
+ 0 setlinecap 0 setlinejoin 10 setmiterlimit
+newpath 531 697.5 moveto
+558 697.5 lineto stroke
+newpath 551.0151 695.75375 moveto
+558 697.5 lineto
+551.0151 699.24625 lineto
+ closepath fill
+newpath 551.0151 695.75375 moveto
+558 697.5 lineto
+551.0151 699.24625 lineto
+ closepath stroke
+newpath 531 679.5 moveto
+558 679.5 lineto stroke
+newpath 551.0151 677.75375 moveto
+558 679.5 lineto
+551.0151 681.24625 lineto
+ closepath fill
+newpath 551.0151 677.75375 moveto
+558 679.5 lineto
+551.0151 681.24625 lineto
+ closepath stroke
+newpath 531 661.5 moveto
+558 661.5 lineto stroke
+newpath 551.0151 659.75375 moveto
+558 661.5 lineto
+551.0151 663.24625 lineto
+ closepath fill
+newpath 551.0151 659.75375 moveto
+558 661.5 lineto
+551.0151 663.24625 lineto
+ closepath stroke
+newpath 531 643.5 moveto
+558 643.5 lineto stroke
+newpath 551.0151 641.75375 moveto
+558 643.5 lineto
+551.0151 645.24625 lineto
+ closepath fill
+newpath 551.0151 641.75375 moveto
+558 643.5 lineto
+551.0151 645.24625 lineto
+ closepath stroke
+newpath 531 607.5 moveto
+558 607.5 lineto stroke
+newpath 551.0151 605.75375 moveto
+558 607.5 lineto
+551.0151 609.24625 lineto
+ closepath fill
+newpath 551.0151 605.75375 moveto
+558 607.5 lineto
+551.0151 609.24625 lineto
+ closepath stroke
+newpath 531 589.5 moveto
+558 589.5 lineto stroke
+newpath 551.0151 587.75375 moveto
+558 589.5 lineto
+551.0151 591.24625 lineto
+ closepath fill
+newpath 551.0151 587.75375 moveto
+558 589.5 lineto
+551.0151 591.24625 lineto
+ closepath stroke
+newpath 531 625.5 moveto
+558 625.5 lineto stroke
+newpath 551.0151 623.75375 moveto
+558 625.5 lineto
+551.0151 627.24625 lineto
+ closepath fill
+newpath 551.0151 623.75375 moveto
+558 625.5 lineto
+551.0151 627.24625 lineto
+ closepath stroke
+517.5 603 moveto
+(f) ptmr8r 16.13943 fshow
+517.5 621.1291 moveto
+(e) ptmr8r 16.13943 fshow
+517.5 639.1291 moveto
+(d) ptmr8r 16.13943 fshow
+517.5 657.1291 moveto
+(c) ptmr8r 16.13943 fshow
+517.5 675.1291 moveto
+(b) ptmr8r 16.13943 fshow
+517.5 693.1291 moveto
+(a) ptmr8r 16.13943 fshow
+517.5 588.5184 moveto
+(g) ptmr8r 16.13943 fshow
+571.5 693.2017 moveto
+(00) ptmr8r 16.13943 fshow
+571.5 675.2017 moveto
+(01) ptmr8r 16.13943 fshow
+571.5 657.2017 moveto
+(10) ptmr8r 16.13943 fshow
+571.5 639.2017 moveto
+(1100) ptmr8r 16.13943 fshow
+571.5 621.2017 moveto
+(1101) ptmr8r 16.13943 fshow
+571.5 603.2017 moveto
+(1110) ptmr8r 16.13943 fshow
+571.5 585 moveto
+(1111) ptmr8r 16.13943 fshow
+ 0 1.8 dtransform truncate idtransform setlinewidth pop
+newpath 288 702 moveto
+234 684 lineto stroke
+newpath 288 702 moveto
+342 684 lineto stroke
+newpath 234 684 moveto
+216 666 lineto stroke
+newpath 234 684 moveto
+252 666 lineto stroke
+newpath 342 684 moveto
+306 666 lineto stroke
+newpath 342 684 moveto
+378 666 lineto stroke
+newpath 373.5 666 moveto
+342 648 lineto stroke
+newpath 378 666 moveto
+418.5 648 lineto stroke
+newpath 342 648 moveto
+319.5 630 lineto stroke
+newpath 342 648 moveto
+364.5 630 lineto stroke
+newpath 418.5 648 moveto
+396 630 lineto stroke
+newpath 414 648 moveto
+436.5 630 lineto stroke
+252 652.6291 moveto
+(b) ptmr8r 16.13943 fshow
+301.5 652.6291 moveto
+(c) ptmr8r 16.13943 fshow
+310.5 616.6291 moveto
+(d) ptmr8r 16.13943 fshow
+364.5 616.6291 moveto
+(e) ptmr8r 16.13943 fshow
+391.5 612 moveto
+(f) ptmr8r 16.13943 fshow
+211.5 652.6291 moveto
+(a) ptmr8r 16.13943 fshow
+436.5 620.0184 moveto
+(g) ptmr8r 16.13943 fshow
+ 1 0 0 setrgbcolor
+216 675.2017 moveto
+(0) ptmr8r 16.13943 fshow
+306 675.2017 moveto
+(0) ptmr8r 16.13943 fshow
+319.5 639.2017 moveto
+(0) ptmr8r 16.13943 fshow
+346.5 657.2017 moveto
+(0) ptmr8r 16.13943 fshow
+391.5 639.2017 moveto
+(0) ptmr8r 16.13943 fshow
+247.5 675 moveto
+(1) ptmr8r 16.13943 fshow
+360 679.5 moveto
+(1) ptmr8r 16.13943 fshow
+396 657 moveto
+(1) ptmr8r 16.13943 fshow
+360 634.5 moveto
+(1) ptmr8r 16.13943 fshow
+436.5 634.5 moveto
+(1) ptmr8r 16.13943 fshow
+319.5 693 moveto
+(1) ptmr8r 16.13943 fshow
+243 693.2017 moveto
+(0) ptmr8r 16.13943 fshow
+ 0 setgray
+207 576.2663 moveto
+(01001111111111011100) pcrr8r 16.13943 fshow
+showpage
+%%EOF

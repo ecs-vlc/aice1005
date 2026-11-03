@@ -1,3 +1,4 @@
+settings.outformat="pdf";
 size(540,0);
 
 int N=1000;

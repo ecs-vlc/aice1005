@@ -1,0 +1,62 @@
+%!PS
+%%BoundingBox: 99 498 457 702 
+%%Creator: MetaPost
+%%CreationDate: 2006.01.09:1102
+%%Pages: 1
+%*Font: ptmr8r 16.13943 9.96265 30:f7c
+%%EndProlog
+%%Page: 1 1
+ 0 1.8 dtransform truncate idtransform setlinewidth pop [] 0 setdash
+ 0 setlinecap 0 setlinejoin 10 setmiterlimit
+newpath 319.5 679.5 moveto
+270 661.5 lineto stroke
+newpath 243 652.5 moveto
+184.5 630 lineto stroke
+newpath 157.5 607.5 moveto
+144 594 lineto stroke
+newpath 180 607.5 moveto
+193.5 594 lineto stroke
+newpath 198 571.5 moveto
+189 558 lineto stroke
+newpath 207 571.5 moveto
+216 558 lineto stroke
+newpath 238.5 535.5 moveto
+247.5 522 lineto stroke
+newpath 409.5 643.5 moveto
+391.5 630 lineto stroke
+newpath 373.5 607.5 moveto
+355.5 594 lineto stroke
+newpath 391.5 607.5 moveto
+405 594 lineto stroke
+newpath 355.5 571.5 moveto
+369 558 lineto stroke
+newpath 342 679.5 moveto
+400.5 661.5 lineto stroke
+162 612.2017 moveto
+(25) ptmr8r 16.13943 fshow
+175.5 540.2017 moveto
+(28) ptmr8r 16.13943 fshow
+220.5 540.2017 moveto
+(32) ptmr8r 16.13943 fshow
+243 504.2017 moveto
+(36) ptmr8r 16.13943 fshow
+193.5 576.2017 moveto
+(30) ptmr8r 16.13943 fshow
+247.5 648.2017 moveto
+(37) ptmr8r 16.13943 fshow
+409.5 648.2017 moveto
+(75) ptmr8r 16.13943 fshow
+373.5 612.2017 moveto
+(61) ptmr8r 16.13943 fshow
+346.5 576.2017 moveto
+(53) ptmr8r 16.13943 fshow
+396 576.2017 moveto
+(68) ptmr8r 16.13943 fshow
+364.5 540.3309 moveto
+(59) ptmr8r 16.13943 fshow
+130.5 576.2017 moveto
+(15) ptmr8r 16.13943 fshow
+324 684.2017 moveto
+(50) ptmr8r 16.13943 fshow
+showpage
+%%EOF

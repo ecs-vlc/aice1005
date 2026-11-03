@@ -99,9 +99,11 @@ for(int i=0; i<N; i+=1) {
   label(partial_tour, "\small "+string(i), city[i]+(1,0), E, red);
 }
 
-string fn = "greedy_" + string(picno) + ".eps";
+string fn = "greedy_" + string(picno);
 picno += 1;
 add(partial_tour);
+// reserve the space of the later "length" label so every frame is the same size
+label("length = "+string(100.0,5), (40,130), E, invisible);
 shipout(fn);
 erase();
 

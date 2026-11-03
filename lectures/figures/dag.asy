@@ -1,3 +1,4 @@
+settings.outformat="pdf";
 size(300,0);
 
 import generateGraph;

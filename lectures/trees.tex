@@ -1,4 +1,7 @@
-%Master File:lectures.tex
+%% Standalone lecture -- build with:  pdflatex -shell-escape trees
+\input{preamble}
+
+\begin{document}
 
 \lesson{Make Friends with Trees}
  
@@ -506,9 +509,9 @@ public:
 \section[-1]{Tree in Action}
 \pb\pause
 \begin{center}
-  \includegraphics[width=0.9\linewidth]{binarytree-add0.eps}\mypl{1}
+  \includegraphics[width=0.9\linewidth]{binarytree-add0}\mypl{1}
   \multido{\ia=1+1,\ib=2+1}{19}{%
-    \llap{\includegraphics[width=0.9\linewidth]{binarytree-add\ia.eps}}\mypl{\ib}}
+    \llap{\includegraphics[width=0.9\linewidth]{binarytree-add\ia}}\mypl{\ib}}
 \end{center}
 \end{slide}
 
@@ -542,7 +545,7 @@ public:
 \section{Hamlet}
 
 \begin{center}
-  \includegraphics[width=\linewidth]{hamlet.eps}
+  \includegraphics[width=\linewidth]{hamlet}
 \end{center}
 \end{slide}
 
@@ -659,3 +662,5 @@ private:
   \end{itemize}
 \end{PauseHighLight}
 \end{slide}
+
+\end{document}

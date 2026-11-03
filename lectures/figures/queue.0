@@ -1,0 +1,39 @@
+%!PS
+%%BoundingBox: 25 610 578 708 
+%%Creator: MetaPost
+%%CreationDate: 2005.12.05:1643
+%%Pages: 1
+%*Font: ptmr8r 16.13943 9.96265 41:f8
+%%EndProlog
+%%Page: 1 1
+ 0 1.8 dtransform truncate idtransform setlinewidth pop [] 0 setdash
+ 0 setlinecap 0 setlinejoin 10 setmiterlimit
+newpath 180 684 moveto
+432 684 lineto stroke
+newpath 180 666 moveto
+432 666 lineto stroke
+ 1.8 0 dtransform exch truncate exch idtransform pop setlinewidth
+newpath 234 684 moveto
+234 666 lineto stroke
+newpath 270 684 moveto
+270 666 lineto stroke
+newpath 306 684 moveto
+306 666 lineto stroke
+newpath 342 684 moveto
+342 666 lineto stroke
+newpath 378 684 moveto
+378 666 lineto stroke
+newpath 414 684 moveto
+414 666 lineto stroke
+387 670.5 moveto
+(A) ptmr8r 16.13943 fshow
+319.5 670.7017 moveto
+(C) ptmr8r 16.13943 fshow
+283.5 670.5 moveto
+(D) ptmr8r 16.13943 fshow
+247.5 670.5 moveto
+(E) ptmr8r 16.13943 fshow
+355.5 670.5 moveto
+(B) ptmr8r 16.13943 fshow
+showpage
+%%EOF

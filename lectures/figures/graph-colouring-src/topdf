@@ -1,0 +1,10 @@
+#! /bin/bash
+
+files=`ls ${1}_*.eps`
+for f in $files; do
+    if /usr/bin/epstopdf $f; then
+      echo "converted $f"
+    else
+      echo "error converting $f"
+    fi
+done

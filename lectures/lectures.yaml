@@ -1,0 +1,127 @@
+# Single source of truth for the lecture list.
+#
+# Three plain lists -- move an id between them to change what gets built.
+#   lectures        in the course this year; built and published
+#   draft_lectures  source exists, not scheduled this year
+#   old_lectures    retired or never written; ignored by every script
+#
+# Order within `lectures` is the order of the course, and also sets the
+# "Lesson N:" number on each title slide (see lesson_numbers.tex).
+
+course: "AICE1005: Algorithms and Analysis"
+
+site_dir: ../site
+
+tutorial_every: 4
+
+
+# ---------------------------------------------------------------------------
+# Sample code published with a lecture (replaces old_lectures/subsidiary.yml).
+# lecturehtml copies each file from code_dir to <site_dir>/code/<id>/ and
+# lists it under the lecture as "label: file".
+# ---------------------------------------------------------------------------
+code_dir: code
+
+code:
+  practical_cpp:
+    "driver file": main1.cc
+    "header file": array1.h
+    "code file": array1.cc
+  practical_cpp_2:
+    "driver file": main2.cc
+    "header file": array2.h
+  arrays:
+    "driver file": main3.cc
+    "header file": array3.h
+  cpp101:
+    "header file": sos.h
+    "code file": sos.cc
+    "python code": sos.py
+  links:
+    "driver file": linkedList.cc
+    "header file": mylist.h
+  trees:
+    "driver file": binary_tree_driver.cc
+    "header file": binary_tree.h
+  heaps:
+    "driver file": priority_queue.cc
+    "header file": heapPQ.h
+  set_algorithms:
+    "disjointedSet code": disjointSet.cc
+    "fastSet code": fastSet.cc
+
+
+lectures:
+  - use_dsa
+  - time_complexity
+  - declare_intentions
+  - cpp101
+  - arrays
+  - links
+  - iterators
+  - recurse
+  - trees
+  - balanced_trees
+  - multiway_trees
+  - hashes
+  - heaps
+  - set_algorithms
+  - analysis
+  - sort
+  - graphs
+  - traversal
+  - graph_algorithms
+  - search
+  - dynamic_programming
+  - file_compression
+  - np
+  - optimisation
+  - linearprog
+  - simplex
+  - strategies
+  - numerics
+  - bigO
+  - quiz
+
+
+draft_lectures:
+  - practical_cpp
+  - practical_cpp_2
+  - practical_cpp_3
+  - generics
+  - patterns
+  - games
+  - others
+  - stringology
+
+
+old_lectures: []
+
+
+# ---------------------------------------------------------------------------
+# Timetable. THESE ARE LAST YEAR'S SLOTS -- the 2026 timetable is not agreed yet.
+# Retype day/time/location from the timetabling system before semester 2.
+#
+#   type: lecture   consumes the next lecture from `lectures:` above
+#         tutorial  fixed label, consumes nothing
+#         lab       fixed label; add `weeks: [2, 4, 6]` if not every week
+#
+# teaching_weeks is always 12; break weeks do not count towards it.
+# ---------------------------------------------------------------------------
+timetable:
+  year: "2025-26"
+  term_start: 2026-01-26      # <-- CHECK: last year's date
+  teaching_weeks: 12
+  startweek: 1
+
+  slots:
+    - {day: Mon, time: "16:00", location: "02/1089", type: lecture}
+    - {day: Thu, time: "12:00", location: "02/1039", type: lecture}
+    - {day: Thu, time: "14:00", location: "AICE Lab", type: lab}
+    - {day: Fri, time: "14:00", location: "35/1005", type: lecture}
+
+  breaks:
+    - {start: 2026-03-23, end: 2026-04-17, name: "Easter"}
+
+  bank_holidays:
+    - 2026-05-04

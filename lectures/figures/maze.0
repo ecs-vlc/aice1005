@@ -1,0 +1,159 @@
+%!PS
+%%BoundingBox: -4 -4 75 145 
+%%Creator: MetaPost
+%%CreationDate: 2003.05.15:0635
+%%Pages: 1
+%*Font: cmr10 9.96265 9.96265 30:ffc
+%%EndProlog
+%%Page: 1 1
+ 1 setgray 0 0.5 dtransform truncate idtransform setlinewidth pop [] 0 setdash
+ 1 setlinejoin 10 setmiterlimit
+newpath -3 -3 moveto
+-3 144.73203 lineto
+73.86601 144.73203 lineto
+73.86601 -3 lineto
+ closepath stroke
+ 0 setgray 0.5 0 dtransform exch truncate exch idtransform pop setlinewidth
+ 1 setlinecap
+newpath 0 0 moveto
+0 141.73203 lineto stroke
+newpath 14.1732 0 moveto
+14.1732 141.73203 lineto stroke
+newpath 28.3464 0 moveto
+28.3464 141.73203 lineto stroke
+newpath 42.5196 0 moveto
+42.5196 141.73203 lineto stroke
+newpath 56.69281 0 moveto
+56.69281 141.73203 lineto stroke
+newpath 70.86601 0 moveto
+70.86601 141.73203 lineto stroke
+ 0 0.5 dtransform truncate idtransform setlinewidth pop
+newpath 0 0 moveto
+70.86601 0 lineto stroke
+newpath 0 14.1732 moveto
+70.86601 14.1732 lineto stroke
+newpath 0 28.3464 moveto
+70.86601 28.3464 lineto stroke
+newpath 0 42.5196 moveto
+70.86601 42.5196 lineto stroke
+newpath 0 56.69281 moveto
+70.86601 56.69281 lineto stroke
+newpath 0 70.86601 moveto
+70.86601 70.86601 lineto stroke
+newpath 0 85.03922 moveto
+70.86601 85.03922 lineto stroke
+newpath 0 99.21242 moveto
+70.86601 99.21242 lineto stroke
+newpath 0 113.38562 moveto
+70.86601 113.38562 lineto stroke
+newpath 0 127.55882 moveto
+70.86601 127.55882 lineto stroke
+newpath 0 141.73203 moveto
+70.86601 141.73203 lineto stroke
+4.59593 131.43524 moveto
+(0) cmr10 9.96265 fshow
+18.76913 131.43524 moveto
+(1) cmr10 9.96265 fshow
+32.94234 131.43524 moveto
+(2) cmr10 9.96265 fshow
+47.11554 131.43524 moveto
+(3) cmr10 9.96265 fshow
+61.28874 131.43524 moveto
+(4) cmr10 9.96265 fshow
+4.59593 117.26204 moveto
+(5) cmr10 9.96265 fshow
+18.76913 117.26204 moveto
+(6) cmr10 9.96265 fshow
+32.94234 117.26204 moveto
+(7) cmr10 9.96265 fshow
+47.11554 117.26204 moveto
+(8) cmr10 9.96265 fshow
+61.28874 117.26204 moveto
+(9) cmr10 9.96265 fshow
+2.10527 103.08884 moveto
+(10) cmr10 9.96265 fshow
+16.27847 103.08884 moveto
+(11) cmr10 9.96265 fshow
+30.45168 103.08884 moveto
+(12) cmr10 9.96265 fshow
+44.62488 103.08884 moveto
+(13) cmr10 9.96265 fshow
+58.79808 103.08884 moveto
+(14) cmr10 9.96265 fshow
+2.10527 88.91563 moveto
+(15) cmr10 9.96265 fshow
+16.27847 88.91563 moveto
+(16) cmr10 9.96265 fshow
+30.45168 88.91563 moveto
+(17) cmr10 9.96265 fshow
+44.62488 88.91563 moveto
+(18) cmr10 9.96265 fshow
+58.79808 88.91563 moveto
+(19) cmr10 9.96265 fshow
+2.10527 74.74243 moveto
+(20) cmr10 9.96265 fshow
+16.27847 74.74243 moveto
+(21) cmr10 9.96265 fshow
+30.45168 74.74243 moveto
+(22) cmr10 9.96265 fshow
+44.62488 74.74243 moveto
+(23) cmr10 9.96265 fshow
+58.79808 74.74243 moveto
+(24) cmr10 9.96265 fshow
+2.10527 60.56923 moveto
+(25) cmr10 9.96265 fshow
+16.27847 60.56923 moveto
+(26) cmr10 9.96265 fshow
+30.45168 60.56923 moveto
+(27) cmr10 9.96265 fshow
+44.62488 60.56923 moveto
+(28) cmr10 9.96265 fshow
+58.79808 60.56923 moveto
+(29) cmr10 9.96265 fshow
+2.10527 46.39603 moveto
+(30) cmr10 9.96265 fshow
+16.27847 46.39603 moveto
+(31) cmr10 9.96265 fshow
+30.45168 46.39603 moveto
+(32) cmr10 9.96265 fshow
+44.62488 46.39603 moveto
+(33) cmr10 9.96265 fshow
+58.79808 46.39603 moveto
+(34) cmr10 9.96265 fshow
+2.10527 32.22282 moveto
+(35) cmr10 9.96265 fshow
+16.27847 32.22282 moveto
+(36) cmr10 9.96265 fshow
+30.45168 32.22282 moveto
+(37) cmr10 9.96265 fshow
+44.62488 32.22282 moveto
+(38) cmr10 9.96265 fshow
+58.79808 32.22282 moveto
+(39) cmr10 9.96265 fshow
+2.10527 18.04962 moveto
+(40) cmr10 9.96265 fshow
+16.27847 18.04962 moveto
+(41) cmr10 9.96265 fshow
+30.45168 18.04962 moveto
+(42) cmr10 9.96265 fshow
+44.62488 18.04962 moveto
+(43) cmr10 9.96265 fshow
+58.79808 18.04962 moveto
+(44) cmr10 9.96265 fshow
+2.10527 3.87642 moveto
+(45) cmr10 9.96265 fshow
+16.27847 3.87642 moveto
+(46) cmr10 9.96265 fshow
+30.45168 3.87642 moveto
+(47) cmr10 9.96265 fshow
+44.62488 3.87642 moveto
+(48) cmr10 9.96265 fshow
+58.79808 3.87642 moveto
+(49) cmr10 9.96265 fshow
+ 1 setgray 2 0 dtransform exch truncate exch idtransform pop setlinewidth
+newpath 0 128.80882 moveto
+0 140.48203 lineto stroke
+newpath 70.86601 1.25 moveto
+70.86601 12.9232 lineto stroke
+showpage
+%%EOF

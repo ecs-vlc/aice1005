@@ -1,0 +1,36 @@
+%% Shared preamble for standalone lecture files (AICE1005 Algorithms and Analysis).
+%%
+%% Each lecture begins with \input{preamble} and compiles on its own:
+%%     pdflatex -shell-escape <lecture>
+%% The lecture list lives in lectures.yaml, not in a master lectures.tex.
+
+\documentclass[25pt,landscape,footrule]{foils}
+\input{macros_gen}
+\backgroundsetup{contents={}}
+
+\usepackage{ifthen}
+\usepackage{pdf14}
+
+
+\graphicspath{ {figures/} }
+
+
+\date{}
+
+\newcounter{lessoncnt}
+\newcommand{\lesson}[1]{\setcounter{page}{1}\foilhead{Algorithms and Analysis\\%
+\vfill
+\textcolor{red}{
+\begin{description}
+\item[Lesson \arabic{lessoncnt}:] \textit{#1}
+\end{description}}
+\vfill}}
+
+%% Lesson numbering. There is no \lecture{} wrapper to step a counter
+%% any more, so the number comes from the lecture's position in
+%% lectures.yaml. lesson_numbers.tex is generated -- do not edit it.
+\InputIfFileExists{lesson_numbers}{}{}
+\AtBeginDocument{%
+  \ifcsname lessonnum@\jobname\endcsname
+    \setcounter{lessoncnt}{\csname lessonnum@\jobname\endcsname}%
+  \fi}

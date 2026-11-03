@@ -1,9 +1,11 @@
+settings.outformat="pdf";
 size(340,0);
 
 int piccnt = 0;
 void out()
 {
-  draw((-0.6,-0.5)--(3.6,-0.5)--(3.6,0.5)--(-0.6,0.5)--cycle, white);
+  // invisible box fixes every frame at the same size; labels reach past 0.5
+  draw((-0.6,-0.52)--(3.6,-0.52)--(3.6,0.52)--(-0.6,0.52)--cycle, invisible);
   string fn = "littleomega-" + string(piccnt);
   piccnt += 1;
   shipout(fn);

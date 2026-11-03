@@ -1,0 +1,54 @@
+%!PS
+%%BoundingBox: -60 -4 257 145 
+%%Creator: MetaPost
+%%CreationDate: 2003.05.15:0635
+%%Pages: 1
+%*Font: cmr10 9.96265 9.96265 32:81000000000000281
+%%EndProlog
+%%Page: 1 1
+ 1 setgray 0 0.5 dtransform truncate idtransform setlinewidth pop [] 0 setdash
+ 1 setlinejoin 10 setmiterlimit
+newpath -59.69281 -3 moveto
+-59.69281 144.73203 lineto
+256.53505 144.73203 lineto
+256.53505 -3 lineto
+ closepath stroke
+newpath -39.5196 0 moveto
+-39.5196 141.73203 lineto
+4 141.73203 lineto
+4 0 lineto
+ closepath fill
+newpath -54.69281 12.7558 moveto
+-54.69281 1.4174 lineto
+-44.5196 1.4174 lineto
+-44.5196 12.7558 lineto
+ closepath fill
+newpath 86.45662 2.1259 moveto
+111.96822 2.1259 lineto
+111.96822 12.0473 lineto
+86.45662 12.0473 lineto
+ closepath fill
+ 0 setgray 0 4 dtransform truncate idtransform setlinewidth pop 1 setlinecap
+newpath 99.21242 7.08661 moveto 0 0 rlineto stroke
+ 0 0.5 dtransform truncate idtransform setlinewidth pop
+newpath 99.21242 7.08661 moveto
+127.55882 7.08661 lineto stroke
+newpath 123.86327 5.55582 moveto
+127.55882 7.08661 lineto
+123.86327 8.6174 lineto
+ closepath
+gsave fill grestore stroke
+newpath 127.55882 1.4174 moveto
+184.25163 1.4174 lineto
+184.25163 12.7558 lineto
+127.55882 12.7558 lineto
+ closepath stroke
+ 0.5 0 dtransform exch truncate exch idtransform pop setlinewidth
+newpath 155.90523 1.4174 moveto
+155.90523 12.7558 lineto stroke
+161.7762 3.62735 moveto
+(null) cmr10 9.96265 fshow
+136.75069 3.8764 moveto
+(29) cmr10 9.96265 fshow
+showpage
+%%EOF

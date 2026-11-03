@@ -1,0 +1,32 @@
+%!PS
+%%BoundingBox: 58 463 707 756 
+%%Creator: MetaPost
+%%CreationDate: 2005.12.05:1544
+%%Pages: 1
+%*Font: ptmr8r 16.13943 9.96265 28:f115000000000000000000000000000004
+%%EndProlog
+%%Page: 1 1
+67.5 745.389 moveto
+(\() ptmr8r 16.13943 fshow
+72.8744 745.389 moveto
+(\() ptmr8r 16.13943 fshow
+78.2489 745.389 moveto
+(\() ptmr8r 16.13943 fshow
+83.6233 745.389 moveto
+(7+) ptmr8r 16.13943 fshow
+100.7957 745.389 moveto
+(3\)) ptmr8r 16.13943 fshow
+114.2399 745.389 moveto
+(/) ptmr8r 16.13943 fshow
+118.7266 745.389 moveto
+(5\)) ptmr8r 16.13943 fshow
+132.1708 745.389 moveto
+(*\() ptmr8r 16.13943 fshow
+145.615 745.389 moveto
+(7\255) ptmr8r 16.13943 fshow
+159.0591 745.389 moveto
+(5\)) ptmr8r 16.13943 fshow
+172.5033 745.389 moveto
+(\)) ptmr8r 16.13943 fshow
+showpage
+%%EOF

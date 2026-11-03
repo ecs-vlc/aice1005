@@ -1,11 +1,15 @@
-%Master File:lectures.tex
+%% Standalone lecture -- build with:  pdflatex -shell-escape optimisation
+\input{preamble}
+
+\begin{document}
+
 \renewcommand{\class}[1]{\textsf{#1}}
 
 \lesson{Settle For Good Solutions}
 
 \vspace{-2cm}
 \begin{center}
-  \includegraphics[height=10cm]{\figs/GAroulette/GAroulette}
+  \includegraphics[height=10cm]{GAroulette}
 \end{center}
 \keywords{neighbourhood search, heuristics, simulated annealing,
   GA}
@@ -26,7 +30,7 @@
    \end{enumerate}
 \end{minipage}\hfill
 \begin{minipage}{10cm}
-  \includegraphics[width=10cm]{\figs/GAroulette/GAroulette}
+  \includegraphics[width=10cm]{GAroulette}
 \end{minipage}
 \end{slide}
 \addtocounter{outlineitem}{1}
@@ -162,7 +166,7 @@
     algorithm but tends to find better quality solutions\pause
   \item However, it will often get stuck
   \begin{center}
-    \includegraphics[height=8cm]{\figs/twopeaks}\pause
+    \includegraphics[height=8cm]{twopeaks}\pause
   \end{center}
   \end{itemize}
 \end{PauseHighLight}
@@ -362,8 +366,8 @@
 Generate random colourings\pause. E.g.
 \color{TextColor}
 \begin{center}
-  \includegraphics[width=0.9\linewidth]{graph-colouring/GC_0}\pause
-  \llap{\includegraphics[width=0.9\linewidth]{graph-colouring/GC_1}}\pause
+  \includegraphics[width=0.9\linewidth]{GC_0}\pause
+  \llap{\includegraphics[width=0.9\linewidth]{GC_1}}\pause
 \end{center}
 \end{slide}
 
@@ -416,7 +420,7 @@ Change the colour of one or more of the vertices\pause. E.g.
 Take two solutions and combine them to form a new solution\pause. E.g.
 \color{TextColor}
 \begin{center}
-  \includegraphics[width=22cm]{\figs/graph-colouring/crossover}\pause
+  \includegraphics[width=22cm]{crossover}\pause
 \end{center}
 
 \end{slide}
@@ -481,7 +485,7 @@ Take two solutions and combine them to form a new solution\pause. E.g.
 \section[-2]{Cost of Crossover}
 \color{TextColor}
 \begin{center}
-  \multiinclude[graphics={width=0.8\linewidth}]{graph-colouring/Crossover}
+  \multiinclude[graphics={width=0.8\linewidth}]{Crossover}
   \pause
 \end{center}
 
@@ -495,21 +499,21 @@ Take two solutions and combine them to form a new solution\pause. E.g.
 
 \begin{center}
   \begin{picture}(230,140)
-    \put(0,0){\includegraphics[width=23cm]{graph-colouring/GC_0}}\pause
-    \put(0,0){\includegraphics[width=23cm]{graph-colouring/GC_1}}\pause
-    \put(0,0){\includegraphics[width=23cm]{graph-colouring/GC_2}}\pause
-    \put(0,0){\includegraphics[width=23cm]{graph-colouring/GC_3}}\pause
-    \put(0,0){\includegraphics[width=23cm]{graph-colouring/GC_4}}\pause
-    \put(0,0){\includegraphics[width=23cm]{graph-colouring/GC_5}}\pause
-    \put(0,0){\includegraphics[width=23cm]{graph-colouring/GC_6}}\pause
-    \put(0,0){\includegraphics[width=23cm]{graph-colouring/GC_7}}\pause
-    \put(0,0){\includegraphics[width=23cm]{graph-colouring/GC_8}}\pause
-    \put(0,0){\includegraphics[width=23cm]{graph-colouring/GC_9}}\pause
-    \put(0,0){\includegraphics[width=23cm]{graph-colouring/GC_10}}\pause
-    \put(0,0){\includegraphics[width=23cm]{graph-colouring/GC_11}}\pause
-    \put(0,0){\includegraphics[width=23cm]{graph-colouring/GC_12}}\pause
-    \put(0,0){\includegraphics[width=23cm]{graph-colouring/GC_13}}\pause
-    \put(0,0){\includegraphics[width=23cm]{graph-colouring/GC_14}}\pause
+    \put(0,0){\includegraphics[width=23cm]{GC_0}}\pause
+    \put(0,0){\includegraphics[width=23cm]{GC_1}}\pause
+    \put(0,0){\includegraphics[width=23cm]{GC_2}}\pause
+    \put(0,0){\includegraphics[width=23cm]{GC_3}}\pause
+    \put(0,0){\includegraphics[width=23cm]{GC_4}}\pause
+    \put(0,0){\includegraphics[width=23cm]{GC_5}}\pause
+    \put(0,0){\includegraphics[width=23cm]{GC_6}}\pause
+    \put(0,0){\includegraphics[width=23cm]{GC_7}}\pause
+    \put(0,0){\includegraphics[width=23cm]{GC_8}}\pause
+    \put(0,0){\includegraphics[width=23cm]{GC_9}}\pause
+    \put(0,0){\includegraphics[width=23cm]{GC_10}}\pause
+    \put(0,0){\includegraphics[width=23cm]{GC_11}}\pause
+    \put(0,0){\includegraphics[width=23cm]{GC_12}}\pause
+    \put(0,0){\includegraphics[width=23cm]{GC_13}}\pause
+    \put(0,0){\includegraphics[width=23cm]{GC_14}}\pause
   \end{picture}    
 \end{center}
 \end{slide}
@@ -578,7 +582,7 @@ Take two solutions and combine them to form a new solution\pause. E.g.
 \pb
 \color{TextColor}
 \begin{center}
-  \multiinclude[graphics={width=0.8\linewidth}]{graph-colouring/GalinierHao}
+  \multiinclude[graphics={width=0.8\linewidth}]{GalinierHao}
   \pause
 \end{center}
 
@@ -654,3 +658,5 @@ Take two solutions and combine them to form a new solution\pause. E.g.
 
 
 \end{slide}
+
+\end{document}

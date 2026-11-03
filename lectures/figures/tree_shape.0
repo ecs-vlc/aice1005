@@ -1,0 +1,84 @@
+%!PS
+%%BoundingBox: 175 571 652 723 
+%%Creator: MetaPost
+%%CreationDate: 2006.01.06:1035
+%%Pages: 1
+%*Font: ptmr8r 16.13943 9.96265 30:ffc00000000006082c
+%%EndProlog
+%%Page: 1 1
+ 0 1.8 dtransform truncate idtransform setlinewidth pop [] 0 setdash
+ 0 setlinecap 0 setlinejoin 10 setmiterlimit
+newpath 315 711 moveto
+247.5 693 lineto stroke
+newpath 333 711 moveto
+400.5 693 lineto stroke
+newpath 225 679.5 moveto
+202.5 661.5 lineto stroke
+newpath 243 679.5 moveto
+265.5 661.5 lineto stroke
+newpath 405 679.5 moveto
+382.5 661.5 lineto stroke
+newpath 423 679.5 moveto
+445.5 661.5 lineto stroke
+newpath 193.5 639 moveto
+184.5 625.5 lineto stroke
+newpath 202.5 639 moveto
+211.5 625.5 lineto stroke
+newpath 265.5 639 moveto
+256.5 625.5 lineto stroke
+newpath 274.5 639 moveto
+283.5 625.5 lineto stroke
+newpath 369 639 moveto
+360 625.5 lineto stroke
+newpath 382.5 639 moveto
+391.5 625.5 lineto stroke
+newpath 445.5 639 moveto
+436.5 625.5 lineto stroke
+newpath 454.5 639 moveto
+463.5 625.5 lineto stroke
+459 607.7017 moveto
+(15) ptmr8r 16.13943 fshow
+175.5 607.5 moveto
+(1) ptmr8r 16.13943 fshow
+319.5 711.2017 moveto
+(8) ptmr8r 16.13943 fshow
+193.5 643.5 moveto
+(2) ptmr8r 16.13943 fshow
+211.5 607.7017 moveto
+(3) ptmr8r 16.13943 fshow
+229.5 679.5 moveto
+(4) ptmr8r 16.13943 fshow
+247.5 607.7017 moveto
+(5) ptmr8r 16.13943 fshow
+265.5 643.7017 moveto
+(6) ptmr8r 16.13943 fshow
+283.5 607.6291 moveto
+(7) ptmr8r 16.13943 fshow
+351 607.8309 moveto
+(9) ptmr8r 16.13943 fshow
+369 643.7017 moveto
+(10) ptmr8r 16.13943 fshow
+387 607.5 moveto
+(11) ptmr8r 16.13943 fshow
+441 643.5 moveto
+(14) ptmr8r 16.13943 fshow
+405 679.5 moveto
+(12) ptmr8r 16.13943 fshow
+427.5 607.7017 moveto
+(13) ptmr8r 16.13943 fshow
+292.5 576.1291 moveto
+(f) ptmr8r 16.13943 fshow
+297.8744 576.1291 moveto
+(ul) ptmr8r 16.13943 fshow
+310.4309 576.1291 moveto
+(l) ptmr8r 16.13943 fshow
+318.9525 576.1291 moveto
+(t) ptmr8r 16.13943 fshow
+323.4393 576.1291 moveto
+(r) ptmr8r 16.13943 fshow
+328.8137 576.1291 moveto
+(e) ptmr8r 16.13943 fshow
+335.9797 576.1291 moveto
+(e) ptmr8r 16.13943 fshow
+showpage
+%%EOF

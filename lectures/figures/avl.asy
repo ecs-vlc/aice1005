@@ -1,3 +1,4 @@
+settings.outformat="pdf";
 int piccnt=0;
 void out() {
   draw(box((-170,-160),(170,10)),white);

@@ -84,7 +84,7 @@ for (int c=0; c<n-4; ++c) {
     }
     draw(box((c-0.5,-11.5),(c+4.5,-10.3)), magenta);
     draw(oldpic, box((c-0.5,-11.5),(c+4.5,-10.3)), cyan);
-    string fn = "dna" + string(piccnt) + ".eps";
+    string fn = "dna" + string(piccnt);
     ++piccnt;
     //shipout(fn);
     ship();

@@ -1,3 +1,4 @@
+settings.outformat="pdf";
 size(400,0);
 srand(47);
 

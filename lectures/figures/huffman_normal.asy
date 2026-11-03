@@ -1,3 +1,4 @@
+settings.outformat="pdf";
 size(450,0);
 
 real dx = 0.2;

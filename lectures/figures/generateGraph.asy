@@ -1,3 +1,4 @@
+settings.outformat="pdf";
 struct Node {
   pair pos;
   int[] neighbour;

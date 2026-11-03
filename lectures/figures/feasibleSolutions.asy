@@ -166,6 +166,8 @@ ship();
 
 erase();
 erase(topLayer);
+// erase() removes the white box that fixes the frame size, so redraw it
+draw(box(bmin,bmax), linewidth(10)+white);
 draw(box(bmin,bmax), linewidth(10)+white);
 constraint(0, 1, 0, -1);
 constraint(1, 0, 0, -1);
@@ -196,6 +198,8 @@ shipout("unboundedSolution-1");
 
 erase();
 erase(topLayer);
+// erase() removes the white box that fixes the frame size, so redraw it
+draw(box(bmin,bmax), linewidth(10)+white);
 draw(box(bmin,bmax), linewidth(15)+white);
 constraint(0, 1, 0, -1);
 constraint(1, 0, 0, -1);
@@ -228,6 +232,8 @@ shipout("multipleSolutions-1");
 
 erase();
 erase(topLayer);
+// erase() removes the white box that fixes the frame size, so redraw it
+draw(box(bmin,bmax), linewidth(10)+white);
 
 
 constraint(0, 1, 0, -1);

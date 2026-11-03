@@ -1,0 +1,29 @@
+%!PS
+%%BoundingBox: -11 -36 138 29 
+%%Creator: MetaPost
+%%CreationDate: 2006.03.05:2017
+%%Pages: 1
+%%EndProlog
+%%Page: 1 1
+ 1 setgray 0 0.5 dtransform truncate idtransform setlinewidth pop [] 0 setdash
+ 1 setlinejoin 10 setmiterlimit
+newpath -9.9212 -35.43301 moveto
+137.48003 -35.43301 lineto
+137.48003 28.3464 lineto
+-9.9212 28.3464 lineto
+ closepath stroke
+newpath 0 -21.25981 moveto
+134.64543 -21.25981 lineto
+134.64543 -7.7953 lineto
+0 -7.7953 lineto
+ closepath fill
+newpath -7.08661 7.7953 moveto
+134.64543 7.7953 lineto
+134.64543 25.51181 lineto
+-7.08661 25.51181 lineto
+ closepath fill
+ 0 setgray 1 setlinecap
+newpath 70.86601 -21.25981 moveto
+77.95262 -8.50401 lineto stroke
+showpage
+%%EOF
