@@ -7,7 +7,7 @@
 
 \vspace*{-1cm}
 \begin{center}
-  \includegraphics[height=10cm]{pointing}
+  \includegraphics[width=0.8\linewidth]{pointing}
 \end{center}
 \keywords{Linked lists}
 
@@ -18,7 +18,7 @@
 \begin{minipage}{14cm}
   \vfill
   \begin{enumerate}
-    \outlineitem{References}{intro}
+    \outlineitem{Linked Structures}{intro}
     \outlineitem{Singly Linked List}{sll}
     \outlineitem{Stacks and Queues}{stacks}
     \outlineitem{Doubly Linked List}{dll}
@@ -49,7 +49,7 @@
     contiguous chunk of memory\pause
   \item This has the great advantage of allowing random access\pause
   \item It has the disadvantage that it is expensive to add or remove
-    data from the middle of the list or to rearrange the data\pause
+    data from the middle of the array or to rearrange the data\pause
   \item A different approach is to use units of data that point to
     other units\pause
   \end{itemize}
@@ -70,8 +70,8 @@
     \item Graphs\pause
     \end{itemize}
   \item In this lecture we consider \emph{linked-lists}\pause
-  \item This is a classic data structure\pause, which is almost entirely
-    useless\pauseb
+  \item This is a classic data structure\pause, but it is rarely the
+    best choice\pauseb
   \item However, it serves as a good introduction to much more useful
     data structures\pause
   \end{itemize}
@@ -91,20 +91,20 @@
   \begin{itemize}
   \item The building block for a linked list is a node class
     \begin{java}
-      struct Node<T>
+      template <typename T> struct Node
       {
-        Node(U value, Node<U> *node): value(value), next(node) {}
-        T element;
+        Node(T value, Node<T> *node): value(value), next(node) {}
+        T value;
         Node<T> *next;
-      }      
+      };
     \end{java}\pause
     \vspace{-1cm}
   \item We create new nodes\\
     \jl$Node<int> *node = new Node<int>(10, pt_to_next)$\pause
   \item Note that \jl$node$ is the address of this node\pause
   \item I make it a \texttt{struct} as this is a class where I want
-    public access to the element and next\pause
-  \item I can make this class a private class of my linked list\pause 
+    public access to \jl+value+ and \jl+next+\pause
+  \item I can make it a private nested class of my linked list\pause 
   \end{itemize}
 \end{PauseHighLight}
 \end{slide}
@@ -124,11 +124,11 @@
     \begin{center}
       \includegraphics[height=1.5cm]{linked-list}\pause
     \end{center}
-    We don't show the ``pointer'' to \texttt{element}\pause
-  \item A singly linked list has a single ``pointer'' to the next
-    element\pause
-  \item A doubly linked list has ``pointers'' to the next and previous
-    element---we will see this later\pause
+    Each node stores its value and a pointer to the next node\pause
+  \item A singly linked list has a single pointer to the next
+    node\pause
+  \item A doubly linked list has pointers to the next and previous
+    nodes---we will see this later\pause
   \item We should be able to create a linked list, add elements, remove
     elements, see if an element exists, etc.\pause
   \end{itemize}
@@ -147,15 +147,15 @@
   \item The class will have a head, a size counter and have a
   \texttt{Node} as a  nested class
   \begin{cpp}
+template <typename T>
 class MyList {
 private:
-  template <typename U>
   struct Node{
-    Node(U value, Node<U> *node): value(value), next(node) {}
-    U value;
-    Node<U> *next;
+    Node(T value, Node *node): value(value), next(node) {}
+    T value;
+    Node *next;
   };
-  Node<T> *head;
+  Node *head;
   unsigned noElements;
   \end{cpp}\pause
   \end{itemize}
@@ -170,16 +170,17 @@ private:
 \vspace{-1cm}
 \begin{PauseHighLight}
   \begin{itemize}
-  \item The constructor is simple (and not strictly necessary)
+  \item The constructor is simple (but necessary: without it
+    \jl+head+ would not be initialised)
     \begin{cpp}
-  MyList(): n(0), head(0) {}
+  MyList(): head(nullptr), noElements(0) {}
     \end{cpp}\pause \vspace{-1cm}
   \item Other simple methods are
     \begin{cpp}
   unsigned size() const {return noElements;}
 
   bool empty() const {
-    return head == 0;
+    return head == nullptr;
   }
     \end{cpp}\pause
   \end{itemize}\vspace{-1cm}
@@ -195,16 +196,14 @@ private:
 \begin{cpp}
     void add(T element)$\hl{3}$ 
     {$\hll$
-        Node<T> *newNode = new Node<E>(); $\hl{4}$ 
-        newNode.element = element; $\hl{5}$
-        newNode.next = head; $\hl{6}$
-        head = newNode; $\hl{7}$
-        noElements++; $\hl{8}$
-        return true;
+        Node *newNode = new Node(element, nullptr); $\hl{4}$ 
+        newNode->next = head; $\hl{5}$
+        head = newNode; $\hl{6}$
+        noElements++; $\hl{7}$
     }$\hll$
 \end{cpp}\pauselevel{=2}
 \begin{center}
-  \multiinclude[graphics={width=\linewidth}]{linked-list-add}\pause
+  \multipdf{linked-list-add}\pause
 \end{center}
 \end{slide}
 
@@ -213,21 +212,42 @@ private:
 \begin{slide}
 \section{Remove Head of List}
 
-\vspace{-1cm}
-\begin{java}$\pauselevel{build}$
+\pausebuild
+\begin{cpp}
     void remove_head()$\hl{3}$
-    {
-        Node<T>* dead = head;$\hll$
-        head = head->next$\hl{4}$
-        noElements--;
-        delete dead;$\hl{5}$
+    {$\hll$
+        Node* dead = head;$\hl{4}$
+        head = head->next;$\hl{5}$
+        noElements--;$\hl{6}$
+        delete dead;$\hl{7}$
     }$\hll$
-\end{java}\pause\pauselevel{=2}
+\end{cpp}\pauselevel{=2}
 \begin{center}
-  \multiinclude[graphics={width=\linewidth}]{linked-list-remove}\pause
+  \multipdf{linked-list-remove}\pause
 \end{center}
-\vspace{-1cm}
+\end{slide}
 
+%%%%%%%%%%%%%%%%%%%%%%% Next Slide %%%%%%%%%%%%%%%%%%%%%%%
+
+\begin{slide}
+\section{Destructor}
+
+\begin{PauseHighLight}
+  \begin{itemize}
+  \item Every node was created with \jl+new+, so the list must
+    \jl+delete+ them: its destructor deletes the nodes that remain
+    \begin{cpp}
+  ~MyList() {while (!empty()) remove_head();}
+    \end{cpp}\pause
+  \item Without it, every list that goes out of scope leaks its
+    nodes\pause
+  \item The list owns its nodes: this is RAII (lecture on arrays)\pause
+  \item {\small Copying a list would copy only \jl+head+, and both
+    copies would delete the same nodes: forbid copying with
+    \jl+MyList(const MyList&) = delete;+, or write a copy
+    constructor}\pause
+  \end{itemize}
+\end{PauseHighLight}
 \end{slide}
 
 
@@ -240,9 +260,10 @@ private:
   \begin{itemize}
   \item We can easily implement many other methods\pause
     \begin{itemize}
+    \item \texttt{get\_head()}---return the item at the head\pause
     \item \texttt{get(int i)}---return $i^{th}$ item in list\pause
-    \item \texttt{remove(T obj)}-remove \texttt{obj} from list\pause
-    \item \texttt{insert(int position, element)}
+    \item \texttt{remove(T obj)}---remove \texttt{obj} from list\pause
+    \item \texttt{insert(int position, T obj)}---insert at a position\pause
     \end{itemize}
   \item Note that \texttt{get(int i)} requires moving down the list so
     is $O(n)$ (i.e. not random access)\pause
@@ -265,22 +286,22 @@ private:
   \item It is easy to implement a stack using a linked list\pause
     \begin{java}
 template <typename T>
-class Stack<E>
+class Stack
 {
-  private Mylist<T> list = new mylist<T>();
-
-  boolean push(E obj) {list.add(obj);}
+  MyList<T> list;
+public:
+  void push(const T& obj) {list.add(obj);}
   
-  E top() {return list.get_head();} // throw exception
+  T top() const {return list.get_head();} // error if empty
 
-  E pop() {
+  T pop() {
     T tmp = list.get_head();
     list.remove_head();
     return tmp;
   }
 
-  boolean empty() {return list.empty();}
-}
+  bool empty() const {return list.empty();}
+};
     \end{java}
   \end{itemize}
 \end{PauseHighLight}
@@ -294,11 +315,11 @@ class Stack<E>
 
 \begin{PauseHighLight}
   \begin{itemize}
-  \item All operations of the stack is constant time, i.e. $O(1)$\pause
+  \item All operations of the stack are constant time, i.e. $O(1)$\pause
   \item This is the same time complexity as an array
     implementation\pause
-  \item Memory requirement is approximately $2\times n$ reference and
-    $n$ objects\pause---same as worst case for an array\pause
+  \item Memory: $n$ elements and $n$ pointers\pause{} (a resizable
+    array needs room for at most $2n$ elements)\pause
   \item However, hidden cost of creating and destroying \texttt{Node}
     objects\pause
   \item The array implementation is therefore slightly faster\pause
@@ -335,7 +356,7 @@ class Stack<E>
 \begin{PauseHighLight}
   \begin{itemize}
   \item We can then add elements to the tail in constant time\pause
-  \item We can the implement a queue in $O(1)$ time by
+  \item We can then implement a queue in $O(1)$ time by
     \begin{itemize}
     \item \texttt{enqueue}ing at the back\pause
     \item \texttt{dequeue}ing at the head\pause
@@ -384,16 +405,17 @@ class Stack<E>
 \begin{itemize}\squeeze
 \item In a more powerful linked list we would like to navigate the
   list in either direction\pause
-\item To achieve this it uses a doubly-linked lists with elements to
-  next and previous
-\begin{java}
-  class Node<T>
+\item To do this each node points to both the next and the previous
+  node
+\begin{cpp}
+  template <typename T>
+  struct Node
   {
-    T element;
+    T value;
     Node<T> *next;
     Node<T> *previous;
-  }
-\end{java}\pause
+  };
+\end{cpp}\pause
 \vspace{-2cm}
 \begin{center}
   \includegraphics[width=\linewidth]{double-entry}\pause
@@ -410,7 +432,7 @@ class Stack<E>
 
 \begin{PauseHighLight}
   \begin{itemize}
-  \item List includes a dummy node\pause---this make the
+  \item The list includes a dummy node\pause---this makes the
     implementations slicker\pause
     \begin{center}
       \includegraphics[width=\linewidth]{doubly-linked-list}\pause
@@ -432,11 +454,11 @@ class Stack<E>
 \begin{itemize}
 \item \texttt{add} and \texttt{remove} from head and tail $O(1)$\pauseh
 \item \texttt{find} $O(n)$ and slow\pauseh
-\item \texttt{insert} and \texttt{delete} $O(1)$ (faster than an array
-  list) once position is found\pauseh
+\item \texttt{insert} and \texttt{delete} $O(1)$ (faster than a resizable
+  array) once the position is found\pauseh
 \end{itemize}\color{TextColor}
 \begin{center}
-  \multiinclude[graphics={width=\linewidth}]{doubly-linked-list-insert}\pause
+  \multipdf{doubly-linked-list-insert}\pause
 \end{center}
 \end{slide}
 
@@ -458,8 +480,8 @@ class Stack<E>
   \item lists---variable length arrays are usually better\pause
   \item queues---linked list OK, but circular arrays are probably better\pause
   \item sorted lists---binary trees much better\pause
-  \item linked lists have efficient insertion and deletion but it is
-    difficult to think of an application where this matters\pause
+  \item linked lists have efficient insertion and deletion, but only
+    once you have found the place, which usually takes $O(n)$\pause
   \end{itemize}
 \end{PauseHighLight}
 \end{slide}
@@ -467,17 +489,42 @@ class Stack<E>
 %%%%%%%%%%%%%%%%%%%%%%% Next Slide %%%%%%%%%%%%%%%%%%%%%%%
 
 \begin{slide}
-\section{Line Editor}
+\section{Why Arrays Usually Win}
 
 \begin{PauseHighLight}
   \begin{itemize}
-  \item One application where efficient insertion and deletion matters
-    is a line editor\pause
-  \item We are usually working at a particular location in the
-    text\pause
-  \item We often want to add or delete whole lines\pause
-  \item Storing the lines as strings in a linked list would allow a
-    fairly efficient implementation\pause
+  \item An array's elements sit side by side, and the processor fetches
+    memory in blocks (64 or 128 bytes), and ahead: the next elements are
+    already waiting\pause
+  \item Each list node is a separate \jl+new+, which can be anywhere:
+    following \jl+next+ often waits for main memory (about 100\,ns)\pause
+  \item Summing $10^7$ \jl+int+s on my laptop (2026):\\[4pt]
+    \begin{tabular}{@{\hspace{1em}}l@{\hspace{2em}}r}
+      \jl+vector<int>+ & 0.7\,ms\\
+      linked list, nodes in the order they were allocated & 7\,ms\\
+      linked list, nodes scattered & 860\,ms
+    \end{tabular}\pause
+  \item A list also needs a pointer per element (two if doubly linked):
+    8 bytes each, twice the size of the \jl+int+ it holds\pause
+  \end{itemize}
+\end{PauseHighLight}
+\end{slide}
+
+%%%%%%%%%%%%%%%%%%%%%%% Next Slide %%%%%%%%%%%%%%%%%%%%%%%
+
+\begin{slide}
+\section{Where Linked Lists Win}
+
+\begin{PauseHighLight}
+  \begin{itemize}
+  \item When you already hold a pointer to a node, inserting or
+    removing next to it is $O(1)$\pause
+  \item Nodes never move, so pointers to the other elements stay
+    valid (growing a \jl+vector+ moves all its elements)\pause
+  \item Nodes can be moved from one list to another without copying
+    them (\jl+std::list::splice+)\pause
+  \item Used in: least-recently-used caches, the chains of hash tables
+    (lecture on hashing), memory allocators, the Linux kernel\pause
   \end{itemize}
 \end{PauseHighLight}
 \end{slide}
@@ -494,15 +541,12 @@ class Stack<E>
 \item Linked lists have the disadvantage that to get to anywhere in
   the list takes on average $\Theta(n)$ steps\pauseh
 \item Even if you kept an ordered list you still need to traverse it\pauseh
-\item Skip lists are hierarchies of linked lists which allow binary
-  search
-  \begin{center}
-    \includegraphics[width=0.9\linewidth]{skiplist0}\pauselevel{=1
-      , highlight =3 :3}\pause
-    \llap{\includegraphics[width=0.9\linewidth]{skiplist1}}\mypl{4}
-    \llap{\includegraphics[width=0.9\linewidth]{skiplist2}}\mypl{5}
-  \end{center}
+\item Skip lists are hierarchies of linked lists that allow a search
+  like binary search
 \end{itemize}
+\begin{center}
+  \multipdf[width=0.9\linewidth]{skiplist}\pause
+\end{center}
 
 
 \end{slide}
@@ -514,14 +558,15 @@ class Stack<E>
 
 \begin{PauseHighLight}
   \begin{itemize}
-  \item Skip lists provide $\Theta(\log_2(n))$ search as opposed to
+  \item Skip lists provide $\Theta(\log(n))$ search on average, as opposed to
     $\Theta(n)$\pause
-  \item They have the similar time complexity to binary trees, although
+  \item They have a similar time complexity to binary trees, although
     binary trees are slightly faster\pause
   \item They have one advantage over binary trees---they allow efficient concurrent
     access\pause
   \item The standard template library provides a doubly linked list,
-    \jl$list<T>$\pause, as well as a slingly linked-list \jl$slist<T>$\pauseb
+    \jl$list<T>$\pause, and (since 2011) a singly linked list,
+    \jl$forward_list<T>$\pauseb
   \end{itemize}
 \end{PauseHighLight}
 
@@ -538,7 +583,7 @@ class Stack<E>
   \item Node structures that point to other Node structures are used
     in many important data structures\pause
   \item Linked lists are the simplest examples of this kind of structure
-    and consequently has a dominant position in most DSA books\pause
+    and consequently have a dominant position in most DSA books\pause
   \item In practice linked lists are seldom the data structure of
     choice\pause---before choosing to use a linked list consider the
     alternatives\pause

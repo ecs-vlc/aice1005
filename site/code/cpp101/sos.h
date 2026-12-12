@@ -1,32 +1,34 @@
-/*
- *  Class for collecting second order statistics
- */
-
-#ifndef __SOS__
-#define __SOS__
+// Second order statistics: the mean, the variance and the estimated error
+// in the mean, updated one value at a time.  This is the class in the
+// "C++ 101" lecture.
+//
+//   Sos stats;
+//   stats += 3.2;                  // or stats.add(3.2)
+//   cout << stats.mean() << " " << stats.error() << endl;
+//   cout << stats << endl;         // prints the mean and the error
+#ifndef SOS_H
+#define SOS_H
 
 #include <iostream>
-using namespace std;
 
 class Sos {
-public:
-  Sos() { zero(); }
-  void zero() { aver = Q = n = 0.0; }
-  void add(double x);
-  double operator+=(double x) { add(x); return(x); }
-  const Sos& operator+=(const Sos& e);
-  double av() const { return(aver); }
-  double var() const;
-  double sd() const;
-  double err() const;
-  double sum() const;
-  int number() const { return(int(n)); }
 private:
-  double aver;
-  double Q;
-  double n;
+  int n;        // number of values added
+  double mu;    // their mean
+  double Q;     // sum of squared differences from the mean
+
+public:
+  Sos();
+  void add(double x);
+  void add(const Sos& rhs);   // combine with the values in another Sos
+  Sos& operator+=(double x) { add(x); return *this; }
+  Sos& operator+=(const Sos& rhs) { add(rhs); return *this; }
+  int count() const { return n; }
+  double mean() const;
+  double var() const;         // unbiased estimate of the variance
+  double error() const;       // estimated error in the mean
 };
 
-ostream& operator<<(ostream& out, const Sos& d);
+std::ostream& operator<<(std::ostream& out, const Sos& s);
 
 #endif

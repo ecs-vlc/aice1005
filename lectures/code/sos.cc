@@ -1,60 +1,39 @@
-/*
- *  Class for collecting second order statistics
- */
-
-#include <iostream>
-#include <math.h>
 #include "sos.h"
-#include <iomanip>
+#include <cassert>
+#include <cmath>
 
-void Sos::add(double x)
-{
-  double delta = (x - aver)/(n+1.0);
-  Q += n*delta*(x - aver);
-  aver += delta;
+Sos::Sos() {n=0; mu=0.0; Q=0.0;}
+
+void Sos::add(double x) {
+  double delta = (x - mu)/(n+1.0);
+  Q += n*delta*(x - mu);
+  mu += delta;
   n++;
 }
 
-const Sos& Sos::operator+=(const Sos& rhs)
-{
+// Chan, Golub and LeVeque's formula for combining two sets of statistics
+void Sos::add(const Sos& rhs) {
+  if (rhs.n == 0)
+    return;
   double total = n + rhs.n;
-  double diff = rhs.aver-aver;
-  aver += rhs.n*diff/total;
+  double diff = rhs.mu - mu;
+  mu += rhs.n*diff/total;
   Q += rhs.Q + n*rhs.n*diff*diff/total;
-  n = total;
-
-  return rhs;
+  n += rhs.n;
 }
 
+double Sos::mean() const {return mu;}
 
-double Sos::var() const
-{
-  //  assert(n>1.0);
-  return (n>1.0)? Q/(n-1.0):0.0;
+double Sos::var() const {
+  assert(n > 1);          // the variance needs at least two values
+  return Q/(n-1.0);
 }
 
-double Sos::sd() const
-{
-  return sqrt(var());
+double Sos::error() const {
+  return std::sqrt(var()/n);
 }
 
-double Sos::err() const
-{
-  return sqrt(var()/n);
-}
-
-double Sos::sum() const
-{
-  return aver*n;
-}
-
-ostream& operator<<(ostream& out, const Sos& d)
-{
-  double err = d.err();
-  int precision = max(1, int(ceil(0.5+log10(d.av()/err))));
-
-  out << std::setprecision(precision) << std::showpoint << d.av() << " ";
-  out << std::setprecision(1) << d.err();
-
-  return(out);
+std::ostream& operator<<(std::ostream& out, const Sos& s) {
+  out << s.mean() << " " << s.error();
+  return out;
 }

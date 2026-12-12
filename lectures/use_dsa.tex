@@ -43,7 +43,8 @@
   
 \begin{PauseHighLight}
   \begin{itemize}
-  \item Taught by Dr Daniela Mihai and me (Adam Pr\"ugel-Bennett)\pause
+  \item Taught by me (Adam Pr\"ugel-Bennett), with some lectures and
+    marking by Dr Daniela Mihai\pause
   \item I'm teaching you algorithms\pause{} and data
     structures\pauseb{} in C++\pauseb
   \item The analysis is an ability to reason about programming\pause
@@ -68,7 +69,6 @@
   \item 4 labs (worth 10\%)\pauseb
   \item 1 coursework (worth 20\%)\pauseb
   \item Final exam (worth 70\%)\pauseb
-  \item This is different to last year\pauseb
   \end{itemize}
 \end{PauseHighLight}
 
@@ -130,8 +130,9 @@
 \begin{PauseHighLight}
   \begin{quote}\it
     a sequence of unambiguous instructions for solving a problem,
-    i.e. for obtaining a required output for a legitimate input in a
-    finite amount of time
+    i.e. for obtaining a required output for any legitimate input in a
+    finite amount of time\\
+    \hspace*{\fill}\upshape---A.~Levitin
   \end{quote}\pause
   \begin{itemize}
   \item E.g. \texttt{sort, search, match}\pause
@@ -155,7 +156,7 @@
   \item Makes programs readable and maintainable\pause
   \item Reuse code\pause---don't even have to write it yourself\pause
     \begin{quote}
-      \textit{Thou shall not re-implement common data structures}\pauseb
+      \textit{Thou shalt not re-implement common data structures}\pauseb
     \end{quote}
   \end{itemize}
 \end{PauseHighLight}
@@ -203,7 +204,8 @@ int main(int argc, char** argv) {
   int array_size = 10;
   int* array = new int[array_size];
   int cnt = 0;
-  while(myfile.good()) {
+  int x;
+  while(myfile >> x) {
     if (cnt==array_size) {
       int* new_array = new int[2*array_size];
       for(int i=0; i<array_size; ++i)
@@ -212,7 +214,7 @@ int main(int argc, char** argv) {
       array = new_array;
       array_size *= 2;
     }
-    myfile >> array[cnt++];
+    array[cnt++] = x;
   }
 
 
@@ -241,10 +243,13 @@ int main(int argc, char** argv) {
 \begin{PauseHighLight}
   \begin{itemize}
   \item Details of code don't matter\pause
-  \item Simple program ($\sim20$ lines of code)\pause
+  \item Simple program ($\sim30$ lines of code)\pause
   \item Uses a simple array\pause
+  \item Repeatedly finds and prints the smallest remaining number (a
+    \emph{selection sort})\pause
   \item Difficult to see what is going on\pause
-  \item On 100\,000 inputs it takes 10 seconds to run\pause
+  \item 100\,000 inputs take 4.5 seconds;\pause{} 1\,000\,000 take 7.5
+    minutes\pause{} (Apple M4 laptop)\pause
   \end{itemize}
 \end{PauseHighLight}
 
@@ -255,7 +260,7 @@ int main(int argc, char** argv) {
 %%%%%%%%%%%%%%%%%%%%%%% Next Slide %%%%%%%%%%%%%%%%%%%%%%%
 
 \begin{slide}
-\section{Using Data Structures and algorithms}
+\section{Using Data Structures and Algorithms}
 \pausebuild
 \begin{cpp}
 #include <iostream>
@@ -318,7 +323,8 @@ int main(int argc, char *argv[])
     \item sort vector
     \item copy sorted vector to standard output stream
     \end{itemize}\pause
-  \item On 100\,000 inputs takes 10ms to run\pause
+  \item 100\,000 inputs take 10\,ms;\pause{} 1\,000\,000 take 0.16
+    seconds\pause
   \end{itemize}
 \end{PauseHighLight}
 \end{slide}
@@ -333,7 +339,7 @@ int main(int argc, char *argv[])
   Data structure version is
   \begin{itemize}
   \item Easier/quicker to code\pause
-  \item More readable (less bugs)\pause
+  \item More readable (fewer bugs)\pause
   \item Easier to modify and change\pause
   \item Easier to port to another language\pause
   \item Better (in this case faster)\pause
@@ -357,7 +363,7 @@ int main(int argc, char *argv[])
     programmers to write some very impressive programs\pause
   \item E.g. consider a program to count all occurrences of words in a
     document\pause
-  \item We want to output the words in sorted order\pause
+  \item We want to output the words sorted by how often they occur\pause
 \end{itemize}
 \end{PauseHighLight}
 \end{slide}
@@ -369,23 +375,23 @@ int main(int argc, char *argv[])
 
 \begin{cpp}
 #include <stuff>
-  
+bool byCount(const pair<string,int>& a, const pair<string,int>& b) {
+  return a.second > b.second;
+}
+
 int main(int argc, char** argv) {
   ifstream in(argv[1]);
   map<string, int> words;
-
   string s;
   while(in >> s) {
     ++words[s];
   }
-  
   vector<pair<string,int> > pairs;
   copy(words.begin(), words.end(), back_inserter(pairs));
-  sort(pairs.begin(), pairs.end(),
-    [](auto& a, auto&b){return a.second>b.second;});
-  
-  for(auto w=pairs.begin(); w!=pairs.end(); ++w) {
-    cout << w->first << " occurs " << w->second << " times\n";
+  sort(pairs.begin(), pairs.end(), byCount);
+
+  for(auto& w: pairs) {
+    cout << w.first << " occurs " << w.second << " times\n";
   }
 }
 \end{cpp}
@@ -424,8 +430,8 @@ freedom occurs 18 times
   \item Run on ``I have a dream'' speech with 1550 words in 0.02 seconds\pause
   \item Challenge for good programmers
     \begin{quote}\it
-      Write a program without use data structures in less that 10 times
-      as much code that runs in less than 10 times as long
+      Write a program without using data structures, in less than 10 times
+      as much code, that runs in less than 10 times as long
     \end{quote}\pause
   \item Probably possible, but certainly not easy\pause---almost
     certainly take you 10 times longer to code\pauseb
@@ -443,10 +449,10 @@ freedom occurs 18 times
 
 \begin{PauseHighLight}
   \begin{itemize}
-  \item In modern whole shotgun genome sequencing the full genome is
+  \item In whole-genome shotgun sequencing the full genome is
     broken into small pieces\pause
   \item The pieces are then read by a sequencing machine\pause
-  \item This reads short sections (around 1000) bases\pause
+  \item This reads short sections (around 1000 bases)\pause
   \item The reads are then assembled to construct the full genome\pause
   \end{itemize}
 \end{PauseHighLight}
@@ -479,13 +485,14 @@ freedom occurs 18 times
 
 \begin{PauseHighLight}
   \begin{itemize}
-  \item The estimated cost of sequencing the human genome in 2005
-    was \$$10\,000\,000$\pause
-  \item To reduce the cost there was and is a drive to produce new sequencing
+  \item In 2006 the cost of sequencing a human genome was about
+    \$14 million\pause
+  \item To reduce the cost there was a drive to produce new sequencing
     machines\pause
-  \item These tend to read much shorter sections of DNA (e.g.\
-    20-100nt)\pause
+  \item The first of these read much shorter sections of DNA (e.g.\
+    20--100 bases)\pause
   \item Can these be assembled?\pause
+  \item (By 2015 the cost had fallen below \$1\,500: NHGRI)\pause
   \end{itemize}
 \end{PauseHighLight}
 
@@ -517,7 +524,9 @@ freedom occurs 18 times
 \section[-2]{Repeats in Human Genome}
 
 \begin{center}
-  \includegraphics[width=0.7\linewidth]{nava}
+  \includegraphics[width=0.6\linewidth]{nava}\\[2mm]
+  {\small N.~Whiteford \textit{et al.}, ``An analysis of the feasibility of short
+    read sequencing'', \textit{Nucleic Acids Research} \textbf{33}(19), e171 (2005)}
 \end{center}
 \end{slide}
 
@@ -539,13 +548,14 @@ freedom occurs 18 times
 \begin{PauseHighLight}
   \begin{itemize}
   \item A naive program would take $n^2$ operations where
-    $n=6.4\times10^9$\pause
+    $n=6.4\times10^9$ (the 3.2 billion bases read in both
+    directions)\pause
   \item If we used this we would still be waiting for the program to
     finish\pause
-  \item Could not answer this question a few years ago\pause---not
+  \item At the time (2005) this question could not be answered\pause---not
     because computers weren't powerful, but because the algorithms had
     not been developed\pauseb
-  \item Used state-of-the-art suffix arrays\pause
+  \item Used suffix arrays (then the state of the art)\pause
   \item Smart algorithms allow you to do things which you cannot do
     otherwise\pause
   \end{itemize}
@@ -561,7 +571,7 @@ freedom occurs 18 times
 
 \begin{PauseHighLight}
   \begin{itemize}
-  \item Know what common data structures and algorithm do\pause
+  \item Know what common data structures and algorithms do\pause
   \item Understand the implementations enough to modify existing data
     structures to be fit for purpose\pause
   \item Understand time/space complexity to select the right data

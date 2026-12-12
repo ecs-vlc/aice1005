@@ -1,0 +1,327 @@
+#+TITLE: AICE1005: Algorithms and Analysis
+#+SUBTITLE: Subsidiary Notes --- Lecture 4: C++ 101
+#+SETUPFILE: setup.org
+
+* Keywords
+  * C with classes, classes, header files, namespaces, pointers, new, references, overloading, templates
+
+* Main Points
+
+This course teaches algorithms in C++ because it is a strongly typed
+language that supports object-oriented programming.  This lecture covers
+the bare minimum of C++ we need, as a step up from C.  You will meet C++
+properly later in the year; here we only need enough to read and write the
+code in the lectures.
+
+** From C to C++
+   * C (Dennis Ritchie, early 1970s, written for the UNIX operating system)
+     gives you functions, structures (=struct=), pointers and run-time memory
+     allocation with =malloc= and =free=.  It is efficient but not safe
+   * C++ (Bjarne Stroustrup) started in 1979 as "C with Classes", was
+     renamed C++ in 1983 and released in 1985.  It has been revised many
+     times since; the big changes came in 2011 ("modern C++"), 2017, 2020
+     and 2023.  Almost all of C is valid C++
+   * Compile C++ with =g++= rather than =gcc=, for example
+     =g++ -std=c++17 -Wall main.cc sos.cc -o mean=
+
+** Example: Second-Order Statistics
+   * To estimate the mean of some data and the error in that estimate we
+     only need to store three numbers: the count $n$, the mean
+     $\hat\mu_n$ and $Q_n = \sum_i (X_i - \hat\mu_n)^2$.  A new value
+     $X_{n+1}$ updates them with
+     $$ \Delta = \frac{X_{n+1}-\hat\mu_n}{n+1}, \qquad
+        \hat\mu_{n+1} = \hat\mu_n + \Delta, \qquad
+        Q_{n+1} = Q_n + n\,\Delta\,(X_{n+1}-\hat\mu_n). $$
+     The unbiased variance is $Q_n/(n-1)$ and the error in the mean is
+     $\sqrt{\text{variance}/n}$.  (Exercise 1 checks the update)
+   * In C the three numbers go in a =struct=, and a function that changes
+     the struct must be given a /pointer/ to it:
+     #+begin_src cpp
+       void add(struct Sos* sos, double x) {
+         double delta = (x - sos->mu)/(sos->n+1.0);
+         ...
+       }
+     #+end_src
+     =sos->mu= is shorthand for =(*sos).mu=.  C has no references, so the
+     pointer is the only way to let a function change its argument
+
+** Classes
+   * A /class/ is a =struct= that also contains the functions (/methods/)
+     that act on it.  You know classes from Python; the main differences
+     are that C++ declares the type of every member, and marks members
+     =private= (only the class's own methods can use them) or =public=
+     (the interface everyone else uses)
+   * The /declaration/ of a class usually goes in a header file, =sos.h=,
+     and the /definitions/ of its methods in =sos.cc=.  The code that uses
+     the class only needs to =#include "sos.h"=
+   * The =#ifndef SOS_H= / =#define SOS_H= / =#endif= lines are an
+     /include guard/: they stop the class being declared twice if the
+     header is included twice.  (Avoid names that start with an underscore
+     and a capital letter, or contain two underscores: those are reserved
+     for the compiler)
+   * The /constructor/ =Sos()= has the class's name and no return type; it
+     is called automatically when a =Sos= is created, here to set everything
+     to zero.  This is Python's =__init__=
+   * =Sos::add= in =sos.cc= means "the =add= that belongs to =Sos=".  Inside
+     a method, members such as =mu= are used directly; Python would write
+     =self.mu=
+   * A =const= after a method, as in =double mean() const;=, promises that
+     the method does not change the object.  Such methods can be called on
+     a =const Sos&= (see below)
+   * Comparing C++ and Python:
+
+     | C++                                   | Python                         |
+     |---------------------------------------+--------------------------------|
+     | =class Sos { ... };=                  | =class Sos:=                   |
+     | =Sos();= (constructor)                | =def __init__(self):=          |
+     | =mu= inside a method                  | =self.mu=                      |
+     | =private:= / =public:=                | a convention (=_name=)         |
+     | =Sos stats;= (an object on the stack) | =stats = Sos()=                |
+     | =Sos& operator+=(double x)=           | =def __iadd__(self, x):=       |
+
+** Libraries, Namespaces and Printing
+   * Standard library headers are included without =.h=: =#include
+     <iostream>=, =#include <vector>=.  Angle brackets are for system
+     headers, quotes for your own (="sos.h"=)
+   * Everything in the standard library lives in the /namespace/ =std=, so
+     its full name is, for example, =std::vector=.  =using namespace std;=
+     lets you leave out the =std::=.  That is fine in small programs and
+     =.cc= files, but should not be put in a header file, where it would
+     affect every file that includes it
+   * =cout << "x = " << x << endl;= prints without the format strings
+     of =printf=.  (Since 2020 C++ also has =std::format=, which works like
+     Python's f-strings, but =cout= is what you will see in this course)
+
+** Pointers, new and delete
+   * A pointer holds a memory address: =int* b = &a;= makes =b= point at
+     =a=, and =*b= is =a= itself (as in C)
+   * =new= creates an object (or an array) on the /heap/ and returns a
+     /pointer/ to it; =delete= (or =delete[]= for an array) gives the memory
+     back.  They replace C's =malloc= and =free=, and unlike =malloc= they
+     call the constructor and destructor:
+     #+begin_src cpp
+       Widget* wpt = new Widget(args);   // create on the heap
+       wpt->func();                      // the same as (*wpt).func()
+       delete wpt;                       // every new needs a delete
+
+       int* pt = new int[20];            // an array of 20 ints
+       pt[3] = 7;                        // the same as *(pt+3) = 7
+       delete[] pt;
+     #+end_src
+   * Forgetting the =delete= is a /memory leak/.  Modern C++ rarely calls
+     =new= directly in ordinary code: =vector<T>= manages an array for you,
+     and =std::unique_ptr= (in =<memory>=) deletes an object automatically
+     when it goes out of scope:
+     #+begin_src cpp
+       std::unique_ptr<Widget> wpt = std::make_unique<Widget>(args);
+       wpt->func();                      // used like an ordinary pointer
+     #+end_src
+     We still use =new= and =delete= in this course, because implementing
+     data structures such as our own =vector= means managing memory
+     ourselves (lecture 5).  Deleting an object twice, or using it after it
+     has been deleted, is a bug that may crash your program
+
+** References
+   * A /reference/ is another name for an existing object.  C does not have
+     them:
+     #+begin_src cpp
+       int a = 5;
+       int& b = a;    // b is another name for a
+       b = 6;         // now a is 6 too
+     #+end_src
+   * Passing a function argument by reference lets the function change it,
+     without the pointer syntax C needs:
+     #+begin_src cpp
+       void f(int x)  {x += 6;}   // gets a copy: the caller's value is unchanged
+       void g(int& x) {x += 2;}   // gets the caller's variable: changes it
+     #+end_src
+   * Passing a large object by value copies it.  =void f(const Widget& w)=
+     passes it by reference (no copy) and the =const= promises not to change
+     it.  This is the usual way to pass objects you only want to read
+   * Pointers versus references: a pointer can be =nullptr= (point at
+     nothing) and can be changed to point somewhere else; a reference must
+     refer to something and always refers to the same object
+
+** Inheritance and Polymorphism
+   * A class can /inherit/ from another: =class Square: public Shape=.  If
+     =Shape= declares =virtual double area() const;=, each child class can
+     give its own version
+   * /Polymorphism/: a =Shape*= can point at a =Square= or a =Circle=, and
+     =shape->area()= calls the right version for the actual object.  (A
+     class used like this should also have a =virtual= destructor so that
+     =delete shape;= tidies up properly)
+   * We use inheritance little in this course.  C++'s containers and
+     iterators get their generality from templates instead (below, and
+     lecture 7)
+
+** Overloading
+   * C++ (but not C) allows several functions with the same name but
+     different argument types; the compiler picks the one that matches.
+     =Sos= has =add(double x)= to add one value and =add(const Sos& rhs)= to
+     combine two sets of statistics (Exercise 3)
+   * Operators can be overloaded too.  After defining
+     #+begin_src cpp
+       Sos& operator+=(double x) { add(x); return *this; }
+     #+end_src
+     ~stats += x;~ adds a value.  =*this= is the object itself; returning it
+     by reference is the convention for ~+=~ and allows ~(stats += 1) += 2;~
+   * Defining =operator<<= for =ostream= lets you print an object with
+     =cout << stats=.  It must return the stream so that further =<<= can
+     follow
+
+** Templates
+   * A /template/ is code with a type left as a parameter.  =vector<double>=
+     and =vector<int>= are the same template with =T= replaced by =double=
+     and =int=.  You can write your own:
+     #+begin_src cpp
+       template <typename T>
+       T accumulate(const vector<T>& vec) {
+         T sum = 0;
+         for (int i = 0; i < (int) vec.size(); ++i)
+           sum += vec[i];
+         return sum;
+       }
+     #+end_src
+     The compiler writes a new version of the function for each type it is
+     used with.  This one works for any =T= that can be set to 0 and added
+     with ~+=~
+
+** Modern C++ You Will See in This Course
+   The lecture leaves these out, but the course uses them:
+   * =vector<T>= (=#include <vector>=): a resizable array with
+     =push_back(x)=, =size()= and =v[i]=
+   * =string= (=#include <string>=): text, which you can compare with ~==~
+     and join with ~+~
+   * =auto=: let the compiler work out the type, as in
+     =auto it = words.begin();=
+   * range-based =for=, like Python's =for x in v:=
+     #+begin_src cpp
+       for (double x: values)           // a copy of each element
+         stats += x;
+       for (double& x: values)          // a reference: can change the elements
+         x *= 2;
+     #+end_src
+   * =nullptr= for a pointer that points at nothing (older code uses =0=
+     or =NULL=)
+
+* Further Reading
+  * B. Stroustrup, /A Tour of C++/ (3rd edition, 2022): a short
+    introduction to modern C++ by its designer, for people who already
+    program
+  * [[https://www.learncpp.com][learncpp.com]]: a free online tutorial
+    that starts from the beginning
+  * [[https://en.cppreference.com][cppreference.com]]: the reference for
+    the language and the standard library
+  * The update formulae for $\hat\mu$ and $Q$ are due to B. P. Welford
+    (1962); the formula for combining two sets of statistics to T. F.
+    Chan, G. H. Golub and R. J. LeVeque (1979)
+
+* Exercises
+
+** Checking the update
+   * Show that if $\hat\mu_{n+1} = \hat\mu_n + \Delta$ with
+     $\Delta = (X_{n+1}-\hat\mu_n)/(n+1)$, then $\hat\mu_{n+1}$ is the mean
+     of $X_1, \ldots, X_{n+1}$
+
+** Pointers and references
+   * What does this print?
+     #+begin_src cpp
+       int a = 1, b = 2;
+       int* p = &a;
+       int& r = b;
+       *p = 10;
+       r = 20;
+       p = &b;
+       *p += 1;
+       cout << a << " " << b << endl;
+     #+end_src
+
+** Combining statistics
+   * One =Sos= holds the values 1, 2, 3 and another holds 4, 5.  Use the
+     =add(const Sos& rhs)= formulae from the slides to combine them and
+     check you get the mean and $Q$ of 1, 2, 3, 4, 5
+
+** Pass by value
+   * Why does =f(a)= on the References slide leave =a= unchanged?  How
+     would you write it with a pointer instead of a reference, as you would
+     have to in C?
+
+** A template
+   * Write a template function =largest= that returns the largest element
+     of a non-empty =vector<T>=.  What must be true of the type =T=?
+
+* Experiments
+  * Download =sos.h= and =sos.cc= from the course web page (they are the
+    class on the slides), write this =main.cc=, compile them together
+    with =g++ -std=c++17 -Wall main.cc sos.cc -o mean= and run
+    =echo 1 2 3 4 5 6 7 8 9 10 | ./mean= (it should print a mean of 5.5 and
+    an error of 0.957)
+    #+begin_src cpp
+      #include <iostream>
+      #include "sos.h"
+      using namespace std;
+
+      // Read numbers from standard input and print their mean and error
+      int main() {
+        Sos stats;
+        double x;
+        while (cin >> x)
+          stats += x;
+        cout << stats.count() << " values: mean and error " << stats << endl;
+      }
+    #+end_src
+    (=count()= is a one-line method, =int count() const { return n; }=, that
+    returns the number of values added.)  There is also a Python version,
+    =sos.py=, with the same method names
+  * Leave out the include guard from =sos.h= and =#include "sos.h"= twice in
+    =main.cc=.  Read the error message
+  * Remove the =const= from =double mean() const= in both files.  Which
+    line now fails to compile, and why?
+
+* Answers
+
+** Checking the update
+   * $\hat\mu_n + \frac{X_{n+1}-\hat\mu_n}{n+1} = \frac{n\,\hat\mu_n +
+     X_{n+1}}{n+1}$, and $n\,\hat\mu_n = X_1 + \cdots + X_n$, so this is
+     $(X_1 + \cdots + X_{n+1})/(n+1)$
+
+** Pointers and references
+   * =10 21=.  =*p = 10= changes =a=; =r = 20= changes =b=; =p = &b= makes
+     =p= point at =b= (it does not change =a=), so =*p += 1= makes =b= 21
+
+** Combining statistics
+   * First: $n=3$, $\hat\mu = 2$, $Q = 1+0+1 = 2$.  Second: $n=2$,
+     $\hat\mu = 4.5$, $Q = 0.25+0.25 = 0.5$
+   * total $=5$, diff $=4.5-2=2.5$, $\hat\mu = 2 + 2\times2.5/5 = 3$,
+     $Q = 2 + 0.5 + 3\times2\times2.5^2/5 = 10$
+   * Directly: the mean of 1--5 is 3 and $Q = 4+1+0+1+4 = 10$
+
+** Pass by value
+   * =f= receives a copy of =a=; it changes the copy, which disappears when
+     =f= returns.  With a pointer:
+     #+begin_src cpp
+       void f(int* x) {*x += 6;}
+       f(&a);
+     #+end_src
+
+** A template
+   #+begin_src cpp
+     template <typename T>
+     T largest(const vector<T>& v) {
+       T best = v[0];
+       for (int i = 1; i < (int) v.size(); ++i)
+         if (best < v[i])
+           best = v[i];
+       return best;
+     }
+   #+end_src
+   * =T= must support =<= (and be copyable).  It works for =int=, =double=
+     and =string=, but not for =Sos=, which has no =<=
+
+** Experiments
+   * Without the include guard the class =Sos= is defined twice and the
+     compiler reports a redefinition
+   * =operator<<= takes a =const Sos&= and calls =s.mean()=; a non-=const=
+     method cannot be called on a =const= object, so that line fails
+
+* COMMENT [[file:arrays.org][Next]]

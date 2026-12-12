@@ -1,0 +1,369 @@
+#+TITLE: AICE1005: Algorithms and Analysis
+#+SUBTITLE: Subsidiary Notes --- Lecture 9: Trees
+#+SETUPFILE: setup.org
+
+* Keywords
+  * tree, root, parent, child, leaf, subtree, level, height, binary tree, binary search tree, set, comparator, successor, in-order traversal, tree iterator
+
+* Main Points
+
+Trees are the first data structure in the course that is really
+recursive: a tree is a node with smaller trees below it.  This lecture
+defines them, builds a /binary search tree/, and uses it to implement a
+set with fast search and an iterator that visits the elements in order.
+Deleting elements and keeping trees balanced are in the next lecture.
+
+** What a Tree Is
+   * Mathematically a tree is a /connected, acyclic, undirected/ graph.
+     All three words are needed: without "connected" the definition also
+     allows a /forest/ of separate trees
+   * Some useful facts, each equivalent to the definition: there is
+     exactly one path between any two nodes; a tree with $n$ nodes has
+     exactly $n-1$ edges; removing any edge splits it in two
+   * In computing we nearly always use /rooted/ trees: one node is the
+     /root/, every other node has exactly one /parent/, the nodes below a
+     node are its /children/, and nodes without children are /leaves/.
+     Each child is the root of a /subtree/
+   * The /level/ (or depth) of a node is its distance from the root, so
+     the root is at level 0.  These notes take the /height/ of a tree to
+     be its number of levels, so a single node has height 1 and the
+     empty tree height 0.  Some books count edges instead, which gives one
+     less: check the convention when you compare
+
+** Binary Trees
+   * In a binary tree each node has at most two children, a /left/ and a
+     /right/ child (the order matters)
+   * Level $l$ has room for at most $2^l$ nodes, so a tree of height $h$
+     has at most
+     $$ 1 + 2 + \cdots + 2^{h-1} = 2^h - 1 $$
+     nodes (proved by induction in lecture 8).  Turned round: a binary
+     tree of $n$ nodes has height at least $\log_2(n+1)$.  That lower
+     bound is what makes trees fast, /if/ we can keep them close to it
+   * An /expression tree/ holds a formula: leaves are numbers or
+     variables, internal nodes are operators.  Evaluating it is recursion
+     on subtrees: evaluate the left and right subtrees, then apply the
+     node's operator (Exercise 7)
+
+     #+ATTR_LATEX: :width 0.55\linewidth
+     [[file:figures/expression-tree.pdf]]
+
+** Implementing a Binary Tree
+   * Each =Node= holds its element and three pointers: to its left child,
+     its right child and its parent.  The tree itself holds a pointer to
+     the root and a count
+
+     #+ATTR_LATEX: :width 0.5\linewidth
+     [[file:figures/tree-entry.pdf]]
+   * The parent pointer costs memory and has to be kept up to date, but
+     it lets an iterator move /up/ the tree to find the next element.
+     Without it, the iterator would have to keep a stack of the nodes
+     above it
+   * The constructor uses an initialiser list,
+     #+begin_src cpp
+       Node(const T& value, Node* parent_node):
+         element(value), parent(parent_node) {}
+     #+end_src
+     which builds =element= directly from =value=.  Assigning in the body
+     instead would first make a default =T= and then overwrite it, and
+     would not compile at all for a type with no default constructor
+   * *The destructor* must delete every node.  It is recursion on
+     subtrees: delete the left subtree, delete the right subtree, then
+     delete the node itself.  (Delete the node first and you lose the
+     pointers to its children.)  The recursion goes as deep as the tree
+     is high.  For a balanced tree that is tiny, but a chain of a million
+     nodes could overflow the stack, so =bst_shape.cc= deletes its trees
+     with a loop and an explicit stack instead
+   * As with the linked list, copying a tree would copy only =root=, and
+     both copies would delete the same nodes, so the class forbids
+     copying
+
+** Binary Search Trees
+   * A binary search tree (BST) keeps its elements in order: every
+     element in the /left subtree/ of a node is smaller than the node,
+     and every element in its /right subtree/ is larger.  Both subtrees
+     are BSTs themselves
+
+     #+ATTR_LATEX: :width 0.6\linewidth
+     [[file:figures/bst-1.pdf]]
+   * *A common mistake* is to check only that each left /child/ is
+     smaller and each right child larger.  That is not enough: the tree
+     10 → (left) 5 → (right) 12 passes, but 12 lies in the left subtree
+     of the root 10.  Exercise 3 checks the whole condition
+   * To search, start at the root and compare: go left if the target is
+     smaller, right if it is larger, stop if it is equal or you fall off
+     the tree.  Each comparison moves down one level, so a search takes
+     at most $h$ comparisons, where $h$ is the height
+
+     #+ATTR_LATEX: :width 0.55\linewidth
+     [[file:figures/bst-find-7.pdf]]
+   * =insert= is the same walk: when it falls off the tree, the new node
+     goes where it fell off.  New nodes are always leaves.  The lecture's
+     version returns a =pair<iterator, bool>=: =true= and the new
+     element, or =false= and the element that was already there, as
+     =std::set::insert= does
+
+** The Shape Is Everything
+   * Search, insert and find all cost $O(h)$.  So what is $h$?
+
+     #+ATTR_LATEX: :width 0.6\linewidth
+     [[file:figures/tree_shape-2.pdf]]
+   * It depends entirely on the order of insertion.  Inserting /sorted/
+     keys makes every new key the largest so far, so it always goes
+     right: the tree is a chain of height $n$, no better than a linked
+     list, and building it costs $\Theta(n^2)$
+   * Inserting keys in /random/ order gives a much better tree.  The
+     average depth of a node is about $2\ln n \approx 1.39\log_2 n$, and
+     the height also grows like $\log n$.  Measured with =bst_shape.cc=
+     (Experiment 1) on a 2026 laptop:
+
+     | $n$       | order  | height  | average depth | time to build |
+     |-----------+--------+---------+---------------+---------------|
+     | $10^3$    | random | 26      | 11.9          | 0.1 ms        |
+     | $10^4$    | random | 29      | 15.4          | 1.4 ms        |
+     | $10^5$    | random | 42      | 21.4          | 8 ms          |
+     | $10^6$    | random | 48      | 24.2          | 0.14 s        |
+     | $10^4$    | sorted | 10000   | 5000          | 0.15 s        |
+     | $10^5$    | sorted | 100000  | 50000         | 12 s          |
+
+     For comparison, $\log_2 10^6 \approx 20$.  Random order costs only a
+     small constant factor over the best possible tree; sorted order is a
+     disaster, and real data is often nearly sorted
+   * Balanced trees (next lecture) rearrange themselves as they grow, so
+     that $h = O(\log n)$ whatever the order of insertion
+
+** Sets and Comparators
+   * A set holds each element at most once.  Its order doesn't matter, so
+     we are free to store the elements sorted, which makes searching
+     fast
+   * =std::set<T>= is a balanced binary search tree (a red-black tree in
+     the common implementations), so =insert=, =find= and =erase= are
+     $O(\log n)$ in the worst case
+   * =std::set= compares elements only with its comparator, by default
+     =less<T>=, i.e. ~<~.  Two elements count as /equal/ if neither is
+     less than the other.  A comparator defines what "the same element"
+     means, so choose it with care: a set of strings compared by length
+     keeps only one string of each length (Experiment 3)
+   * A comparator must behave like ~<~: never true for ~(a, a)~, and
+     transitive (if $a$ before $b$ and $b$ before $c$, then $a$ before
+     $c$).  Using ~<=~ breaks the set
+   * The lecture's code uses both ~==~ and ~<~.  For numbers and strings
+     they agree; for your own types make sure they do, or use only ~<~ as
+     the standard library does
+
+** Tree Iterators and the Successor
+   * An in-order walk of a BST (left subtree, node, right subtree) visits
+     the elements in sorted order.  Written recursively it is three
+     lines:
+     #+begin_src cpp
+       void print_inorder(Node* t) {
+           if (t == nullptr) return;
+           print_inorder(t->left);
+           cout << t->element << ' ';
+           print_inorder(t->right);
+       }
+     #+end_src
+   * An iterator can't use recursion, because it must stop after each
+     element and carry on later.  Instead =begin()= is the leftmost node,
+     and =operator++= moves to the /successor/:
+     1. if the node has a right child, go right once and then left as far
+        as possible: the smallest element larger than this one is the
+        leftmost node of the right subtree;
+     2. otherwise go up as long as we are a right child, then up once
+        more.  Every node we pass going up-left is smaller than us;
+        the first one we reach going up-right is the next larger.  If we
+        run out of tree, we were at the largest element and the result is
+        =end()=, a null pointer
+   * One =++= can take $O(h)$ steps, from the bottom of the tree to the
+     top.  But a whole walk crosses each edge exactly twice, once down and
+     once up, so visiting all $n$ elements costs $O(n)$: $O(1)$ per step
+     /on average/.  This is an amortised cost, as for =push_back= in
+     lecture 5
+   * =operator*= returns a =const T&=.  If you could change an element
+     through the iterator, you could break the ordering, and the tree
+     would no longer find things.  =std::set= iterators are read-only for
+     the same reason
+
+** The Same Ideas in Python
+   * Python has no built-in search tree.  =set= and =dict= are hash
+     tables (lecture 12): searching is faster on average, but they do not
+     keep their keys in sorted order
+   * To keep things sorted, the standard module =bisect= searches and
+     inserts into a sorted =list=.  Searching is $O(\log n)$, but each
+     insertion moves elements, $O(n)$.  The widely used third-party
+     package =sortedcontainers= provides =SortedSet= and =SortedDict=
+
+* Further Reading
+  * R. Sedgewick and K. Wayne, /Algorithms/ (4th edition, 2011), Section
+    3.2 (binary search trees), with good pictures of random and sorted
+    insertion
+  * T. H. Cormen, C. E. Leiserson, R. L. Rivest and C. Stein,
+    /Introduction to Algorithms/, the chapter on binary search trees
+    (including successor and the expected height of a random tree)
+  * D. E. Knuth, /The Art of Computer Programming/, Vol. 3, Section 6.2.2:
+    the analysis of random binary search trees
+  * L. Devroye, "A note on the height of binary search trees", /Journal of
+    the ACM/ 33(3) (1986): the height of a random BST is about
+    $4.31\ln n$ for very large $n$
+
+* Exercises
+
+** Building a tree
+   * Insert 5, 3, 8, 1, 4, 7, 9, 2, 6 in that order into an empty binary
+     search tree.  Draw the tree.  What is its height?  List the
+     elements in in-order
+
+** The order matters
+   * What tree do you get by inserting 1, 2, 3, 4, 5, 6, 7 in that order?
+     Find an order of the same numbers that gives a tree of height 3
+
+** Is it a BST?
+   * Write a function ~bool is_bst(Node* t)~ that checks the whole BST
+     condition, not just each node against its children.  (Hint: pass
+     down the range of values the subtree is allowed to hold)
+
+** Recursion on subtrees
+   * Write recursive functions that return the height of a tree, the
+     number of its leaves, and whether it contains a value =x= (using the
+     ordering, so it only searches one subtree)
+
+** Successors by hand
+   * In the lecture's example tree, what are the successors of 36, of 59
+     and of 75?  Which rule gives each?
+
+** How many nodes?
+   * What is the largest number of nodes in a binary tree of height 5?
+     What is the smallest possible height of a binary tree with 1000
+     nodes?  And the largest?
+
+** Evaluating an expression tree
+   * A node of an expression tree holds either a number (a leaf) or an
+     operator, =+= or =*=, with two subtrees.  Write a recursive
+     =eval(Expr* e)= and check it on the lecture's tree with $x = 2$ and
+     $y = 1$
+
+** Read-only elements
+   * Why does the tree iterator's =operator*= return a =const T&= rather
+     than a =T&=?  What could go wrong otherwise?
+
+* Experiments
+  * *Random against sorted.*  Download =bst_shape.cc= from the course web
+    page and run =./bst_shape n= for $n = 10^3, 10^4, 10^5$.  Compare the
+    heights with $\log_2 n$, and the times for random and sorted
+    insertion.  By what factor does the sorted time grow when $n$ grows
+    by 10?
+  * *The class from the lecture.*  Download =binary_tree.h= and
+    =binary_tree_driver.cc=.  Insert the keys of Exercise 1 and check
+    your drawing with =show_tree()=, which prints a tree as
+    =(root;left,right)=.  Walk the tree with a range-based loop, then
+    try ~*tree.begin() = 0;~ and read the compiler's message
+  * *A comparator that changes what "equal" means.*  Run
+    #+begin_src cpp
+      #include <iostream>
+      #include <set>
+      #include <string>
+      using namespace std;
+
+      struct ByLength {
+        bool operator()(const string& a, const string& b) const {
+          return a.size() < b.size();
+        }
+      };
+
+      int main() {
+        set<string, ByLength> s = {"cat", "dog", "horse", "ox", "pig", "zebra"};
+        for (const string& w : s)
+          cout << w << ' ';
+        cout << "| size " << s.size() << endl;
+      }
+    #+end_src
+    How many words does the set keep, and which?  How would you change
+    =ByLength= to keep them all, still ordered by length?
+
+* Answers
+
+** Building a tree
+   * 5 at the root; 3 (with children 1 and 4) on the left, and 8 (with
+     children 7 and 9) on the right; 2 is the right child of 1, and 6 the
+     left child of 7.  The height is 4 (5, 3, 1, 2 or 5, 8, 7, 6).
+     In-order: 1 2 3 4 5 6 7 8 9, sorted, as always
+
+** The order matters
+   * A chain going right: 1, 2, \ldots, 7, height 7.  Inserting the middle
+     first gives a full tree: 4, 2, 6, 1, 3, 5, 7 (any order in which
+     each node comes before its children works, e.g. 4, 6, 2, 7, 5, 3, 1)
+
+** Is it a BST?
+   #+begin_src cpp
+     // every key in the subtree must lie strictly between lo and hi
+     bool is_bst(Node* t, long lo = LONG_MIN, long hi = LONG_MAX) {
+         if (t == nullptr) return true;
+         if (t->key <= lo || t->key >= hi) return false;
+         return is_bst(t->left, lo, t->key) && is_bst(t->right, t->key, hi);
+     }
+   #+end_src
+   * (=LONG_MIN= and =LONG_MAX= are in =<climits>=.)  On 10 → 5 → 12 it
+     returns false: 12 must be less than 10.  Another way: check that an
+     in-order walk is strictly increasing
+
+** Recursion on subtrees
+   #+begin_src cpp
+     int height(Node* t) {
+         if (t == nullptr) return 0;
+         return 1 + max(height(t->left), height(t->right));
+     }
+
+     int leaves(Node* t) {
+         if (t == nullptr) return 0;
+         if (t->left == nullptr && t->right == nullptr) return 1;
+         return leaves(t->left) + leaves(t->right);
+     }
+
+     bool contains(Node* t, int x) {
+         if (t == nullptr) return false;
+         if (x == t->key) return true;
+         return x < t->key ? contains(t->left, x) : contains(t->right, x);
+     }
+   #+end_src
+
+** Successors by hand
+   * 36 → 37 by rule 2 (36 is a right child of 32, which is a right child
+     of 30, which is a right child of 25; 25 is the left child of 37).
+     59 → 61 by rule 2 (up from the right child of 53 to 53, which is the
+     left child of 61).  75 → =end()= by rule 2: 75 is the right child of
+     50, and 50 has no parent
+
+** How many nodes?
+   * $2^5 - 1 = 31$.  Smallest height for 1000 nodes: we need
+     $2^h - 1 \ge 1000$, so $h = 10$ ($2^{10} - 1 = 1023$).  Largest: 1000,
+     a chain
+
+** Evaluating an expression tree
+   #+begin_src cpp
+     double eval(Expr* e) {
+         if (e->left == nullptr) return e->value;   // a number
+         double a = eval(e->left), b = eval(e->right);
+         return e->op == '+' ? a + b : a * b;
+     }
+   #+end_src
+   * $(4+1)\times\bigl(2\times(6+2)\bigr) = 5\times16 = 80$
+
+** Read-only elements
+   * The position of each element in the tree depends on its value.
+     Changing a value in place could put it on the wrong side of its
+     ancestors, and searches would then miss it, or find the wrong
+     thing.  To change an element, erase it and insert the new value
+
+** Experiments
+   * See the table in the notes.  Sorted insertion grows by about 100 when
+     $n$ grows by 10: it is $\Theta(n^2)$, while random insertion is
+     $\Theta(n\log n)$
+   * ~*tree.begin() = 0;~ fails to compile ("cannot assign to return
+     value because function 'operator*' returns a const value", in
+     clang's words): you cannot assign through a =const int&=
+   * Three words, "ox cat horse": one of each length (2, 3 and 5), the
+     first one inserted.  "dog" and "pig" have the same length as "cat",
+     so the set treats them as the same element.  To keep all the words,
+     break ties alphabetically:
+     ~return a.size() < b.size() || (a.size() == b.size() && a < b);~
+
+* COMMENT [[file:balanced_trees.org][Next]]

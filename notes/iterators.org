@@ -1,0 +1,465 @@
+#+TITLE: AICE1005: Algorithms and Analysis
+#+SUBTITLE: Subsidiary Notes --- Lecture 7: Iterators
+#+SETUPFILE: setup.org
+
+* Keywords
+  * iterator, range, begin, end, range-based for loop, generic algorithm, template, nested class, operator overloading, const iterator, iterator categories, iterator invalidation
+
+* Main Points
+
+An iterator is a position in a container that you can move along.  C++
+iterators deliberately look like C pointers: =*it= is the element and
+=++it= moves to the next one.  Because every container offers the same
+three operations, one piece of code can work on all of them.  You will
+/use/ iterators all the time; you only need to /write/ one when you build a
+container of your own.
+
+#+ATTR_LATEX: :width 0.6\linewidth
+[[file:figures/iterators_title.pdf]]
+
+** Why Iterators?
+   * Every container needs some way of visiting its elements, and each
+     could invent its own: =get(i)= for an array, ~p = p->next~ for a list,
+     something else again for a tree.  Then every algorithm (sum, find,
+     sort, copy, ...) would have to be written once for every container
+   * With a common interface, an algorithm is written once and works on
+     every container.  For $m$ algorithms and $n$ containers we write
+     $m+n$ pieces of code instead of $m\times n$.  This idea, due to
+     Alexander Stepanov, is the basis of C++'s Standard Template Library
+     (1994), and it is the reason iterators matter
+
+** From Pointers to Iterators
+   * The C loop over an array is the model:
+     #+begin_src cpp
+       for (int* p = begin; p != end; ++p)
+         sum += *p;
+     #+end_src
+   * =begin= points to the first element and =end= to the position /one
+     past the last/.  The elements are the /half-open range/
+     $[\mathtt{begin}, \mathtt{end})$.  Why not point =end= at the last
+     element?
+     * An empty range is simply ~begin == end~: no special case
+     * The number of elements is ~end - begin~
+     * The loop test is always ~p != end~
+   * C and C++ promise that the address one past the end of an array can
+     be formed and compared, but it must never be dereferenced: =*end= is
+     undefined behaviour.  The same holds for =end()= of every container
+   * A =vector= gives the same loop with an iterator in place of the
+     pointer:
+     #+begin_src cpp
+       vector<int> v = {1, 2, 3, 4};
+       int sum = 0;
+       for (vector<int>::iterator it = v.begin(); it != v.end(); ++it)
+         sum += *it;
+     #+end_src
+     The type =vector<int>::iterator= is defined /inside/ the class
+     =vector<int>=.  Writing ~auto it = v.begin();~ instead lets the
+     compiler work out the type for you
+
+** Range-Based For Loops
+   * Most of the time you don't need to see the iterator at all:
+     #+begin_src cpp
+       for (int x: v)           // x is a copy of each element
+         sum += x;
+       for (int& x: v)          // x is the element itself: can change it
+         x *= 2;
+       for (const string& s: words)   // read-only, and no copying
+         cout << s << endl;
+     #+end_src
+     Use a =const= reference for anything bigger than a number: it reads
+     the element without copying it
+   * The compiler rewrites a range-based loop as an iterator loop.  It is
+     close to
+     #+begin_src cpp
+       {
+         auto it = v.begin(), stop = v.end();   // end() is called once
+         for (; it != stop; ++it) {
+           int x = *it;
+           sum += x;
+         }
+       }
+     #+end_src
+     so it works for any class with =begin()= and =end()= methods that
+     return iterators: the standard containers, and your own
+
+** Generic Algorithms
+   * A template function can take any kind of iterator:
+     #+begin_src cpp
+       template <typename Iter, typename T>
+       T accum(Iter it, Iter end, T init) {
+         for (; it != end; ++it)
+           init += *it;
+         return init;
+       }
+     #+end_src
+     The compiler works out =Iter= and =T= from the arguments and writes a
+     separate version of =accum= for each combination it meets.  The only
+     things =accum= asks of =Iter= are ~!=~, =++= and =*=.  A plain pointer
+     has them, so ~accum(array, array+5, 0)~ works too
+   * *A trap:* the type of the result is the type of =init=.  With a
+     =vector<double>= holding 0.5, 1.5 and 2.25,
+     ~accum(v.begin(), v.end(), 0)~ returns =3=, not 4.25: =init= is an
+     =int=, and each addition is cut back to an =int=.  Pass =0.0=.  The
+     standard version, =std::accumulate= in =<numeric>=, has exactly the
+     same trap
+   * The header =<algorithm>= holds dozens of such algorithms.  You
+     give them a range, as a pair of iterators:
+     #+begin_src cpp
+       bool big(int x) {return x > 4;}
+       ...
+       vector<int> v = {5, 3, 8, 1, 9, 2};
+       sort(v.begin(), v.end());                   // 1 2 3 5 8 9
+       auto it = find(v.begin(), v.end(), 8);      // iterator to the 8
+       if (it != v.end())                          // end() means not found
+         cout << "found " << *it << endl;
+       int n = count_if(v.begin(), v.end(), big);  // 3 elements > 4
+       reverse(v.begin(), v.end());                // 9 8 5 3 2 1
+     #+end_src
+     * Algorithms that search return an iterator, and return the end of
+       the range when there is nothing to find.  Always test for it before
+       dereferencing
+     * =count_if= takes a function.  (Optional: modern C++ can also write
+       the function in place, as a /lambda/, e.g.
+       ~count_if(v.begin(), v.end(), [](int x) {return x > 4;})~.  You
+       don't need lambdas here, but you will see them in other people's
+       code)
+     * Algorithms work on ranges, not containers, so they can never change
+       a container's size.  (=std::remove= only moves the unwanted
+       elements to the end; the container's own =erase= removes them)
+   * Why use them?  They are tested and efficient (=std::sort= is
+     $O(n\log n)$ in the worst case), and a line that says =sort= or
+     =find= says what it does.  A hand-written loop has to be read to be
+     understood
+
+** Writing an Iterator
+   * For an array-based container a pointer already does everything, so
+     the iterator can simply be a pointer:
+     #+begin_src cpp
+       typedef T* iterator;       // in C++11 also: using iterator = T*;
+       iterator begin() {return data;}
+       iterator end() {return data + length;}
+     #+end_src
+   * A linked list is walked with a different loop, but it has the same
+     shape:
+
+     | step    | array          | linked list       | iterator      |
+     |---------+----------------+-------------------+---------------|
+     | start   | =begin=        | =head=            | =begin()=     |
+     | next    | =++p=          | ~p = p->next~     | =++it=        |
+     | element | =*p=           | =p->value=        | =*it=         |
+     | stop    | =end=          | =nullptr=         | =end()=       |
+
+     An iterator for the list is a small class that holds a =Node*= and
+     /overloads/ the operators, so that =++it= does ~p = p->next~ and =*it=
+     gives =p->value=:
+     #+begin_src cpp
+       struct iterator {
+         Node* entry;                            // the current node
+         iterator(Node* pt): entry(pt) {}
+         T& operator*() {return entry->value;}
+         iterator& operator++() {
+           entry = entry->next;
+           return *this;
+         }
+         bool operator!=(const iterator& other) const {
+           return entry != other.entry;
+         }
+       };
+       iterator begin() {return iterator(head);}
+       iterator end() {return iterator(nullptr);}
+     #+end_src
+
+     #+ATTR_LATEX: :width 0.7\linewidth
+     #+CAPTION: ++it moves the iterator's entry from A to B.  At the end it holds nullptr, the same as end().
+     [[file:figures/list-iterator-3.pdf]]
+   * The C++ mechanics:
+     * =iterator= is a /nested/ class: it is declared inside =MyList=.
+       Its full name is therefore =MyList<T>::iterator=, and different
+       containers can each have a class called =iterator= without a clash
+     * It must be declared in the =public= part of the class.  If it is
+       private, =auto= and range-based loops still work, but writing the
+       type, =MyList<string>::iterator it=, fails with "iterator is a
+       private member"
+     * A =struct= is a =class= whose members are public by default;
+       that is the only difference
+     * =operator*= returns a /reference/, =T&=, so that ~*it = x;~ changes
+       the element in the list rather than a copy
+     * =operator++= returns =*this=, the iterator itself, as ~+=~ did for
+       =Sos= in lecture 4
+     * ~!=~ compares the node pointers: two iterators are equal when they
+       are at the same node.  Only ~!=~ is needed for loops, but a full
+       iterator also defines ~==~
+
+** The Two Increment Operators
+   * =++it= changes =it= and returns it.  =it++= must return the /old/
+     value, so it has to make a copy:
+     #+begin_src cpp
+       iterator operator++(int) {   // it++: the int is never used
+         iterator old = *this;
+         ++*this;                   // use the ++it we already have
+         return old;
+       }
+     #+end_src
+     The unused =int= is only there so that the compiler can tell the two
+     apart
+   * In loops write =++it=.  For a pointer or a small iterator the
+     compiler removes the copy anyway, but for a bigger iterator it may
+     not, and =++it= is never slower
+
+** Const Iterators
+   * A function that only reads a list should take it by =const=
+     reference.  But then only =const= methods can be called, so =begin()=
+     and =end()= need =const= versions.  These must return an iterator
+     that cannot change the elements, a =const_iterator=, whose =*= returns
+     a =const T&=:
+     #+begin_src cpp
+       struct const_iterator {
+         const Node* entry;
+         const_iterator(const Node* pt): entry(pt) {}
+         const T& operator*() const {return entry->value;}
+         const_iterator& operator++() {
+           entry = entry->next;
+           return *this;
+         }
+         bool operator!=(const const_iterator& other) const {
+           return entry != other.entry;
+         }
+       };
+       const_iterator begin() const {return const_iterator(head);}
+       const_iterator end() const {return const_iterator(nullptr);}
+     #+end_src
+     Now this works:
+     #+begin_src cpp
+       template <typename T>
+       void print(const MyList<T>& list) {
+         for (const T& x: list)
+           cout << x << ' ';
+         cout << endl;
+       }
+     #+end_src
+   * A =const_iterator= can itself move (=++it= changes =entry=); it is
+     the /elements/ that are read-only.  The standard containers also have
+     =cbegin()= and =cend()=, which return =const_iterator= even for a
+     container that is not const
+
+** Kinds of Iterators
+   Algorithms ask for different abilities, so iterators come in kinds,
+   each able to do everything the one above it does:
+
+   | kind          | adds                          | for example                    |
+   |---------------+-------------------------------+--------------------------------|
+   | forward       | =*it=, =++it=, ~==~ and ~!=~  | =forward_list=, our =MyList=   |
+   | bidirectional | =--it=                        | =list=, =set=, =map=           |
+   | random access | ~it += n~, ~it[n]~, ~it2 - it1~, =<=  | =vector=, =deque=, pointers |
+
+   * =std::sort= needs random access: it jumps around the range and
+     measures distances.  It works on a =vector= but not on a =list=,
+     which has its own =sort()= method (Experiment 3)
+   * Each algorithm's page on cppreference.com says which kind it needs
+
+** Iterator Invalidation
+   * An iterator refers to a place in memory.  If the container moves its
+     elements, the iterator is left pointing at the old place: it is
+     /invalidated/, and using it is undefined behaviour
+   * A =vector= that grows (=push_back= when full) moves every element to
+     a new array, so every iterator into it becomes invalid.  Erasing an
+     element moves everything after it, so iterators to those become
+     invalid too
+   * A =list= never moves its nodes: its iterators stay valid until their
+     own element is erased.  This is one of the places where linked lists
+     win (lecture 6)
+   * The classic bug is erasing inside a loop (Exercise 6).  =erase=
+     returns an iterator to the element after the erased one, which is
+     how to do it safely:
+     #+begin_src cpp
+       for (auto it = v.begin(); it != v.end(); )
+         if (*it == 0)
+           it = v.erase(it);     // it now points at the next element
+         else
+           ++it;
+     #+end_src
+
+** The Same Ideas in Python and Java
+   * In Python, =for x in c:= calls =iter(c)= to get an iterator, then
+     =next()= on it until it raises =StopIteration=.  A class becomes
+     iterable by defining =__iter__= (and its iterator =__next__=), the
+     same job as C++'s =begin()=, =++= and =*=.  It is usually written as
+     a /generator/, which is much shorter:
+     #+begin_src python
+       class MyList:
+           ...
+           def __iter__(self):
+               node = self.head
+               while node is not None:
+                   yield node.value      # hand out one value, then carry on
+                   node = node.next
+     #+end_src
+   * Java's =Iterator= has =hasNext()= and =next()=, and a class that
+     implements =Iterable= works in Java's for-each loop.  This is why the
+     topic was easier to teach in Java: there is no operator overloading
+     and no pointer arithmetic to imitate
+   * C++ is different in passing /two/ iterators, a range.  That is what
+     lets an algorithm such as =sort= or =reverse= work on part of a
+     container, and work in place.  Since C++20 the =std::ranges=
+     algorithms also take a whole container: ~std::ranges::sort(v);~
+
+* Further Reading
+  * B. Stroustrup, /A Tour of C++/ (3rd edition, 2022), the chapters on
+    containers and algorithms
+  * A. Stepanov and P. McJones, /Elements of Programming/ (2009): the
+    ideas behind the STL, by its designer (mathematical, and hard going)
+  * E. Gamma, R. Helm, R. Johnson and J. Vlissides, /Design Patterns/
+    (1994), which describes the iterator as a design pattern
+  * Iterators go back to the language CLU: B. Liskov, A. Snyder,
+    R. Atkinson and C. Schaffert, "Abstraction mechanisms in CLU",
+    /Communications of the ACM/ 20(8) (1977)
+  * cppreference.com:
+    [[https://en.cppreference.com/w/cpp/iterator][the iterator library]]
+    and [[https://en.cppreference.com/w/cpp/algorithm][the algorithms]]
+
+* Exercises
+
+** One past the end
+   * A range is given by =begin= and =end=, with =end= one past the last
+     element.  How do you test whether the range is empty, and how many
+     elements does it hold?  What would both look like if =end= pointed
+     at the last element instead?
+
+** Counting
+   * Write a generic function =count_equal(it, end, x)= that returns the
+     number of elements of the range equal to =x=.  Use it on a
+     =vector<int>= and on a =MyList<string>=.  What must the element type
+     support?
+
+** Finding
+   * Write a generic =my_find(it, end, x)= that returns an iterator to the
+     first element equal to =x=.  What should it return if there is none,
+     and why that?
+
+** Post-increment
+   * Add =it++= to =MyList='s iterator.  Using the list A, B, C, what do
+     =*old= and =*it= give after ~auto it = list.begin(); auto old = it++;~?
+
+** Reading a const list
+   * The function =print(const MyList<T>& list)= with a range-based loop
+     fails to compile for the =MyList= on the slides.  Why?  What must you
+     add?
+
+** Erasing in a loop
+   * What is wrong with this code, which tries to remove every 0 from a
+     vector?
+     #+begin_src cpp
+       for (auto it = v.begin(); it != v.end(); ++it)
+         if (*it == 0)
+           v.erase(it);
+     #+end_src
+
+** The accumulator trap
+   * With ~vector<double> v = {0.5, 1.5, 2.25};~, what do
+     ~accum(v.begin(), v.end(), 0)~ and ~accum(v.begin(), v.end(), 0.0)~
+     return, and why?
+
+* Experiments
+  * *Your own list in a range-based loop.*  Download =mylist.h= and
+    =linkedList.cc= from the course web page; =linkedList.cc= walks the
+    list with an iterator loop and with a range-based loop.  Add a loop
+    that changes every element through =*it=, and check the change shows
+    up in the next loop.  Then make the iterator private and read the
+    compiler's message
+  * *The accumulator trap.*  Run the example in Exercise 7 with
+    =std::accumulate= (=#include <numeric>=) in place of =accum=
+  * *Reading template errors.*  Compile
+    #+begin_src cpp
+      #include <algorithm>
+      #include <list>
+      int main() {
+        std::list<int> l = {3, 1, 2};
+        std::sort(l.begin(), l.end());
+      }
+    #+end_src
+    The compiler prints a long list of errors (188 lines with clang on a
+    Mac) from deep inside the library.  Find the line of /your/ code it
+    refers to, and the operator it could not find.  Then use =l.sort()=
+    instead
+
+* Answers
+
+** One past the end
+   * Empty: ~begin == end~.  Size: ~end - begin~ (for a pointer or a
+     random-access iterator).  With =end= at the last element, the size
+     would be ~end - begin + 1~, and an empty range could not be
+     represented at all without some special value, which every loop
+     would have to test for
+
+** Counting
+   #+begin_src cpp
+     template <typename Iter, typename T>
+     int count_equal(Iter it, Iter end, const T& x) {
+       int n = 0;
+       for (; it != end; ++it)
+         if (*it == x)
+           ++n;
+       return n;
+     }
+   #+end_src
+   * The elements must support ~==~ with =x=.  For a =MyList<string>=
+     pass a =string= as =x=, e.g. =string("wind")=.  (The standard
+     version is =std::count=)
+
+** Finding
+   #+begin_src cpp
+     template <typename Iter, typename T>
+     Iter my_find(Iter it, Iter end, const T& x) {
+       for (; it != end; ++it)
+         if (*it == x)
+           return it;
+       return end;
+     }
+   #+end_src
+   * It returns =end=: it is the one iterator that is never an element,
+     it is always available, and it works for every kind of container.
+     The caller tests ~my_find(...) != v.end()~ before using the result
+
+** Post-increment
+   #+begin_src cpp
+     iterator operator++(int) {
+       iterator old = *this;
+       ++*this;
+       return old;
+     }
+   #+end_src
+   * =*old= is A and =*it= is B: =old= is the iterator from /before/ the
+     increment
+
+** Reading a const list
+   * =list= is const, so the loop can only call =begin() const= and
+     =end() const=, and the slides only have the non-const versions.  Add
+     the =const_iterator= and the two =const= methods from the Const
+     Iterators section
+
+** Erasing in a loop
+   * =v.erase(it)= invalidates =it=, and the loop then increments it:
+     undefined behaviour.  Even if it happened to work, it would skip the
+     element after each erased 0, since that element has moved into the
+     erased one's place.  The correct loop is in the section on iterator
+     invalidation.  (Simpler still, since C++20: ~std::erase(v, 0);~)
+
+** The accumulator trap
+   * =3= and =4.25=.  =T= is deduced from =init=: with =0= it is =int=, so
+     ~init += *it~ converts each sum back to an =int=: 0.5 gives 0,
+     0 + 1.5 gives 1, 1 + 2.25 gives 3
+
+** Experiments
+   * Changes made through =*it= are seen by the next loop, because
+     =operator*= returns a reference into the node.  With the iterator
+     private, the loops that use =auto= and the range-based loop still
+     compile, while a loop that names =MyList<int>::iterator= fails
+   * =std::accumulate= gives the same two answers, 3 and 4.25
+   * The errors come from inside =std::sort= (clang reports them in the
+     library files =make_heap.h= and =partial_sort.h=).  It tries to
+     subtract two list iterators, and list iterators have no =-=.  A "requested here" note
+     points back to the =sort= line in =main=.  When a template error is
+     long, look for the first error and for the note that names your own
+     file
+
+* COMMENT [[file:recurse.org][Next]]

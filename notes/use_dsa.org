@@ -1,0 +1,276 @@
+#+TITLE: AICE1005: Algorithms and Analysis
+#+SUBTITLE: Subsidiary Notes --- Lecture 1: Use Data Structures and Algorithms!
+#+SETUPFILE: setup.org
+
+* Keywords
+  * Course structure, data structures, algorithms, sorting, counting words, suffix arrays
+
+* Main Points
+
+** About the Course
+   * About 30 lectures, 4 labs (10%), one coursework (20%) and a final
+     exam (70%)
+   * The course teaches data structures and algorithms in C++, and the
+     /analysis/: the ability to reason about how much time and memory a
+     program needs.  You are learning C++ at the same time, so the
+     lectures, the low-level programming module and your own practice
+     all contribute
+   * The recommended text is M. A. Weiss, /Data Structures and Algorithm
+     Analysis in C++/.  It is not huge, but covers all the basics
+
+** Data Structures and Algorithms
+   * A /data structure/ is a container for data with a clean interface
+     (e.g. =push=, =pop=, =top=) that is designed for fast or convenient
+     access.  Examples are arrays, stacks, queues, lists, sets, maps,
+     trees and graphs
+   * An /algorithm/ is "a sequence of unambiguous instructions for
+     solving a problem, i.e. for obtaining a required output for any
+     legitimate input in a finite amount of time" (A. Levitin).  Examples
+     are sorting, searching and matching.  Good algorithms are generic and
+     come with guarantees on their performance
+   * Data structures are a model of good object-oriented software: the
+     interface (what you can do) is separated from the implementation
+     (how it is done).  Programs that use them are shorter, easier to
+     read and easier to change
+   * The standard library already implements the common data structures
+     well.  Use them rather than writing your own: /thou shalt not
+     re-implement common data structures/.  This course teaches you how
+     they work so that you can choose the right one, and modify or combine
+     them when the library does not quite fit
+
+** Example: Sorting Numbers
+   * Task: read an unknown number of integers from a file, sort them and
+     print them.  Unix has a command, =sort -n=, that does exactly this
+   * The slides first show a version written with a bare array.  You do not
+     need to follow every line; the point is that it is long and hard to
+     read.  It does two things:
+     * It grows the array when it is full by allocating one twice the size
+       and copying everything across.  This is how =std::vector= works
+       inside (lecture 5).  Doubling keeps the copying cheap: reading $n$
+       numbers causes fewer than $2n$ copies in total (Exercise 2)
+     * It then repeatedly finds the smallest number that has not been
+       printed, prints it and moves the last unprinted number into its
+       place.  This is /selection sort/.  Finding the smallest of $m$
+       numbers takes $m-1$ comparisons, so the whole sort takes
+       $(n-1) + (n-2) + \cdots + 1 = n(n-1)/2$ comparisons, which grows
+       like $n^2$
+   * The version using the standard library is a few lines:
+     #+begin_src cpp
+       ifstream in(argv[1]);
+       vector<int> data;
+       copy(istream_iterator<int>(in), istream_iterator<int>(),
+            back_inserter(data));
+       sort(data.begin(), data.end());
+       copy(data.begin(), data.end(), ostream_iterator<int>(cout, "\n"));
+     #+end_src
+     * =vector<int>= is the standard resizable array
+     * =istream_iterator<int>(in)= reads integers from the file one at a
+       time; =istream_iterator<int>()= marks the end of the input
+     * =back_inserter(data)= appends each value to the end of the vector,
+       so the vector grows as needed
+     * =sort= sorts everything between the two iterators =begin()= and
+       =end()=; =ostream_iterator= writes each value followed by a newline
+     * Input and output are both treated as a =copy=.  We meet iterators
+       properly in lecture 7
+   * Changing =int= to =double= is all it takes to sort real numbers
+   * Timings on an Apple M4 laptop (the full programs are on the course
+     web page):
+
+     | inputs    | selection sort | =std::sort= |
+     |-----------+----------------+-------------|
+     | 100 000   | 4.5 s          | 10 ms       |
+     | 1 000 000 | 7.5 min        | 0.16 s      |
+
+     Ten times more data makes selection sort 100 times slower, as $n^2$
+     predicts.  =std::sort= takes time proportional to $n\log(n)$, so it
+     slows by little more than a factor of 10.  Being able to make
+     predictions like this is what the analysis in this course is about
+     (lectures 2 and 15)
+
+** Example: Counting Words
+   * Task: count how often each word occurs in a document, and print the
+     words, most frequent first
+   * The program on the slides uses a =map<string, int>=, which stores a
+     count for each word.  =++words[s]= does all the work: if =s= is not
+     yet in the map, =words[s]= creates an entry with count 0, which is
+     then incremented
+   * A =map= keeps its keys in sorted order (it is a balanced binary
+     search tree, lecture 10), so the words come out alphabetically.  To
+     order them by count we copy the (word, count) pairs into a =vector=
+     and sort it with our own comparison function:
+     #+begin_src cpp
+       bool byCount(const pair<string,int>& a, const pair<string,int>& b) {
+         return a.second > b.second;
+       }
+       ...
+       sort(pairs.begin(), pairs.end(), byCount);
+     #+end_src
+   * Two things to notice when you run it:
+     * The program splits the text at white space only, so "The", "the"
+       and "the," are counted as different words (Exercise 3)
+     * =sort= does not keep equal elements in their original order, so
+       words with the same count are printed in no particular order.
+       =stable_sort= keeps them in alphabetical order
+   * It runs in a fraction of a second.  Writing the same program
+     without data structures, so that it is no more than ten times as
+     long and no more than ten times as slow, is a real challenge
+
+** Example: Repeats in the Human Genome
+   * In /whole-genome shotgun sequencing/ the genome is broken into many
+     small pieces, each piece is read by a sequencing machine (around
+     1000 bases at a time in the early 2000s), and the reads are then
+     assembled into the full sequence
+   * Assembly is hard because of /repeats/: if the same string occurs in
+     several places, a read containing it could have come from any of them
+   * The new sequencing machines of the time were much cheaper per base,
+     but read much shorter pieces (20--100 bases).  Whether such short
+     reads could be assembled depends on how many repeats there are of
+     each length
+   * The human genome has 3.2 billion bases.  Because DNA can be read in
+     either direction we search $n = 6.4\times10^9$ bases.  Comparing every
+     position with every other takes about $n^2 \approx 4\times10^{19}$
+     operations: at $10^9$ operations a second that is over a thousand
+     years
+   * A /suffix array/ is the list of all suffixes of the text in sorted
+     order.  Repeated strings start suffixes that share a prefix, so after
+     sorting they sit next to each other, and the repeats can be found in
+     a single pass.  Building the array is a sorting problem, and it can
+     be done in roughly $n\log(n)$ time
+   * This is how the repeats were counted in N. Whiteford /et al./, "An
+     analysis of the feasibility of short read sequencing", /Nucleic Acids
+     Research/ 33(19), e171 (2005).  The fraction of reads that occur only
+     once in the human genome rises steeply between about 15 and 25
+     bases (the figure on the slides).  Without a good
+     algorithm the question could not have been answered, however fast
+     the computer
+
+** To Use Data Structures and Algorithms You Need To
+   * Know what the common data structures and algorithms do
+   * Understand their implementations well enough to adapt them
+   * Understand time and space complexity so you can choose between them
+   * Understand their software interfaces, and be able to combine them
+
+** The Same Ideas in Python
+   * Python's built-in types are data structures too: a =list= is a
+     resizable array, and a =dict= is a hash table (lecture 12).  Counting
+     words is a few lines with =collections.Counter=, a dictionary that
+     counts:
+     #+begin_src python
+       import sys
+       from collections import Counter
+       words = open(sys.argv[1]).read().split()
+       for word, n in Counter(words).most_common():
+           print(word, "occurs", n, "times")
+     #+end_src
+
+* Further Reading
+  * M. A. Weiss, /Data Structures and Algorithm Analysis in C++/ (the
+    course text)
+  * A. Levitin, /Introduction to the Design and Analysis of Algorithms/,
+    the source of the definition of an algorithm used above
+  * J. Bentley, /Programming Pearls/.  A classic collection of short
+    essays on programming.  In one of his columns (/Communications of the
+    ACM/, 1986) Donald Knuth wrote a long, careful program to print the
+    most frequent words in a text; Doug McIlroy replied with a six-command
+    Unix pipeline built from existing tools:
+    #+begin_example
+      tr -cs A-Za-z '\n' | tr A-Z a-z | sort | uniq -c | sort -rn | sed 10q
+    #+end_example
+    The same lesson as this lecture: combine existing components
+  * U. Manber and G. Myers, "Suffix arrays: a new method for on-line
+    string searches", /SIAM Journal on Computing/ (1993), which introduced
+    suffix arrays; D. Gusfield, /Algorithms on Strings, Trees and
+    Sequences/ (1997) covers them and their use in biology
+
+* Exercises
+
+** Selection sort
+   * How many comparisons does selection sort make on $n$ numbers?
+   * It takes 7.5 minutes to sort $10^6$ numbers.  Roughly how long would
+     it take to sort $10^7$?
+
+** Growing an array
+   * The bare-array program starts with room for 10 numbers and doubles
+     the size of the array whenever it is full, copying the old contents
+     across.  Show that reading $n$ numbers causes fewer than $2n$ copies
+
+** Counting words properly
+   * Change the word-counting program so that "The", "the" and "the,"
+     all count as the word "the".  (Hint: build a new string from the
+     letters of each word, converting them to lower case with =tolower=)
+
+** Choosing a data structure
+   * Why does the word-counting program use a =map= rather than a =vector=
+     of (word, count) pairs that it searches each time it reads a word?
+
+* Experiments
+  * Download =naive_sort.cc=, =sort.cc= and =rand_int_big.data= (100 000
+    random integers) from the course web page.  Compile and time them:
+    #+begin_example
+      g++ -std=c++17 -O2 naive_sort.cc -o naive_sort
+      g++ -std=c++17 -O2 sort.cc -o sort
+      time ./naive_sort rand_int_big.data > /dev/null
+      time ./sort rand_int_big.data > /dev/null
+    #+end_example
+  * Make a file of 1 000 000 random integers, for example with
+    #+begin_example
+      python3 -c "import random
+      for i in range(10**6): print(random.randrange(10**9))" > big.data
+    #+end_example
+    and check that =sort= slows down by a little more than 10 while
+    =naive_sort= slows down by about 100.  (Be patient: =naive_sort= takes
+    several minutes)
+  * Run =cntWords= on a book from Project Gutenberg
+    ([[https://www.gutenberg.org]]), then make it ignore case and
+    punctuation as in Exercise 3, and compare the results
+
+* Answers
+
+** Selection sort
+   * Finding the smallest of $m$ numbers takes $m-1$ comparisons, so the
+     total is $(n-1)+(n-2)+\cdots+1+0 = n(n-1)/2$
+   * The time grows like $n^2$, so ten times the data takes 100 times as
+     long: about 750 minutes, or 12.5 hours
+
+** Growing an array
+   * Copies happen when the array is full at sizes $10, 20, 40, \ldots,
+     10\times2^{k-1}$, where the last of these is less than $n$.  The total
+     is $10\,(1 + 2 + \cdots + 2^{k-1}) = 10\,(2^k - 1) < 2\times
+     10\times2^{k-1} < 2n$
+   * So on average each number is copied fewer than twice: growing the
+     array costs time proportional to $n$, not $n^2$.  This is why
+     =vector::push_back= is fast (lecture 5)
+
+** Counting words properly
+   * One way is to clean each word before counting it:
+     #+begin_src cpp
+       // lower-case a word and drop anything that is not a letter
+       string clean(const string& s) {
+         string out;
+         for (char c: s) {
+           if (isalpha(static_cast<unsigned char>(c)))
+             out += tolower(static_cast<unsigned char>(c));
+         }
+         return out;
+       }
+     #+end_src
+     and in =main=
+     #+begin_src cpp
+       while (in >> s) {
+         string w = clean(s);
+         if (!w.empty())
+           ++words[w];
+       }
+     #+end_src
+     (=isalpha= and =tolower= are in =<cctype>=.  The cast to =unsigned
+     char= is needed because passing them a negative =char= is undefined)
+
+** Choosing a data structure
+   * Searching a =vector= of $m$ different words takes up to $m$
+     comparisons per word read, so a text of $n$ words could take time
+     proportional to $n\times m$.  A =map= finds a word in time
+     proportional to $\log(m)$, so the whole count takes time proportional
+     to $n\log(m)$.  For a book with $m\approx 10\,000$ different words,
+     $\log_2(m)\approx 13$, so the =map= is hundreds of times faster
+
+* COMMENT [[file:time_complexity.org][Next]]

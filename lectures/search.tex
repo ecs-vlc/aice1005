@@ -159,22 +159,22 @@
 \section[-1]{Code}
 
 \begin{java}
-List nextRow(int noRows, int row, List queenPositions) {
-  if (row==noRows) {return queenPositions;}$\pause$
+vector<int> nextRow(int noRows, int row, vector<int> queens) {
+  if (row==noRows) {return queens;}$\pause$
   for (int col=0; col<noRows; ++col) {
-    if (legalQueen(col, row, queenPositions)) {
-      queenPositions.add(col);
-      List solution = nextRow(noRows, row+1, queenPositions);
-      if (solution!=null)
+    if (legalQueen(col, row, queens)) {
+      queens.push_back(col);
+      vector<int> solution = nextRow(noRows, row+1, queens);
+      if (!solution.empty())
 	return solution;
+      queens.pop_back();      // backtrack
     }$\pause$
   }
-  return null;
+  return {};                  // no solution
 }$\pause$
-
-bool LegalQueen(int col, int row, List sol) {
-  for(int r=0; r<row: ++r) {
-    rf (sol[r] == col || sol[r]-row+r == col || sol[r]+row-r==col) {
+bool legalQueen(int col, int row, const vector<int>& sol) {
+  for(int r=0; r<row; ++r) {
+    if (sol[r]==col || sol[r]-row+r==col || sol[r]+row-r==col) {
       return false;
     }
   }
@@ -475,7 +475,7 @@ bool LegalQueen(int col, int row, List sol) {
 %%%%%%%%%%%%%%%%%%%%%%% Next Slide %%%%%%%%%%%%%%%%%%%%%%%
 
 \begin{slide}
-\section[-2]{Minimax with Alpha-Beta Prunning}
+\section[-2]{Minimax with Alpha-Beta Pruning}
 
 \begin{center}
   \includegraphics[width=0.8\linewidth]{minimax-illustration}

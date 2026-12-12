@@ -1,86 +1,78 @@
-#! /usr/bin/python
+"""Second order statistics: the mean, the variance and the estimated error
+in the mean, updated one value at a time.  The Python version of the Sos
+class in the "C++ 101" lecture, with the same method names.
+
+    stats = Sos()
+    stats += 3.2              # add one value
+    stats += [1.0, 2.5, 4.0]  # or any iterable: a list, a numpy array, ...
+    print(stats.mean(), stats.error())
+    print(stats)              # prints the mean and the error
+"""
 
 import math
 import numbers
-import torch
+
 
 class Sos:
-    """Second order statistics class"""
-
     def __init__(self):
-        self.zero()
+        self.n = 0        # number of values added
+        self.mu = 0.0     # their mean
+        self.Q = 0.0      # sum of squared differences from the mean
 
-    def zero(self):
-        self.count = 0.0
-        self.aver = 0.0
-        self.nvar = 0.0
+    def add(self, x):
+        """Add one value."""
+        x = float(x)
+        delta = (x - self.mu) / (self.n + 1.0)
+        self.Q += self.n * delta * (x - self.mu)
+        self.mu += delta
+        self.n += 1
 
-    def av(self):
-        return self.aver
-
-    def mean(self):
-        return self.aver
-
-    def number(self):
-        return int(self.count)
-
-    def addScalar(self, x):
-        delta = (x-self.aver)/(self.count+1.0)
-        self.nvar = self.nvar + self.count*delta*(x-self.aver)
-        self.aver = self.aver + delta
-        self.count = self.count + 1
-
-    def addIter(self, it):
-        [self.addScalar(x) for x in it]
-
-    def addTensor(self, t):
-        [self.addScalar(x) for x in t.flatten().tolist()]
+    def combine(self, rhs):
+        """Add all the values in another Sos (Chan, Golub and LeVeque)."""
+        if rhs.n == 0:
+            return
+        total = self.n + rhs.n
+        diff = rhs.mu - self.mu
+        self.mu += rhs.n * diff / total
+        self.Q += rhs.Q + self.n * rhs.n * diff * diff / total
+        self.n = total
 
     def __iadd__(self, rhs):
-        if isinstance(rhs, numbers.Real):
-            self.addScalar(rhs)
-        elif isinstance(rhs, torch.Tensor):
-            self.addTensor(rhs)
+        if isinstance(rhs, Sos):
+            self.combine(rhs)
+        elif isinstance(rhs, numbers.Real):
+            self.add(rhs)
         else:
-            self.addIter(rhs)
+            # any iterable; multi-dimensional arrays (numpy, torch) are
+            # flattened first, which needs no import of either library
+            if hasattr(rhs, "ravel"):
+                rhs = rhs.ravel()
+            for x in rhs:
+                self.add(x)
         return self
-        
+
+    def count(self):
+        return self.n
+
+    def mean(self):
+        return self.mu
+
     def var(self):
-        if self.count>1.0:
-            return self.nvar/(self.count-1.0)
-        else:
-            return 0.0
+        """Unbiased estimate of the variance (needs at least two values)."""
+        if self.n < 2:
+            raise ValueError("Sos.var() needs at least two values")
+        return self.Q / (self.n - 1.0)
+
     def sd(self):
-        if self.var>0.0:
-            return math.sqrt(self.nvar)
-        else:
-            return 0.0
-    def err(self):
-        if self.var()>0.0:
-            return math.sqrt(self.var()/self.count)
-        else:
-            return 0.0
-    def __repr__(self):
-        fs = "n={:.0f} av={:.4g} nvar={:.4g} err={:.4g}"
-        return fs.format(self.count, self.aver, self.nvar, self.err())
-    
+        """Estimated standard deviation."""
+        return math.sqrt(self.var())
+
+    def error(self):
+        """Estimated error in the mean."""
+        return math.sqrt(self.var() / self.n)
+
     def __str__(self):
-        err = self.err()
-        if err == 0:
-            prec = 4
-        else:
-            prec = max(2, math.ceil(0.5+math.log10(self.av()/err)))
-        fs = "{:#." + str(prec) + "g} +/- {:.1g}"
-        return fs.format(self.av(), self.err())
+        return f"{self.mean()} {self.error()}"
 
-    def to_prec(self):
-        err = self.err()
-        if err == 0:
-            prec = 4
-        else:
-            prec = max(2, math.ceil(0.5+math.log10(self.av()/err)))
-        fs = "{:#." + str(prec) + "g}"
-        return fs.format(self.av())
-
-    def dict(self, name):
-        return {f"{name}_mean": self.to_prec(), f"{name}_err": f"{self.err():.1g}"}
+    def __repr__(self):
+        return f"Sos(n={self.n}, mean={self.mu}, Q={self.Q})"

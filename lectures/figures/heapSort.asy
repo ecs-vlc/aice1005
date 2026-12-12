@@ -3,6 +3,19 @@ size(200,0);
 import myutil;
 import heap;
 size(250,0);
+
+// every frame on an opaque white background: the frames change, and the
+// printed handout overlays them all
+void opaqueShip() {
+  static int n = 0;
+  picture bg;
+  size(bg, 200,0);           // as size() above
+  fill(bg, box(min(currentpicture, true), max(currentpicture, true)), white);
+  add(bg, currentpicture);
+  shipout(outprefix() + "-" + string(n), bg);
+  ++n;
+}
+
 srand(3);
 
 
@@ -38,7 +51,7 @@ heap = Heap(array.length);
 real u = 9;
 draw_array(array);
 draw(box(u*(-9,-6.8), u*(9, 2.1)), white);
-ship();
+opaqueShip();
 
 for(int i=0; i<array.length; ++i) {
   erase();
@@ -47,7 +60,7 @@ for(int i=0; i<array.length; ++i) {
   label(string(array[i]), u*array_pos(i), red);
   heap.push(array[i]);
   heap.graph();
-  ship();
+  opaqueShip();
 }
 
 for(int i=0; i<array.length; ++i) {
@@ -58,7 +71,7 @@ erase();
 draw(box(u*(-9,-6.8), u*(9, 2.1)), white);
 draw_array(array);
 heap.graph();
-ship();
+opaqueShip();
 
 for(int i=0; i<array.length; ++i) {
   erase();
@@ -66,7 +79,7 @@ for(int i=0; i<array.length; ++i) {
   draw_array(array);
   heap.graph();
   label(string(heap.top()), heap.pos(0), red);
-  ship();
+  opaqueShip();
   array[i] = heap.top();
   heap.pop();
   erase();
@@ -74,5 +87,5 @@ for(int i=0; i<array.length; ++i) {
   draw_array(array);
   heap.graph();
   label(string(array[i]), u*array_pos(i), red);
-  ship();
+  opaqueShip();
 }

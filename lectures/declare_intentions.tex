@@ -82,7 +82,7 @@
     called \emph{Abstract Data Types} or ADTs\pause
   \item These are implementation free data structures\pause
   \item They are mathematical abstractions of the data structure\pause
-  \item Their purpose is to allow you to declare you intentions\pause
+  \item Their purpose is to allow you to declare your intentions\pause
   \item You are entering into an agreement that you only intend to use
     the underlying data structure in the way specified by the
     interface\pause
@@ -140,7 +140,7 @@
   \item \jl$T top()$\pause
   \item \jl$T pop()$\pause\pause{} except in C++ \jl$pop()$ doesn't return
     the top of the stack\pause
-  \item \jl$boolean empty()$\pause
+  \item \jl$bool empty()$\pause
   \end{itemize}
 \item Implemented using an array\pause\ (or a linked-list)\pause
 \end{itemize}
@@ -172,9 +172,9 @@
 
 \begin{PauseHighLight}
   \begin{itemize}
-  \item Stacks reduces the access to memory---no longer random
+  \item Stacks reduce the access to memory---no longer random
     access\pause
-  \item Seems counter intuitive to reduce what you can do\pause
+  \item Seems counter-intuitive to reduce what you can do\pause
   \item Gives you a very simple interface\pause
   \item Prevents another programmer from using memory in a way that will
     break existing code\pause
@@ -191,11 +191,11 @@
 \begin{PauseHighLight}
   \begin{itemize}
   \item Reversing an array\pause
-  \item Parsing expression for compilers\pause
+  \item Parsing expressions for compilers\pause
     \begin{itemize}
     \item balancing parentheses\pause
     \item matching XML tags\pause
-    \item evaluating arithmetic expression\pause
+    \item evaluating arithmetic expressions\pause
     \end{itemize}
   \item Clustering algorithm\pause
 \end{itemize}
@@ -207,10 +207,10 @@
 
 \begin{slide}
 \section{Evaluating Arithmetic Expressions}
-
-\pausebuild
+\pause
+\pb
 \begin{center}
-  \multiinclude[graphics={width=\textwidth}]{eval}  \pause
+  \multipdf[width=\textwidth]{eval}\pause
 \end{center}
 \end{slide}
 
@@ -227,14 +227,14 @@
 \pausebuild
 \begin{itemize}
 \item First-in-first-out (FIFO) memory model \pause
-\item \jl$enqueue(elem)$\pause
-\item \jl$peek()$\pauselevel{=4}\pause
-\item \jl$dequeue()$\pauselevel{=6}\pause
+\item \jl$enqueue(elem)$ (in C++ \jl$push()$)\pause
+\item \jl$peek()$ (in C++ \jl$front()$)\pauselevel{=4}\pause
+\item \jl$dequeue()$ (in C++ \jl$pop()$)\pauselevel{=6}\pause
 \item C++ has a double ended queue (\jl$deque$) with
   \jl$push_front()$, \jl$push_back()$, etc.\pauselevel{=9}\pause
 \end{itemize}
 \begin{center}\pauselevel{=1}
-  \multiinclude[graphics={width=\textwidth}]{queue}\pause
+  \multipdf[width=\textwidth]{queue}\pause
 \end{center}
 \end{slide}
 
@@ -270,11 +270,12 @@
 \begin{itemize}
 \item Queue with priorities\pause
 \item \jl$insert(elem,priority)$ (in C++ \jl$push()$)\pause
-\item \jl$findMin()$ (in C++ \jl$top()$)\pauselevel{=4}\pause
+\item \jl$findMin()$ (in C++ \jl$top()$, but by default C++ gives the
+  largest)\pauselevel{=4}\pause
 \item \jl$deleteMin()$ (in C++ \jl$pop()$)\pause
 \end{itemize}
 \begin{center}\pauselevel{=1}
-  \multiinclude[graphics={width=\textwidth}]{priorityqueue}\pause
+  \multipdf[width=\textwidth]{priorityqueue}\pause
 \end{center}
 \end{slide}
 
@@ -397,7 +398,7 @@
     \end{itemize}
   \item Which is most efficient depends on the application\pause
   \item Binary trees allow you to iterate in order\pause{} (iterating
-    over a hash table will give you outputs in random order)\pauseb
+    over a hash table gives the elements in no particular order)\pauseb
   \item \jl$multiset<T>$ are sets with repetition\pause
   \end{itemize}
 \end{PauseHighLight}
@@ -416,8 +417,8 @@
   \textit{key: value}\pause
   \item It provides fast access to the \textit{value} through the
     \textit{key}\pause
-  \item Implement as tree or hash table\pause
-  \item Multimaps allows different data to be stored with the same
+  \item Implemented as a tree or a hash table\pause
+  \item Multimaps allow different data to be stored with the same
     keyword\pause
   \end{itemize}
 \end{PauseHighLight}
@@ -433,7 +434,7 @@
 \section{Connected Nodes}
 \begin{minipage}{0.5\linewidth}
 \vfill
-\includegraphics[width=\linewidth]{clustering}
+\includegraphics[width=\linewidth]{clustering-start}
 \vfill
 \end{minipage}\hfil%
 \begin{minipage}{0.45\linewidth}
@@ -458,9 +459,7 @@
 \pb
 \pause
 \begin{center}
-  \includegraphics[width=\linewidth]{clustering0}\mypl{1}
-  \multido{\ia=1+1,\ib=2+1}{16}{%
-    \llap{\includegraphics[width=\linewidth]{clustering\ia}}\mypl{\ib}}
+  \multipdf[width=\linewidth]{clustering}\pause
 \end{center}
 
 \end{slide}
@@ -471,7 +470,7 @@
 \section[-1]{Connected Node Algorithm}
 
 \begin{java}
-set<Node> findCluster(Node startNode, Graph graph)$\pause$
+set<Node> findCluster(Node startNode, const Graph& graph)$\pause$
 {
   stack<Node> uncheckedNodes;
   set<Node> clusterNodes;$\pause$
@@ -483,7 +482,7 @@ set<Node> findCluster(Node startNode, Graph graph)$\pause$
     Node next = uncheckedNodes.top();   uncheckedNodes.pop();
     vector<Node> neighbours = graph.getNeighbours(next);$\pause$
     for (Node neigh: neighbours) {
-      if (graph.isOccupied(neigh) && !clusterNodes.contains(neigh) ) {
+      if (graph.isOccupied(neigh) && clusterNodes.count(neigh)==0) {
         uncheckedNodes.push(neigh);
         clusterNodes.insert(neigh);
       }

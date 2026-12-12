@@ -1,7 +1,7 @@
 #include <iostream>
 #include <string>
 #include <unistd.h>
-#include "array.h"
+#include "array1.h"
 using namespace std;
 
 void print(const Array& a, string name) {

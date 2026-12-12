@@ -11,61 +11,66 @@ private:
   public:
     T element;
     Node* parent;
-    Node* left = 0;
-    Node* right = 0;
+    Node* left = nullptr;
+    Node* right = nullptr;
 
-    Node(const T& value, Node* parent_node) {
-      element = value;
-      parent = parent_node;
-    }
+    Node(const T& value, Node* parent_node):
+      element(value), parent(parent_node) {}
   };
 
   unsigned no_elements = 0;
-  Node* root = 0;
+  Node* root = nullptr;
+
+  // delete both subtrees, then the node itself
+  void destroy(Node* node) {
+    if (node == nullptr) return;
+    destroy(node->left);
+    destroy(node->right);
+    delete node;
+  }
 
 public:
 
   class iterator {
     Node* current;
   public:
-    iterator(Node* node) {current=node;}
-    T operator*() const {return current->element;}
-    iterator operator++() {
+    iterator(Node* node): current(node) {}
+    // const: changing an element in place could break the ordering
+    const T& operator*() const {return current->element;}
+    iterator& operator++() {
       current = successor(current);
       return *this;
     }
-    bool operator!=(const iterator& other) {
-      return current!=other.current;
+    bool operator!=(const iterator& other) const {
+      return current != other.current;
     }
   };
 
-  binary_tree(): no_elements(0), root(0) {} 
+  binary_tree() {}
+  ~binary_tree() {destroy(root);}
+  // copying would copy only root, so two trees would delete the same nodes
+  binary_tree(const binary_tree&) = delete;
+  binary_tree& operator=(const binary_tree&) = delete;
 
   pair<iterator, bool> insert(const T& element) {
-    if (no_elements==0) {
-      root = new Node(element, 0);
-       ++no_elements;
-       return pair<iterator, bool>(iterator(root), true);
-    }
-    Node* parent = 0;
+    Node* parent = nullptr;
     Node* current = root;
-    while(current != 0) {
-      if (current->element == element) {
-	return pair<iterator, bool>(iterator(0), false);
-      }
+    while(current != nullptr) {
+      if (current->element == element)        // already there
+	return pair<iterator, bool>(iterator(current), false);
       parent = current;
-      if (element < current->element) {
+      if (element < current->element)
 	current = current->left;
-      } else {
+      else
 	current = current->right;
-      }
     }
     current = new Node(element, parent);
-    if (element < parent->element) {
+    if (parent == nullptr)                    // the tree was empty
+      root = current;
+    else if (element < parent->element)
       parent->left = current;
-    } else {
+    else
       parent->right = current;
-    }
     ++no_elements;
     return pair<iterator, bool>(iterator(current), true);
   }
@@ -79,7 +84,7 @@ public:
   }
   
   string show_subtree(Node* node) {
-    if (node==0) {
+    if (node==nullptr) {
       return "*";
     } else {
       return "(" + to_string(node->element) + ";" + show_subtree(node->left)
@@ -89,7 +94,7 @@ public:
 
   iterator find(const T& element) {
     Node* current = root;
-    while (current!=0) {
+    while (current!=nullptr) {
       if (current->element == element) {
 	return iterator(current);
       }
@@ -99,50 +104,49 @@ public:
 	current = current->right;
       }
     }
-    return iterator(0);
+    return iterator(nullptr);
   }
 
   static Node* successor(Node* current) {
     Node* next;
-    if (current->right != 0) {
+    if (current->right != nullptr) {
       next = current->right;
-      while (next->left != 0) {
+      while (next->left != nullptr) {
 	next = next->left;
       }
       return next;
     }
     next = current;
-    while(next->parent != 0) {
+    while(next->parent != nullptr) {
       if (next->parent->right == next) {
 	next = next->parent;
       } else {
 	return next->parent;
       }
     }
-    return 0;
+    return nullptr;
   }
 
-
-
   iterator begin() {
-    if (root==0)
-      return iterator(0);
+    if (root==nullptr)
+      return iterator(nullptr);
     Node* current = root;
-    while (current->left != 0) {
+    while (current->left != nullptr) {
       current = current->left;
     }
     return iterator(current);
   }
   
-  iterator end() {return iterator(0);}
+  iterator end() {return iterator(nullptr);}
 
   int _print_t(Node *tree, int is_left, int offset, int depth, char s[20][255]) {
     char b[20];
     int width = 5;
 
-    if (!tree) return 0;
+    // s has room for 10 levels (and print_tree shows only 5)
+    if (!tree || depth >= 10) return 0;
 
-    sprintf(b, "(%03d)", tree->element);
+    snprintf(b, sizeof b, "(%03d)", tree->element);
 
     int left  = _print_t(tree->left,  1, offset,                depth + 1, s);
     int right = _print_t(tree->right, 0, offset + left + width, depth + 1, s);
@@ -172,7 +176,7 @@ public:
   void print_tree(){
     char s[20][255];
     for (int i = 0; i < 20; i++)
-        sprintf(s[i], "%80s", " ");
+        snprintf(s[i], sizeof s[i], "%80s", " ");
 
     _print_t(root, 0, 0, 0, s);
 

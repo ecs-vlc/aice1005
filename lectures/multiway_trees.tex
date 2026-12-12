@@ -8,7 +8,7 @@
 
 \vspace*{-2cm}
 \begin{center}
-  \includegraphics[width=\textwidth]{btree}
+  \includegraphics[width=\textwidth]{bTree-0}
 \end{center}
 
 \keywords{B-Trees, Tries, Suffix Trees}
@@ -29,7 +29,7 @@
   \vfill
 \end{minipage}\hfill
 \begin{minipage}{14cm}
-  \includegraphics[width=14cm]{btree}
+  \includegraphics[width=14cm]{bTree-0}
 \end{minipage}
 \end{slide}
 \addtocounter{outlineitem}{1}
@@ -53,7 +53,7 @@
     (disk) memory to minimise retrieval time\pause
   \item Important when working with large amount of data that is stored
     on secondary storage (e.g. disks)\pause
-  \item Used extensively in databases\pause
+  \item Used extensively in databases and file systems\pause
   \end{itemize}
 \end{PauseHighLight}
 
@@ -66,15 +66,15 @@
 
 \begin{PauseHighLight}
   \begin{itemize}
-  \item An underlying assumption of Big-O is that all elementary
-    operations take roughly the same amount of time\pause
+  \item When we use Big-O we count operations, assuming each takes
+    roughly the same time\pause
   \item This just isn't true of disk look-up\pause
   \item The typical time of an elementary operation on a modern
     processor is $10^{-9}$ seconds\pause
-  \item But a typical hard disk might do 7\,200 revolutions per
-    minute or 120 revolutions per second\pause
-  \item The typical time it takes to locate a record is around 10ms or
-    $10^7$ times slower than an elementary operation\pause
+  \item A hard disk (7\,200 revolutions per minute) takes around 10\,ms to
+    locate a record: $10^7$ times slower than an elementary operation\pause
+  \item A solid-state drive takes about 0.1\,ms: better, but still $10^5$
+    times slower, and both read whole blocks (e.g.\ 4\,KB) at a time\pause
   \end{itemize}
 \end{PauseHighLight}
 
@@ -94,9 +94,9 @@
   \item Storing data in binary trees is disastrous as we typically need
     around $\log_2(n)$ disk accesses before we locate our data\pause
   \item It is not unusual in databases for $n=10\,000\,000$ so that
-    $\log_2(n) \approx 24$\pause
-  \item Using binary trees it would often take several seconds to find a
-    record\pause
+    $\log_2(n) \approx 23$\pause
+  \item Using binary trees each look-up would take about a quarter of a
+    second: hopeless for thousands of queries a second\pause
   \end{itemize}
 \end{PauseHighLight}
 
@@ -155,10 +155,13 @@
 \begin{PauseHighLight}
   \begin{itemize}
   \item The choice of $M$ and $L$ depends on the block size (the
-    information read in one go from disk)\pause
-  \item It also depends on the type of data that is being stored
-    (integer, reals, strings, etc.)\pause
-  \item $M$ and $L$ might be in the hundreds or thousands\pause
+    information read in one go from disk) and on the size of the keys\pause
+  \item E.g.\ a 4\,KB block of 8-byte keys and 8-byte pointers gives
+    $M \approx 256$\pause
+  \item Then a billion records need only
+    $\log_{256}(10^9) \approx 3.7$, i.e.\ 4 levels; the top levels stay in
+    memory, so a look-up reads one or two blocks from disk (a binary tree:
+    30)\pause
   \item In the examples below we consider tiny $M = L = 5$ which is
     unrealistic, but drawable\pause
   \end{itemize}
@@ -170,9 +173,9 @@
 %%%%%%%%%%%%%%%%%%%%%%% Next Slide %%%%%%%%%%%%%%%%%%%%%%%
 
 \begin{slide}
-\section{B-Tree Example}
+\section{B$^{+}$ Tree Example}
 \begin{itemize}
-\item $M=5$, $L=5$
+\item $M=5$, $L=5$: insert 57, then 55, then 40
 \end{itemize}
 \pb\pause
 \begin{center}
@@ -207,15 +210,15 @@
 
 \begin{PauseHighLight}
   \begin{itemize}
-  \item B-trees are an important data structure for databases where
-    reducing the number of disk searches is vital\pause
-  \item They tend to be much more complex than the other data structures
-    we have seen\pause
-  \item The problem of disk access can be improved by replacing disk
-    memory with solid-state drives (still slow compared to memory)\pause
-  \item For massive databases new data structures have been developed to
-    allow faster (although less flexible) information access
-    (e.g. NOSQL, MongoDB, Neo4j)\pause
+  \item B-trees are the standard index of databases (SQLite, PostgreSQL,
+    MySQL) and file systems (NTFS, APFS, Btrfs, XFS), where reducing the
+    number of disk reads is vital\pause
+  \item The leaves of a B$^+$ tree are linked in order, so a range query
+    (all keys from $a$ to $b$) reads neighbouring leaves\pause
+  \item The same idea pays in memory, where a cache line plays the role of
+    a block (Rust's \texttt{BTreeMap} is a B-tree)\pause
+  \item For write-heavy loads some databases use log-structured merge
+    trees instead (RocksDB, Cassandra)\pause
   \end{itemize}
 \end{PauseHighLight}
 \end{slide}
@@ -231,13 +234,15 @@
 
 \begin{PauseHighLight}
   \begin{itemize}
-  \item A \emph{Trie} (pron. `try') or \emph{digital tree} is a multiway
-    tree often used for storing large sets of words\pause
+  \item A \emph{trie} or \emph{digital tree} is a multiway tree often
+    used for storing large sets of words\pause
   \item They are trees with a possible branch for every letter of an
     alphabet\pause
-  \item Their names comes from the word \textit{re\emph{trie}val}\pause
-  \item Tries usually compactify the edges in the tree\pause
-  \item All words end with a special letter ``\$''\pause
+  \item The name comes from \textit{re\emph{trie}val} (pronounced
+    `tree' by its inventor, now usually `try')\pause
+  \item Tries often merge chains of single children into one edge\pause
+  \item Each word ends with a special letter ``\$'', so that a word that
+    is a prefix of another (\emph{a}, \emph{abba}) still has its own leaf\pause
   \end{itemize}
 \end{PauseHighLight}
 
@@ -249,11 +254,9 @@
 \begin{slide}
 \section[-1]{Trie}
 \pause
-\pb
+\pb\pauselevel{=1}
 \begin{center}
-  \includegraphics[width=\linewidth]{trie1}\mypl{1}
-  \multido{\i=2+1}{2}{%
-    \llap{\includegraphics[width=\linewidth]{trie\i}}\mypl{\i}}
+  \multipdf[width=\linewidth]{trie}\pause
 \end{center}
 
 \end{slide}
@@ -265,14 +268,15 @@
 
 \begin{PauseHighLight}
   \begin{itemize}
-  \item Tries are yet another way of implementing sets\pause
-  \item They provide quick insertion, deletion and find\pause
-  \item Typically considerably quicker than binary trees and hash
-    tables\pause
-  \item They are particularly good for spell checkers, completion
-    algorithms, longest-prefix matching, hyphenation\pause
-  \item Each search finds the longest match between the words in the set
-    and the query\pause
+  \item Tries are yet another way of implementing sets (and maps)\pause
+  \item A search takes time proportional to the length of the word,
+    however many words are stored\pause
+  \item Unlike a hash table, a trie keeps the words in order and answers
+    prefix queries: all the words that start with ``pre''\pause
+  \item A search can also find the longest word in the set that is a
+    prefix of the query\pause
+  \item Uses: auto-completion, predictive text, spell checkers,
+    hyphenation (\TeX), longest-prefix matching in internet routers\pause
   \end{itemize}
 \end{PauseHighLight}
 
@@ -302,6 +306,8 @@
     lower levels use a less memory intensive data structure\pause
   \item These days memory is less of a problem so table-based tries are
     acceptable for some applications\pause
+  \item Each step follows a pointer to somewhere new in memory, so for a
+    plain look-up a hash table is often just as fast\pause
   \item There are many implementations of tries each suited to a
     particular task\pause
   \end{itemize}
@@ -324,6 +330,8 @@
   \item Although you lose the advantage of a multiway tree (of reducing
     the depth) it does find the longest match and it speeds up finds
     which fail\pause
+  \item Internet routers use them to find the longest prefix of an
+    address in their routing table\pause
   \end{itemize}
 \end{PauseHighLight}
 
@@ -361,7 +369,8 @@
 
 \begin{PauseHighLight}
   \begin{itemize}
-  \item Suffix tree is a trie of all suffixes of a string\pause
+  \item A suffix tree is a compressed trie of all the suffixes of a
+    string: one leaf for each suffix\pause
   \item E.g. banana
     \begin{center}
       \includegraphics[width=\linewidth]{suffixBanana}\pause
@@ -382,7 +391,7 @@
     was proposed by Edward M. McCreight in 1976\pause
   \item Esko Ukkonen in 1995 proposed a variant of McCreight's
     algorithm, but in a way that was much easier to understand\pause
-  \item It really only got implemented after this\pause
+  \item Ukkonen's is the algorithm usually taught and implemented\pause
   \item They are very important for string-based algorithms\pause
   \item The classic application is in finding a match for a query
     string, $Q$, in a text, $T$\pause
@@ -399,12 +408,17 @@
 \begin{PauseHighLight}
   \begin{itemize}
   \item To find a match of a query string, $Q$, in a text, $T$, we can
-    first construct the suffix tree of the string $T$ we then simple look
-    up the query, $Q$, using the trie
+    first construct the suffix tree of the string $T$; we then simply look
+    up the query, $Q$, in the trie
   \end{itemize}
     \begin{center}
-      \includegraphics[width=\linewidth]{suffixBanana}\pause
+      \includegraphics[width=0.85\linewidth]{suffixBanana}\pause
     \end{center}
+  \begin{itemize}
+  \item Every occurrence of $Q$ starts a suffix, so a query of length $m$
+    takes $O(m)$, however long $T$ is (and $O(m+k)$ to list all $k$
+    occurrences)\pause
+  \end{itemize}
 \end{PauseHighLight}
 
 \end{slide}
@@ -422,8 +436,10 @@
     to build a suffix tree using $O(n)$ memory where $n$ is the length
     of the text\pause
   \item Furthermore (and rather incredibly) there is a linear time
-    ($O(n)$) algorithm to construct the trie\pause
-  \item The algorithm is not however trivial to understand\pause
+    ($O(n)$) algorithm to construct the trie, though not a simple one\pause
+  \item But the constant is large (10--20 bytes per letter), so for
+    genomes the compact \emph{suffix array} and \emph{FM-index} are used
+    instead\pause
   \end{itemize}
 \end{PauseHighLight}
 
@@ -439,11 +455,13 @@
   \item Suffix trees are efficient whenever it is likely that you will
     do multiple searches\pause
   \item Exact word matching is in itself a very important application\pause
+  \item The longest repeated substring of a text, or the longest common
+    substring of two texts, can be found in linear time\pause
   \item Suffix trees in combination with dynamic programming (which we
     will eventually get to) can be used to do inexact matching (finding
     the match with the smallest edit distance)\pause
-  \item Suffix trees get used in bioinformatics, advanced machine
-    learning algorithms, \ldots\pause
+  \item Bioinformatics is the big user: DNA read aligners (e.g.\ Bowtie,
+    BWA) search an FM-index of the genome\pause
   \end{itemize}
 \end{PauseHighLight}
 
@@ -456,7 +474,7 @@
 
 \begin{PauseHighLight}
   \begin{itemize}
-  \item Multiway trees can considerable speed up search over binary
+  \item Multiway trees can considerably speed up search over binary
     trees\pause
   \item They are very important in some specialised applications
     (e.g. databases, spell-checking, completion, suffix trees)\pause

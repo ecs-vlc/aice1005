@@ -16,10 +16,10 @@ public:
   }
 
   inline
-  unsigned size() {return array.size();}
+  unsigned size() const {return array.size();}
 
   inline
-  bool empty() {return array.empty();}
+  bool empty() const {return array.empty();}
 
   void push(T value, P priority) {
     pair<T,P> tmp(value, priority);
@@ -36,7 +36,7 @@ public:
   }
 
   inline
-  const T& top() {return array[0].first;}
+  const T& top() const {return array[0].first;}
 
   void pop() {
     unsigned parent = 0;
@@ -47,7 +47,7 @@ public:
 
     /* Percolate down */
     while(child<size()) {
-      if (child+1<=size() && array[child+1].second < array[child].second)
+      if (child+1<size() && array[child+1].second < array[child].second)
 	++child;
       if (array[child].second > array[parent].second)
 	return;

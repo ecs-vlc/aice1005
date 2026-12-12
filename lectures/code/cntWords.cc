@@ -3,8 +3,13 @@
 #include <map>
 #include <vector>
 #include <string>
-#include <algorithm> 
+#include <algorithm>
+#include <iterator>
 using namespace std;
+
+bool byCount(const pair<string,int>& a, const pair<string,int>& b) {
+  return a.second > b.second;
+}
 
 int main(int argc, char** argv) {
   ifstream in(argv[1]);
@@ -14,13 +19,12 @@ int main(int argc, char** argv) {
   while(in >> s) {
     ++words[s];
   }
-  vector<pair<string,int> > pairs;
-
-  copy(words.begin(), words.end(), back_inserter(pairs));
- 
-  sort(pairs.begin(), pairs.end(), [](auto& a, auto&b){return a.second>b.second;});
-  for(auto w=pairs.begin(); w!=pairs.end(); ++w) {
-    cout << w->first << " occurs " << w->second << " times\n";
-  }
   
+  vector<pair<string,int> > pairs;
+  copy(words.begin(), words.end(), back_inserter(pairs));
+  sort(pairs.begin(), pairs.end(), byCount);
+
+  for(auto& w: pairs) {
+    cout << w.first << " occurs " << w.second << " times\n";
+  }
 }

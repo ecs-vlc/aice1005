@@ -2,6 +2,19 @@ size(500,0);
 
 import myutil;
 
+// every frame on an opaque white background: the frames change, and the
+// printed handout overlays them all
+void opaqueShip() {
+  static int n = 0;
+  picture bg;
+  size(bg, 500, 0);           // as size() above
+  fill(bg, box(min(currentpicture, true), max(currentpicture, true)), white);
+  add(bg, currentpicture);
+  shipout(outprefix() + "-" + string(n), bg);
+  ++n;
+}
+
+
 int M = 4;
 int L = 5;
 
@@ -159,11 +172,11 @@ draw(edgePic,box((-9.7,2),(20.3,-6.2)), white);
 
 add(edgePic);
 
-ship();
+opaqueShip();
 
 label("\texttt{insert(57)}", (-9.6,1.9), SE, deepred);
 
-ship();
+opaqueShip();
 
 erase();
 
@@ -192,11 +205,11 @@ l31.draw();
 l32.draw();
 
 add(edgePic);
-ship();
+opaqueShip();
 
 label("\texttt{insert(55)}", (-9.6,1.9), SE, deepred);
 
-ship();
+opaqueShip();
 
 erase();
 
@@ -232,10 +245,10 @@ l32.draw();
 
 
 add(edgePic);
-ship();
+opaqueShip();
 label("\texttt{insert(40)}", (-9.6,1.9), SE, deepred);
 
-ship();
+opaqueShip();
 
 erase();
 
@@ -321,4 +334,4 @@ draw(edgePic, n3.keypos(2)--l32.pos, Arrow);
 
 
 add(edgePic);
-ship();
+opaqueShip();

@@ -47,7 +47,7 @@
   \begin{itemize}
   \item C was developed in the 1970s by Dennis Ritchie for writing
     UNIX tools\pause
-  \item It supported structural programming through functions\pause
+  \item It supported structured programming through functions\pause
   \item It allowed run-time allocation of memory (through
     \texttt{malloc} and \texttt{free})\pause
   \item It allowed manipulation of memory through pointers\pause
@@ -112,7 +112,7 @@
       &
       Q_{n+1} &= Q_n + n\,\Delta\,(X_{n+1}-\hat{\mu}_n)\pause
     \end{align*}
-    this requires the back of an envelop to verify\pauseb
+    this requires the back of an envelope to verify\pauseb
   \end{itemize}
 \end{PauseHighLight}
 
@@ -135,11 +135,11 @@
     \end{cpp}
   \item We can write functions that update the Sos structure
     \begin{cpp}
-      void add(struct Sos& sos, double x) {
-        double delta = (x - mu)/(n+1.0);
-        Q += n*delta*(x - mu);
-        mu += delta;
-        n++;
+      void add(struct Sos* sos, double x) {
+        double delta = (x - sos->mu)/(sos->n+1.0);
+        sos->Q += sos->n*delta*(x - sos->mu);
+        sos->mu += delta;
+        sos->n++;
       }$\pause$
     \end{cpp}
   \item \jl$struct$s help keep information together, but can we do better?\pause
@@ -155,16 +155,16 @@
 
 \begin{PauseHighLight}
   \begin{itemize}
-  \item Classes are richer user defined datatype than structs\pause
-  \item C++ was developed by Bjarne Stroustrup and released in 1985 as
-    ``C with classes''\pause
-  \item It was syntactic sugar that compiled down to C\pause{} (as
-    such if was intended to be as fast as C)\pause
+  \item Classes are richer user-defined datatypes than structs\pause
+  \item C++ was developed by Bjarne Stroustrup, starting in 1979 as
+    ``C with Classes''; it was renamed C++ in 1983 and released in 1985\pause
+  \item The first compiler translated it into C\pause{} (so it was
+    intended to be as fast as C)\pause
   \item You are familiar with classes from python and they are very
     much the same thing\pause, except C++ is a lot more elegant than
     python\pauseb
   \item C++ has grown since 1985, adding templates and a lot of nice
-    functionality\pauseb
+    functionality (major revisions in 2011, 2017, 2020 and 2023)\pauseb
   \end{itemize}
 \end{PauseHighLight}
 
@@ -182,8 +182,8 @@
 \end{PauseHighLight}
 
 \begin{cpp}
-  #ifndef __SOS_H__
-  #define __SOS_H__$\pause$
+  #ifndef SOS_H
+  #define SOS_H$\pause$
   
   class Sos {
   private:               // $encapsulate\pause$
@@ -194,10 +194,10 @@
   public:                 // $interface   \pause$
     Sos();                // $constructor \pause$
     void add(double x);   // $add data  \pause$
-    double mean();        // $return mean$
-    double var();         // $unbiased estimate of variance$
-    double error();       // $estimated error in mean$
-  }$\pause \pauselevel{=2}$
+    double mean() const;  // $return mean$
+    double var() const;   // $unbiased estimate of variance$
+    double error() const; // $estimated error in mean$
+  };$\pause \pauselevel{=2}$
 
   #endif$\pause$
 \end{cpp}
@@ -246,13 +246,13 @@
       #include <iostream>
       using namespace std; $\pause$
 
-      void main() {
-        Sos mean;  $\pause$
+      int main() {
+        Sos stats;  $\pause$
         for(int i=0; i<n; ++i) {
           // compute X
-          mean.add(X);
+          stats.add(X);
         }
-        cout << mean.mean() << ' ' << mean.error() << endl;$\pause$
+        cout << stats.mean() << ' ' << stats.error() << endl;$\pause$
       }$\pause$
     \end{cpp}
   \item \texttt{Sos} is the class that I use most (both in C++ and python)\pause
@@ -294,10 +294,10 @@
 
 \begin{PauseHighLight}
   \begin{itemize}
-  \item When you are writing very large programmes (possibly involving
-    other peoples code) you might accidentally use the same name for a
+  \item When you are writing very large programs (possibly involving
+    other people's code) you might accidentally use the same name for a
     class, function or variable used elsewhere\pause
-  \item If you are luck this won't compile, or crash\pause. If you are
+  \item If you are lucky this won't compile, or crash\pause. If you are
     unlucky you will have a weird bug that will be very difficult to
     find\pause
   \item To prevent this, C++ invented a new scope called
@@ -320,16 +320,16 @@
   \begin{itemize}
   \item Rather than pesky \texttt{printf} statements C++ allows us to
     use the operator \jl+<<+\pause
-  \item When you get used to it, you will love if
+  \item When you get used to it, you will love it
     \begin{cpp}
-      #include <iostream>      // $header file the defines library$
+      #include <iostream>      // $header file that defines the library$
       using namespace std;
 
-      void main() {
+      int main() {
         int i = 5;
         double x = 3.3;$\pause$
         
-        cout << "hello there" << i << ' ' << x << endl; 
+        cout << "hello there " << i << ' ' << x << endl; 
       }$\pause$
     \end{cpp}
   \end{itemize}
@@ -352,7 +352,7 @@
     \begin{cpp}
       int a = 5;    // $creates an object a with value 5\pause$
       int* b = &a;  // $b is the memory address of object a\pause$
-      *b = 6        // $*b is now a pseudonym for a\pause$
+      *b = 6;       // $*b is now a pseudonym for a\pause$
     \end{cpp}
   \item \jl+b+ is called a pointer\pause
   \item The \textit{dereferencing} operator \jl+*+ turns the pointer
@@ -370,20 +370,22 @@
 \begin{PauseHighLight}
   \begin{itemize}
   \item The operator \jl+new+ will create an object and return a
-    reference
+    pointer to it
     \begin{cpp}
 Widget w(arg);                  // $w is an instance of class Widget\pause$
 Widget* wpt = new Widget(args); // $pointer to instance of class Widget\pause$
 \end{cpp}
-\item To call a member function, \jl+func()+, of class \jl$w$ you use
+\item To call a member function, \jl+func()+, of object \jl$w$ you use
   \begin{cpp}
-    w.func()$\pause$
+    w.func();$\pause$
   \end{cpp}
   \item To call a member function of \jl+wpt+ use either
     \begin{cpp}
 (*wpt).func();  // $dereference object and call member function\pause$
 wpt->func();    // $easy to type\pauseb$
     \end{cpp}
+  \item Every object made with \jl+new+ must eventually be deleted,
+    \jl+delete wpt;+ (more in the next lecture)\pause
   \end{itemize}
 \end{PauseHighLight}
 
@@ -392,12 +394,12 @@ wpt->func();    // $easy to type\pauseb$
 %%%%%%%%%%%%%%%%%%%%%%% Next Slide %%%%%%%%%%%%%%%%%%%%%%%
 
 \begin{slide}
-\section[-2]{Inheritence}
+\section[-2]{Inheritance}
 
 \begin{PauseHighLight}
   \begin{itemize}
   \item C++ allows classes to inherit from other classes\pause
-  \item Suppose \jl+Square+ and \jl+Circle+ inherits from \jl+Shape+
+  \item Suppose \jl+Square+ and \jl+Circle+ inherit from \jl+Shape+
   \item If \jl+Shape+ has a (virtual) member function \jl+area+ then
     \jl+Square+ and \jl+Circle+ can redefine this
     \begin{cpp}
@@ -408,7 +410,7 @@ wpt->func();    // $easy to type\pauseb$
         public:
           Square(double len) {l=len;}  // $constructor\pause$
           double area() {return l*l;}  // $define area$
-      }$\pause$
+      };$\pause$
     \end{cpp}
   \end{itemize}
 \end{PauseHighLight}
@@ -441,22 +443,21 @@ wpt->func();    // $easy to type\pauseb$
 %%%%%%%%%%%%%%%%%%%%%%% Next Slide %%%%%%%%%%%%%%%%%%%%%%%
 
 \begin{slide}
-\section{Arrays}
+\section[-2]{Arrays}
 
 \begin{PauseHighLight}
   \begin{itemize}
-  \item C++ also uses \jl+new+ to return arrays (in place of malloc)
+  \item Instead of \jl+malloc+ and \jl+free+ C++ uses \jl+new+ and
+    \jl+delete+ to create memory on the heap
     \begin{cpp}
       int* pt = new int[20];
-    \end{cpp}
-    creates a pointer to memory location where we can store 20
-    integers\pause
-  \item We can dereference the $i^{th}$ element using \jl+pt[i]+\pause
-    (which is equivalent to \jl$*(pt+i)$)\pauseb---this is the same as C\pauseb
-  \item We can free this up with
-    \begin{cpp}
+      ...
       delete[] pt;$\pause$
     \end{cpp}
+  \item As in C, \jl+pt[i]+ is the $i^{th}$ element (the same as
+    \jl$*(pt+i)$)\pause
+  \item The next lecture covers managing memory, and how to avoid
+    having to\pause
   \end{itemize}
 \end{PauseHighLight}
 
@@ -471,11 +472,11 @@ wpt->func();    // $easy to type\pauseb$
   
 \begin{PauseHighLight}
   \begin{itemize}
-  \item C and C++ also provides references
+  \item C++ (but not C) also provides references
     \begin{cpp}
       int a = 5;         // $create a memory location called a\pause$
       int& b = a;        // $b is a pseudonym for a\pause$
-      b = 6              // $both b and a are now 6\pause$
+      b = 6;             // $both b and a are now 6\pause$
     \end{cpp}
   \item References are like dereferenced pointers\pause
   \item There are many uses of references, one is so we can make
@@ -527,8 +528,8 @@ wpt->func();    // $easy to type\pauseb$
   
 \begin{PauseHighLight}
   \begin{itemize}
-  \item C and C++ allow you to define different functions with the
-    same name but different arguments
+  \item C++ (but not C) allows you to define different functions with
+    the same name but different arguments
     \begin{cpp}
       void func(int a);     // $called if argument is an \texttt{int}$
       void func(double a);  // $called if argument is a \texttt{double}\pause$
@@ -560,8 +561,6 @@ void Sos::add(const Sos& rhs)
   mu += rhs.n*diff/total;
   Q += rhs.Q + n*rhs.n*diff*diff/total;
   n = total;
-
-  return rhs;
 }
     \end{cpp}
   \end{itemize}
@@ -582,10 +581,10 @@ void Sos::add(const Sos& rhs)
         Sos local;
         for(int j=0; j<100; ++j) {
           // compute X
-          cout << local.mean() << ',' << local.error() << endl;
-          local.add()
+          local.add(X);
         }
-        total.add(local)
+        cout << local.mean() << ',' << local.error() << endl;
+        total.add(local);
         cout << total.mean() << ',' << total.error() << endl;
       }
     \end{cpp}
@@ -596,7 +595,7 @@ void Sos::add(const Sos& rhs)
 %%%%%%%%%%%%%%%%%%%%%%% Next Slide %%%%%%%%%%%%%%%%%%%%%%%
 
 \begin{slide}
-\section{Opeartor Overloading}
+\section{Operator Overloading}
 
 \begin{PauseHighLight}
   \begin{itemize}
@@ -605,8 +604,8 @@ void Sos::add(const Sos& rhs)
     \begin{cpp}
       class Sos {
         ...
-        double operator+=(double x) { add(x); return(x); }
-      }$\pause$
+        Sos& operator+=(double x) { add(x); return *this; }
+      };$\pause$
     \end{cpp}
   \item Then we can write
     \begin{cpp}
@@ -663,14 +662,14 @@ void Sos::add(const Sos& rhs)
     \begin{cpp}
       vector<double> double_vec; // $resizable array of doubles\pause$
       vector<int>    int_vec;    // $resizable array of int\pause$
-      map<string, int>  mymap    // $map with string keys and int values\pause$
+      map<string, int>  mymap;   // $map from string to int\pause$
     \end{cpp}
   \item C++ allows us to define a template class
     \begin{cpp}
       template <typename T>
       class myclass {
-        private T data;
-      }$\pause$
+        private: T data;
+      };$\pause$
     \end{cpp}
   \end{itemize}
 \end{PauseHighLight}
@@ -685,7 +684,7 @@ void Sos::add(const Sos& rhs)
 \begin{PauseHighLight}
   \begin{itemize}
   \item Templates work very simply\pause
-  \item They provide a template for same type (e.g. \jl+T+)\pause
+  \item They provide a template for some type (e.g. \jl+T+)\pause
   \item When you ask for an instance of that object
     \begin{cpp}
       myclass<int> instance;$\pause$
@@ -713,7 +712,7 @@ void Sos::add(const Sos& rhs)
         for(int i=0; i<vec.size(); ++i) {
           sum += vec[i];
         }
-        return sum
+        return sum;
       }$\pause$
     \end{cpp}
   \item This will work with \jl$vector<int>$, \jl+vector<double>+\pause
@@ -735,7 +734,7 @@ void Sos::add(const Sos& rhs)
   \item There are a lot of resources\pause
   \item I'm afraid you will only get good at it by writing
     programs\pause
-  \item The lab session are to help you learn C++\pause
+  \item The lab sessions are to help you learn C++\pause
   \end{itemize}
 \end{PauseHighLight}
 

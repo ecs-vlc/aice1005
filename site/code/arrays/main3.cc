@@ -1,13 +1,13 @@
 #include <iostream>
 #include <string>
 #include <unistd.h>
-#include "array.h"
+#include "array3.h"
 using namespace std;
 
 template <typename T>
 void print(const Array<T>& a, string name) {
   cout << name;
-  for (int i=0; i<a.size(); ++i) {
+  for (unsigned i=0; i<a.size(); ++i) {
     cout << ' ' << a[i];
   }
   cout << endl;

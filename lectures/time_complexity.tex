@@ -83,7 +83,7 @@
   \item I wrote a program to solve TSP by enumerating every path and
     finding the shortest\pause
   \item I checked that it worked on some problems with 10 cities\pause
-  \item It takes just under half a second to solve this problem\pause
+  \item It takes about 4 milliseconds to solve this problem\pause
   \item I set the program running on a 100 city
       problem\pause---\emph{How long will it take to finish?}\pause
   \end{itemize}
@@ -111,7 +111,7 @@
 \begin{itemize}
 \item For 100 cities how many possible tours are there?\pause
 \item It doesn't matter where we start\pause
-\item Starting from Berlin there are 99 cites we can try next\pause
+\item Starting from Berlin there are 99 cities we can try next\pause
 \end{itemize}
 \end{minipage}
 
@@ -179,9 +179,9 @@
 \item $99!/2 = 4.666\times10^{155}$\pause
 \item How long does it take to search all possible tours?\pause
   \begin{itemize}
-  \item We computed about $200\,000$ tours in half a second\pause
+  \item We computed about $180\,000$ tours in 4 milliseconds\pause
   \item $3.15\times10^7 \mbox{sec}=1$ year\pause
-  \item Age of Universe $\approx 15$ billion years\pause
+  \item Age of Universe $\approx 13.8$ billion years\pause
   \end{itemize}
 \end{itemize}
 
@@ -194,7 +194,7 @@
 \pause
 
 \begin{itemize}
-\item $2.72\times10^{132}$ ages of the universe!\pause
+\item $2.7\times10^{130}$ ages of the universe!\pause
 \item Incidental
   \begin{eqnarray*}
     99!/2 &=&
@@ -226,11 +226,13 @@
 \section{In Case You're Curious}
 \begin{itemize}
 \item Number of tours: $15111!/2 = 7.3\times10^{56592}$\pause
-\item Current record $24\,978$ cities with $1.9\times10^{98992}$ tours\pause
+\item In 2004 the record was $24\,978$ cities, with $1.9\times10^{98992}$ tours\pause
+\item Since then: $85\,900$ cities (2006, a chip-design problem) and
+  $81\,998$ bars in South Korea, by road (2025)\pause
 \item The algorithm for finding the optimum path does not look at every
   possible path\pause
-\item If your interested look for the TSP homepage on the web\\
-  \texttt{http://www.math.uwaterloo.ca/tsp/}\pause
+\item If you're interested look for the TSP homepage on the web\\
+  \texttt{https://www.math.uwaterloo.ca/tsp/}\pause
 \end{itemize}
 
 \end{slide}
@@ -247,11 +249,11 @@
   how long an algorithm takes\pause---otherwise you can look silly\pause
 \item For the 100 city problem, if 
   \begin{itemize}
-  \item I had $10^{87}$ cores\pause, one for every particle in
+  \item I had $10^{80}$ cores\pause, one for every atom in
     the Universe\pause
-  \item I could compute a tour distance in $3\times10^{-24}$ seconds\pause,
+  \item I could compute a tour distance in $5\times10^{-24}$ seconds\pause,
     the time it takes light to cross a proton\pause
-  \item It would still take $10^{39}\times$ the age of the universe\pause
+  \item It would still take $5\times10^{34}$ times the age of the universe\pause
   \end{itemize}
 \item Smart algorithms can make a much larger difference than fast
   computers!\pause
@@ -276,7 +278,7 @@
   \item Shell sort---invented in 1959 by Donald Shell
   \item Quick sort---invented in 1961 by Tony Hoare
   \end{itemize}\pause
-\item These take an array of numbers and returns a sorted array\pause
+\item These take an array of numbers and return a sorted array\pause
 \item Sort is very commonly used algorithm\pause\ so you care about how
   long it takes\pause
 \end{itemize}
@@ -288,8 +290,49 @@
 \section{Empirical Run Times}
 
 \begin{center}
-  \includegraphics[height=15cm]{sortTimes}
+  \includegraphics[width=0.9\linewidth]{sortTimesLinear}
 \end{center}
+
+\end{slide}
+
+%%%%%%%%%%%%%%%%%%%%%%% Next Slide %%%%%%%%%%%%%%%%%%%%%%%
+
+\begin{slide}
+\section[-1]{Run Times on Log Scales}
+
+\begin{center}
+  \includegraphics[width=\linewidth]{sortTimesLog}
+\end{center}
+\begin{itemize}
+\item On log scales $n^2$ is a straight line of slope 2\pause; quick
+  sort grows only a little faster than $n$\pause
+\end{itemize}
+
+\end{slide}
+
+%%%%%%%%%%%%%%%%%%%%%%% Next Slide %%%%%%%%%%%%%%%%%%%%%%%
+
+\begin{slide}
+\section{$n^2$ versus $n\log(n)$}
+
+\begin{PauseHighLight}
+  \begin{itemize}
+  \item At $10^9$ operations per second
+  \end{itemize}
+  \begin{center}
+    \begin{tabular}{rrr}
+      $n$ & $n^2$ operations & $n\log_2(n)$ operations\\ \hline
+      $10^3$ & 1 ms & 10 $\mu$s \\
+      $10^6$ & 17 minutes & 20 ms\\
+      $10^9$ & 32 years & 30 s
+    \end{tabular}
+  \end{center}\pause
+  \begin{itemize}
+  \item For small problems it hardly matters\pause
+  \item For large problems it is the difference between a program that
+    responds instantly and one nobody will wait for\pause
+  \end{itemize}
+\end{PauseHighLight}
 
 \end{slide}
 
@@ -351,7 +394,7 @@
 \begin{PauseHighLight}
   \begin{itemize}\squeeze
   \item Compute the \emph{asymptotic leading functional behaviour}\pause
-  \item Lets take that statement to pieces\pause
+  \item Let's take that statement to pieces\pause
   \item Suppose we have an algorithm that takes $4 n^2 + 12 n + 199$
     operations (clock cycles)
     \begin{itemize}
@@ -446,7 +489,7 @@ for(int i=0; i<n; i++)  {
     \item algorithm A takes $n^3 + 2n^2+5$ operations
     \item algorithm B takes $20 n^2 +100$ operations
     \item algorithm A is $\Theta(n^3)$ and algorithm B is $\Theta(n^2)$
-    \item algorithm A is faster than algorithm B for $n<18$\pause
+    \item algorithm A is faster than algorithm B for $n\le18$\pause
     \end{itemize}
     but who cares?\pause
   \item In some cases Big-Theta time complexity is hard to compute\pause
@@ -500,7 +543,7 @@ for(int i=0; i<n; i++)  {
     \end{itemize}\pause
   \item The lower bound we write using \emph{big-Omega} notation
     \begin{itemize}
-    \item The above algorithm is a $\Omega(n)$ algorithm
+    \item The above algorithm is an $\Omega(n)$ algorithm
     \item I.e. it runs in no less than order $n$ operations
     \end{itemize}\pause
   \end{itemize}
@@ -518,9 +561,9 @@ for(int i=0; i<n; i++)  {
   \item An algorithm that runs in $f(n)$ operations is $O(g(n))$ if
     \begin{displaymath}
       \lim_{n\rightarrow\infty} \frac{f(n)}{g(n)} = c \qquad
-      \mbox{where $c$ is a constant (could be zero)}\pause
+      \mbox{where $c$ is a finite constant (could be zero)}\pause
     \end{displaymath}
-  \item E.g.. $f(n)=3\,n^2 + 2\,n + 12$
+  \item E.g. $f(n)=3\,n^2 + 2\,n + 12$
     \begin{align*}
       \lim_{n\rightarrow\infty} \frac{f(n)}{g(n)} &=
       \lim_{n\rightarrow\infty} \frac{3\,n^2 + 2\,n + 12}{n^2} = 3\pause &
@@ -548,7 +591,7 @@ for(int i=0; i<n; i++)  {
   \item An algorithm that runs in $f(n)$ operations is $\Omega(g(n))$ if
     \begin{displaymath}
       \lim_{n\rightarrow\infty} \frac{g(n)}{f(n)} = c \qquad
-      \mbox{where $c$ is a constant (could be zero)}\pause
+      \mbox{where $c$ is a finite constant (could be zero)}\pause
     \end{displaymath}
   \item E.g. $f(n)=3\,n^2 + 2\,n + 12$
     \begin{align*}
@@ -581,7 +624,7 @@ for(int i=0; i<n; i++)  {
   \item An algorithm that runs in $f(n)$ operations is $\Theta(g(n))$ if
     \begin{displaymath}
       \lim_{n\rightarrow\infty} \frac{g(n)}{f(n)} = c \qquad
-      \mbox{where $c$ is a non-zero constant}\pause
+      \mbox{where $c$ is a finite non-zero constant}\pause
     \end{displaymath}
   \item That is, $f(n)=\Theta(g(n))$ if
     \begin{displaymath}
@@ -603,10 +646,10 @@ for(int i=0; i<n; i++)  {
 \begin{PauseHighLight}
   \begin{itemize}
   \item Note: big-O notation is most commonly used\pause
-  \item often people say they have a $O(n^2)$ when in fact they mean
+  \item often people say they have an $O(n^2)$ algorithm when in fact they mean
     they have a $\Theta(n^2)$ algorithm\pause{} (a much stronger result)\pauseb
-  \item Note that an $O(n^2)$ algorithm is also a $O(n^3)$ algorithm\pause
-  \item Strictly a $O(n^2)$ algorithm \emph{may not} be faster than a
+  \item Note that an $O(n^2)$ algorithm is also an $O(n^3)$ algorithm\pause
+  \item Strictly an $O(n^2)$ algorithm \emph{may not} be faster than an
     $O(n^3)$ algorithm when $n$ becomes larger\pause
   \item A $\Theta(n^2)$ algorithm \emph{will} be faster than a $\Theta(n^3)$
     algorithm when $n$ becomes larger\pause

@@ -1,0 +1,54 @@
+# Shared preamble for the AICE1005 subsidiary notes.
+#
+# Every note pulls this in with
+#     #+SETUPFILE: setup.org
+# Based on ../../../aice3001/github/notes/setup.org, without the maths
+# notation and with listings for C++ code (build tells org to use it).
+
+#+OPTIONS: toc:nil
+#+AUTHOR: Adam Prügel-Bennett
+#+LATEX_CLASS: article
+#+LATEX_HEADER: \usepackage[a4paper,margin=20mm]{geometry}
+#+LATEX_HEADER: \usepackage{amsmath}
+#+LATEX_HEADER: \usepackage{amsfonts}
+#+LATEX_HEADER: \usepackage[T1]{fontenc}
+#+LATEX_HEADER: \usepackage[scaled]{beraserif}
+#+LATEX_HEADER: \usepackage[scaled]{berasans}
+#+LATEX_HEADER: \usepackage[scaled]{beramono}
+
+# --- code ------------------------------------------------------------------
+# Same colours as the slides (macros_gen.tex): C++ keywords bold, comments
+# italic. Lines that are too long break rather than run off the page.
+#+LATEX_HEADER: \usepackage{xcolor}
+#+LATEX_HEADER: \usepackage{listings}
+#+LATEX_HEADER: \definecolor{DarkGreen}{rgb}{0,0.4,0}
+#+LATEX_HEADER: \lstset{language=C++, basicstyle=\small\ttfamily, keywordstyle=\bfseries, commentstyle=\itshape\color{blue}, showstringspaces=false, columns=fullflexible, keepspaces=true, breaklines=true, frame=tb, xleftmargin=1em}
+
+# --- slide leftovers --------------------------------------------------------
+# \pause from the slides means nothing in a printed note.
+#+LATEX_HEADER: \newcommand{\pause}{}
+
+# --- deep bullet lists -----------------------------------------------------
+# article allows only four levels of itemize; enumitem lifts the limit.
+#+LATEX_HEADER: \usepackage{enumitem}
+#+LATEX_HEADER: \setlistdepth{9}
+#+LATEX_HEADER: \renewlist{itemize}{itemize}{9}
+#+LATEX_HEADER: \setlist[itemize,1]{label=$\bullet$}
+#+LATEX_HEADER: \setlist[itemize,2]{label=$\circ$}
+#+LATEX_HEADER: \setlist[itemize,3]{label=$-$}
+#+LATEX_HEADER: \setlist[itemize,4]{label=$\ast$}
+#+LATEX_HEADER: \setlist[itemize,5]{label=$\cdot$}
+#+LATEX_HEADER: \setlist[itemize,6]{label=$\diamond$}
+#+LATEX_HEADER: \setlist[itemize,7]{label=$\triangleright$}
+#+LATEX_HEADER: \setlist[itemize,8]{label=$\bullet$}
+#+LATEX_HEADER: \setlist[itemize,9]{label=$\circ$}
+#+LATEX_HEADER: \renewlist{enumerate}{enumerate}{9}
+#+LATEX_HEADER: \setlist[enumerate,1]{label=\arabic*.}
+#+LATEX_HEADER: \setlist[enumerate,2]{label=(\alph*)}
+#+LATEX_HEADER: \setlist[enumerate,3]{label=\roman*.}
+#+LATEX_HEADER: \setlist[enumerate,4]{label=\Alph*.}
+#+LATEX_HEADER: \setlist[enumerate,5]{label=\arabic*.}
+#+LATEX_HEADER: \setlist[enumerate,6]{label=(\alph*)}
+#+LATEX_HEADER: \setlist[enumerate,7]{label=\roman*.}
+#+LATEX_HEADER: \setlist[enumerate,8]{label=\Alph*.}
+#+LATEX_HEADER: \setlist[enumerate,9]{label=\arabic*.}

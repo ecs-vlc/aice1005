@@ -1,0 +1,246 @@
+#+TITLE: AICE1005: Algorithms and Analysis
+#+SUBTITLE: Subsidiary Notes --- Lecture 3: Declare Your Intentions (Not Your Actions)
+#+SETUPFILE: setup.org
+
+* Keywords
+  * Abstract data types (ADTs), interfaces, stacks, queues, priority queues, lists, sets, maps
+
+* Main Points
+
+This lecture has three aims: a message about software engineering (say
+what you mean by choosing the right data structure), a first look at the
+standard abstract data types, and an example of combining simple data
+structures to solve a non-trivial problem.
+
+** Interfaces and Abstract Data Types
+   * In object-oriented programming a class has an /interface/ (its public
+     methods) and an /implementation/ (its data and how the methods work).
+     The implementation is hidden, or /encapsulated/, so it can be changed
+     without changing any code that uses the class
+   * An /abstract data type/ (ADT) is an interface for a data structure
+     with no implementation at all: it says what operations there are and
+     what they do, not how they are done.  A stack, for example, is defined
+     by =push=, =top=, =pop= and =empty=; it could be implemented with an
+     array or a linked list
+   * Choosing an ADT /declares your intentions/.  Someone reading
+     =stack<Node> unchecked;= knows at once that nodes will be taken out in
+     the reverse of the order they went in.  The same code written with a
+     =vector= and an index leaves the reader to work that out, and lets the
+     next programmer use the vector in ways that break your code
+   * It can seem odd that restricting what you can do is a good thing.  It
+     is: a small interface is easy to understand, hard to misuse, and
+     leaves the implementer free to make it fast
+
+** The Common ADTs
+   Different books and languages use different names for the same
+   operations.  The names used in the lecture, and the C++ and Python
+   equivalents, are:
+
+   | ADT            | operations                      | C++                        | Python                    |
+   |----------------+---------------------------------+----------------------------+---------------------------|
+   | stack          | push, top, pop, empty           | =stack<T>=                 | =list= (append, pop)      |
+   | queue          | enqueue, peek, dequeue          | =queue<T>=: push, front, pop | =collections.deque=     |
+   | priority queue | insert, findMin, deleteMin      | =priority_queue<T>=: push, top, pop | =heapq=          |
+   | list           | access by position, insert      | =vector<T>=, =list<T>=     | =list=                    |
+   | set            | insert, find, erase, size       | =set<T>=, =unordered_set<T>= | =set=                   |
+   | map            | look up a value by its key      | =map<K,V>=, =unordered_map<K,V>= | =dict=              |
+
+   * *Stack*: last in, first out (LIFO).  Only the top element can be seen
+     or removed
+   * *Queue*: first in, first out (FIFO).  Elements join at the back and
+     leave from the front.  C++ also has a double-ended queue, =deque<T>=,
+     that can add and remove at both ends
+   * *Priority queue*: elements come out in order of priority, whatever
+     order they went in.  It is usually implemented as a /heap/, a binary
+     tree stored in an array (lecture 13)
+   * *List*: an ordered collection in which repetitions are allowed and
+     position matters.  In C++ the everyday choice is =vector<T>=, a
+     resizable array (lecture 5); =list<T>= is a linked list (lecture 6)
+   * *Set*: a collection with no repetitions in which you can quickly find
+     out whether an element is present.  Use a set, not a =vector=, when that
+     is what you need to know.  =set<T>= is a balanced binary tree and keeps
+     its elements in order (lecture 10); =unordered_set<T>= is a hash table
+     (lecture 12), usually faster but with the elements in no particular
+     order.  =multiset<T>= allows repetitions
+   * *Map*: stores (key, value) pairs and finds a value quickly from its
+     key.  Like sets, C++ has a tree version (=map=) and a hash-table
+     version (=unordered_map=)
+   * To act on every element of a container we use an /iterator/, which in
+     C++ behaves like a pointer (lecture 7)
+
+** Two Traps with C++ Names
+   * *=pop()= does not return anything in C++.*  In most books =pop()=
+     removes the top element /and/ returns it.  In C++ you call =top()= to
+     look at it and then =pop()= to remove it:
+     #+begin_src cpp
+       Node next = unchecked.top();
+       unchecked.pop();
+     #+end_src
+     The reason is /exception safety/.  If =pop()= removed the element and
+     then returned a copy of it, and making the copy failed (threw an
+     exception), the element would already be gone and would be lost for
+     ever.  Splitting the job in two means nothing is lost if =top()= fails.
+     The same is true for =queue::pop()= and =priority_queue::pop()=.  The
+     arrays lecture (lecture 5) comes back to this
+   * *C++'s priority queue gives the largest element first.*
+     =priority_queue<int>= is a max-heap: =top()= is the /largest/ element,
+     not the smallest as =findMin()= suggests.  For the smallest first
+     declare it as =priority_queue<int, vector<int>, greater<int>>=
+
+** Using Stacks
+   * Stacks are surprisingly useful: reversing a sequence, matching
+     brackets (Exercise 1), and parsing and evaluating expressions in
+     compilers
+   * The slides evaluate the fully bracketed expression
+     $(((7+3)/5)*(7-5))$ with two stacks, one for numbers and one for
+     operators (this is /Dijkstra's two-stack algorithm/).  Reading from
+     left to right:
+     * a number is pushed on the number stack
+     * an operator is pushed on the operator stack
+     * an opening bracket is ignored
+     * a closing bracket pops one operator and two numbers, applies the
+       operator, and pushes the result
+     * at the end the answer is the only number left: here 4
+   * Only fully bracketed expressions work: $7+3*2$ needs extra rules for
+     precedence
+
+** Putting It Together: Finding Clusters
+   * A common problem is to find a cluster of connected cells: the pixels
+     of one object in an image, a group of stones in the game of Go, or the
+     part of a network reachable from one node
+   * The algorithm on the slides combines a stack and a set:
+     * the /stack/ holds cells that are known to be in the cluster but whose
+       neighbours have not been checked yet
+     * the /set/ holds every cell found so far, so that no cell is added
+       twice (and the loop ends)
+     * repeatedly take a cell off the stack, and push each occupied
+       neighbour that is not already in the set
+   * Each data structure does one simple job, and together they solve a
+     problem that would be messy to code with arrays and flags.  Each cell
+     goes on the stack at most once, so the work grows in proportion to the
+     size of the cluster (times the cost of the set operations)
+   * This is /depth-first search/; replacing the stack by a queue gives
+     /breadth-first search/.  Both find the same cluster, in a different
+     order (Exercise 4, and lecture 18)
+   * The slide passes the graph as =const Graph& graph=, a reference, so that
+     the whole graph is not copied each time the function is called.  The
+     =const= promises the function will not change it (lecture 4)
+
+* Further Reading
+  * M. A. Weiss, /Data Structures and Algorithm Analysis in C++/, chapter 3
+    (lists, stacks and queues)
+  * R. Sedgewick and K. Wayne, /Algorithms/ (4th edition), section 1.3,
+    which describes Dijkstra's two-stack algorithm for evaluating
+    expressions (in Java)
+  * B. Liskov and S. Zilles, "Programming with abstract data types" (1974),
+    the paper that introduced the idea
+  * [[https://en.cppreference.com/w/cpp/container][cppreference.com]] lists every C++ container and its methods
+
+* Exercises
+
+** Matching brackets
+   * Describe how to use a stack to check that the brackets in a string
+     such as ={[()()]}= are correctly matched, and say why =([)]= fails
+
+** Evaluating with two stacks
+   * Write down the contents of the two stacks after each symbol when
+     evaluating $((2*(3+4))-5)$
+
+** Choosing an ADT
+   * Which ADT would you use for (a) the "undo" history in an editor,
+     (b) jobs waiting for a printer, (c) patients in a hospital emergency
+     department, (d) the words in a spelling dictionary, (e) the number of
+     times each word occurs in a document?
+
+** Stack or queue?
+   * In the cluster algorithm, what happens if the stack is replaced by a
+     queue?  Does the cluster found change?
+
+** The C++ priority queue
+   * What does this print?
+     #+begin_src cpp
+       priority_queue<int> pq;
+       pq.push(5); pq.push(1); pq.push(8); pq.push(3);
+       while (!pq.empty()) {
+         cout << pq.top() << " ";
+         pq.pop();
+       }
+     #+end_src
+
+* Experiments
+  * This program evaluates a fully bracketed expression typed on one line,
+    using two stacks.  Try =(((7+3)/5)*(7-5))= and =((12+30)*2)=
+    #+begin_src cpp
+      #include <iostream>
+      #include <stack>
+      #include <string>
+      using namespace std;
+
+      // Evaluate a fully bracketed expression such as (((7+3)/5)*(7-5)).
+      // Every operation must be in brackets, numbers are whole numbers.
+      int main() {
+        string expr;
+        getline(cin, expr);
+        stack<int> numbers;
+        stack<char> operators;
+        for (int i = 0; i < (int) expr.size(); ++i) {
+          char c = expr[i];
+          if (isdigit(c)) {                 // read the whole number
+            int value = 0;
+            while (i < (int) expr.size() && isdigit(expr[i]))
+              value = 10*value + (expr[i++] - '0');
+            --i;
+            numbers.push(value);
+          } else if (c == '+' || c == '-' || c == '*' || c == '/') {
+            operators.push(c);
+          } else if (c == ')') {            // apply the most recent operator
+            int right = numbers.top();  numbers.pop();
+            int left = numbers.top();   numbers.pop();
+            char op = operators.top();  operators.pop();
+            int result = 0;
+            if (op == '+') result = left + right;
+            if (op == '-') result = left - right;
+            if (op == '*') result = left * right;
+            if (op == '/') result = left / right;
+            numbers.push(result);
+          }                                 // '(' and spaces are ignored
+        }
+        cout << numbers.top() << endl;
+      }
+    #+end_src
+  * Write the bracket checker of Exercise 1 and test it
+  * Make the cluster algorithm runnable: use a =vector<string>= as the
+    grid, with ='#'= for an occupied cell, and a =pair<int,int>= (row,
+    column) for a cell.  Then replace the =stack= by a =queue= (=front()=
+    instead of =top()=) and print the order in which cells are found
+
+* Answers
+
+** Matching brackets
+   * Push each opening bracket.  At a closing bracket, the top of the stack
+     must be the matching opening bracket: pop it, otherwise the string is
+     not balanced.  At the end the stack must be empty
+   * In =([)]= the =)= arrives when the top of the stack is =[=, so it fails
+     (as does =((=, which leaves the stack non-empty)
+
+** Evaluating with two stacks
+   * Writing stacks bottom to top: after =2= numbers [2]; after =*=
+     operators [*]; after =3= [2, 3]; after ~+~ [*, +]; after =4= [2, 3, 4];
+     the first =)= gives $3+4=7$, numbers [2, 7], operators [*]; the second
+     =)= gives $2*7=14$, numbers [14], operators []; after =-= operators
+     [-]; after =5= numbers [14, 5]; the last =)= gives $14-5=9$
+
+** Choosing an ADT
+   * (a) stack, (b) queue, (c) priority queue, (d) set, (e) map
+
+** Stack or queue?
+   * The cells are visited in a different order (breadth-first: all the
+     cells next to the start, then the cells next to those, and so on), but
+     the same cluster is found.  Every occupied cell connected to the start
+     is eventually added either way, because the set stops any cell being
+     added twice and the loop runs until nothing is left to check
+
+** The C++ priority queue
+   * =8 5 3 1=: =top()= is always the largest remaining element
+
+* COMMENT [[file:cpp101.org][Next]]

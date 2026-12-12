@@ -6,7 +6,7 @@
 \lesson{Recurse!}
 \vspace{-1cm}
 \begin{center}
-  \includegraphics[height=10cm]{spk_carpet}
+  \includegraphics[height=10cm]{sierpinski}
 \end{center}
 \keywords{Induction, integer power, towers of hanoi, analysis}
 
@@ -33,7 +33,7 @@
   \vfill
 \end{minipage}\hfill
 \begin{minipage}{10cm}
-  \includegraphics[width=8cm]{spk_carpet}
+  \includegraphics[width=8cm]{sierpinski}
 \end{minipage}
 \end{slide}
 \addtocounter{outlineitem}{1}
@@ -58,8 +58,8 @@
   \begin{minipage}{0.6\linewidth}
     \begin{itemize}\squeeze
     \item Definition of factorial:\\ $n! = n \times (n-1)!$ with $0!=1$\pauseh
-    \item Definition of ancestor: X is the ancestor of Y if X is the
-      parent of Y or Z is the parent of Y and X is the ancestor of Z\pauseh
+    \item Definition of ancestor: X is an ancestor of Y if X is a
+      parent of Y, or X is an ancestor of a parent of Y\pauseh
     \end{itemize}    
   \end{minipage}\hfill
   \begin{minipage}{0.3\linewidth}
@@ -86,7 +86,7 @@
     \end{itemize}
   \item This should be reminiscent of proofs by induction\pause---indeed
     the two are very closely related (many mathematical functions are
-    defined recursively and there properties are proved by
+    defined recursively and their properties are proved by
     induction)\pause
   \end{itemize}
 \end{PauseHighLight}
@@ -137,10 +137,10 @@
   \item That is they allow functions/methods to be defined in terms of
     themselves
     \begin{cpp}
-    long factorial(long n)
+    long factorial(long n)    // overflows for n > 20
     {
         if (n<0)
-            throw new IllegalArgumentException();
+            throw invalid_argument("n must be non-negative");
         else if (n==0)
             return 1;
         else
@@ -162,7 +162,7 @@
 \pausebuild
 \begin{itemize}\squeeze
 \item How do we compute $0.95^{25}$?\pause
-\item One way is to multiply together 0.95 twenty five times\pause
+\item One way is to multiply 0.95 by itself 24 times\pause
 \item A more efficient way is to observe
   \begin{align*}
     x^{2n} &= (x^n)^2 \\
@@ -193,16 +193,19 @@
   \item Integer power looks rather intimidating to code\pause
   \item However, the recursive definition is easy\pause
   \item We can easily code this function recursively
-    \begin{java}
-    double power(double x, long n)   //  (Overflow is possible)
+    \begin{cpp}
+    double power(double x, long n)
     {
-        return  n <  0  ? 1 / power(x,-n)          //  Negative power 
-            :  n == 0   ? 1                        //  Special case
-            :  n == 1   ? x                        //  Base case
-            :  n%2 == 0 ? (x = power(x, n/2)) * x  //  Even power
-            :              x * power(x, n-1);      //  Odd power
+        if (n < 0)  return 1/power(x, -n);    // negative power
+        if (n == 0) return 1;                  // special case
+        if (n == 1) return x;                  // base case
+        if (n%2 == 0) {                        // even power
+            double half = power(x, n/2);
+            return half*half;
+        }
+        return x*power(x, n-1);                // odd power
     }$\pause$
-    \end{java}
+    \end{cpp}
   \end{itemize}
 \end{PauseHighLight}
 \end{slide}
@@ -214,23 +217,27 @@
 
 \begin{PauseHighLight}\squeeze
   \begin{itemize}
-  \item This is a slick implementation from the web, but not
-    terribly efficient\pause
-  \item We only need to do the first two checks once\pause
-  \item A more efficient implementation would use a helper function
-    \begin{java}
-    double power(double x, long n) { //  (Overflow is possible)
-        return  n <  0  ? power_recurse(1.0/x,-n)  //  Negative power 
-            :  n == 0   ? 1                        //  Special case
-            : power_recurse(x,n);
+  \item \jl+power+ checks \jl+n < 0+ and \jl+n == 0+ on every call,
+    but they can only be true on the first\pause
+  \item A helper function does the recursion; \jl+power+ checks once
+    \begin{cpp}
+    double power_recurse(double x, long n)    // needs n >= 1
+    {
+        if (n == 1) return x;                  // base case
+        if (n%2 == 0) {                        // even power
+            double half = power_recurse(x, n/2);
+            return half*half;
+        }
+        return x*power_recurse(x, n-1);        // odd power
     }$\pause$
 
-    double power_recurse(double x, long n) {
-       return  n == 1  ? x                               //  Base case
-           : n%2 == 0 ? (x = power_recurse(x, n/2)) * x  //  Even power
-           :             x * power_recurse(x, n-1);      //  Odd power
+    double power(double x, long n)
+    {
+        if (n < 0)  return power_recurse(1.0/x, -n);
+        if (n == 0) return 1;
+        return power_recurse(x, n);
     }$\pause$
-    \end{java}
+    \end{cpp}
   \end{itemize}
 \end{PauseHighLight}
 
@@ -266,16 +273,15 @@
 
 \begin{PauseHighLight}
   \begin{itemize}
-  \item Recursion acts just like any other function call\pause
-  \item The values of all local variables in scope are put on a stack\pause
-  \item The function is called and\pause
-    \begin{itemize}
-    \item returns a value\pause\ or
-    \item change some variable or object\pause
-    \end{itemize}
-  \item When the function returns, the values stored on the stack are
-    popped and the local variables restored to their original state\pause
-  \item Although this operation is well optimised it is time consuming\pause
+  \item A recursive call is just like any other function call\pause
+  \item Each call gets its own \emph{stack frame}, holding its arguments,
+    its local variables and where to return to\pause
+  \item So every call has its own copy of \jl+n+, \jl+half+, \ldots\pause
+  \item When the call returns, its frame is popped and the caller carries
+    on with its own variables\pause
+  \item A call is cheap, but costs more than a step of a loop\pause
+  \item The stack is small (typically 8\,MB): recursion a million deep
+    can crash the program with a \emph{stack overflow}\pause
   \end{itemize}
 \end{PauseHighLight}
 
@@ -290,37 +296,37 @@
   \begin{itemize}
   \item Recursion can frequently be replaced\pause
   \item E.g. we can easily write a factorial function
-    \begin{java}
+    \begin{cpp}
     long factorial(long n)
     {
         if (n<0)
-            throw new IllegalArgumentException();
+            throw invalid_argument("n must be non-negative");
         long res = 1;
-        for (int i=2; i<=n; i++)
+        for (long i=2; i<=n; i++)
             res *= i;
         return res;
     }$\pause$
-    \end{java}
-    with no function calls this will run much faster than the recursive
-    version\pause
+    \end{cpp}
+    with no function calls this will usually run faster than the
+    recursive version\pause
   \end{itemize}
 \end{PauseHighLight}
 \end{slide}
 %%%%%%%%%%%%%%%%%%%%%%% Next Slide %%%%%%%%%%%%%%%%%%%%%%%
 
 \begin{slide}
-\section[-1]{The Greatest Common Denominator}
+\section[-1]{The Greatest Common Divisor}
 
 \begin{PauseHighLight}
   \begin{itemize}
   \item One of the most famous algorithms is Euclid's algorithm for
-    calculating the greatest common denominator\pause
-  \item The greatest common denominator of $A$ and $B$ is the largest
+    calculating the greatest common divisor\pause
+  \item The greatest common divisor of $A$ and $B$ is the largest
     integer, $C$, which exactly divides $A$ and $B$\pause
-  \item E.g. the greatest common denominator of 70 and 25 is 5\pause
-  \item Euclid's algorithms uses the fact that
+  \item E.g. the greatest common divisor of 70 and 25 is 5\pause
+  \item Euclid's algorithm uses the fact that
     \begin{itemize}
-    \item $\gcd(A, B) = \gcd(B, A \mod B)$
+    \item $\gcd(A, B) = \gcd(B, A \bmod B)$ for $B > 0$
     \item $\gcd(A, 0) = A$\pause
     \end{itemize}
   \item Thus $\gcd(70, 25)\pause = \gcd(25, 20)\pause = \gcd(20,
@@ -333,68 +339,13 @@
 
 \begin{slide}
 \section{Implementation of GCD}
-
+\pause\pb\pauselevel{=1}
+\begin{center}
+  \multipdf[width=0.7\linewidth]{gcd}\pause
+\end{center}
 \begin{itemize}
-  \item The implementation of gcd is trivial using recursion
-    \begin{java}
-      long gcd(long a, long b)
-      {
-
-           if (b==0) {
-              return a;
-           }
-           return gcd(b, a%b);
-      }
-    \end{java}
-\end{itemize}
-
-\end{slide}
-
-%%%%%%%%%%%%%%%%%%%%%%% Next Slide %%%%%%%%%%%%%%%%%%%%%%%
-
-\begin{slide}
-\section{Implementation of GCD}
-
-\begin{itemize}
-  \item The implementation of gcd is trivial using recursion
-    \begin{java}
-      long gcd(long a, long b)
-      {
-
-           if (b==0) {
-              return a;
-           }
-           long c = a%b;
-           a = b;
-           b = c;
-           return gcd(a, b);
-      }
-    \end{java}
-\end{itemize}
-
-\end{slide}
-
-%%%%%%%%%%%%%%%%%%%%%%% Next Slide %%%%%%%%%%%%%%%%%%%%%%%
-
-\begin{slide}
-\section{Implementation of GCD}
-
-\begin{itemize}
-  \item The implementation of gcd is trivial using recursion
-    \begin{java}
-      long gcd(long a, long b)
-      {
-        while(true) {
-           if (b==0) {
-              return a;
-           }
-           long c = a%b;
-           a = b;
-           b = c;
-         }
-      }
-    \end{java}
-  \item Example of tail recursion
+\item Optimising compilers often turn tail recursion into a loop for
+  you\pause
 \end{itemize}
 
 \end{slide}
@@ -415,15 +366,15 @@
   \end{itemize}
 \item We might be tempted to write a recursive function to define the
   series
-  \begin{java}
+  \begin{cpp}
     long fibonacci(long n)
     {
       if (n<=2)
          return 1;
       return fibonacci(n-1) + fibonacci(n-2);
     }$\pause$
-  \end{java}
-  \emph{Why shouldn't you want to do this?}\pause
+  \end{cpp}
+  \emph{Why shouldn't you do this?}\pause
 \end{itemize}
 \end{PauseHighLight}
 \end{slide}
@@ -434,14 +385,14 @@
 \section[-1]{Fibonacci}
   
 \pb
-\begin{java}
+\begin{cpp}
   long fib(long n)
   {
     if (n<=2)
       return 1;
     return fib(n-1) + fib(n-2);
   }
-\end{java}\pause
+\end{cpp}\pause
 
 \begin{center}
   \multipdf[width=0.8\linewidth]{fibonacci}\pause
@@ -463,10 +414,37 @@
   \item The \texttt{gcd} program would be less clear\pause
   \item The cost of the additional function calls is often
     insignificant\pause
-  \item It would considerably harder to write many programs such as
+  \item It would be considerably harder to write many programs such as
     \jl$power$ non-recursively\pause
-  \item Later we will see algorithms like \texttt{quick sort} which rely on
-    recursion\pause
+  \item Binary trees (next lecture) and algorithms like
+    \texttt{quick sort} rely on recursion\pause
+  \end{itemize}
+\end{PauseHighLight}
+\end{slide}
+
+%%%%%%%%%%%%%%%%%%%%%%% Next Slide %%%%%%%%%%%%%%%%%%%%%%%
+
+\begin{slide}
+\section[-1]{Recursion on Data Structures}
+
+\begin{PauseHighLight}\squeeze
+  \begin{itemize}
+  \item A linked list is a node followed by a shorter linked list
+    \begin{cpp}
+    int length(Node* p) {
+        if (p == nullptr) return 0;          // empty list
+        return 1 + length(p->next);          // this node + the rest
+    }$\pause$
+    \end{cpp}
+  \item A binary tree (next lecture) is a node with two smaller trees
+    \begin{cpp}
+    int size(Node* t) {
+        if (t == nullptr) return 0;          // empty tree
+        return 1 + size(t->left) + size(t->right);
+    }$\pause$
+    \end{cpp}
+  \item Read it like induction: \emph{assume} the calls work on the
+    smaller pieces\pause
   \end{itemize}
 \end{PauseHighLight}
 \end{slide}
@@ -518,11 +496,12 @@
       T(n) &= \left\{
       \begin{array}{lll}
         T(n/2) + 1 & \quad & \mbox{if $n$ is even}\\
-        T((n-1)/2) + 2 & \quad & \mbox{if $n$ is odd}\pause
+        T(n-1) + 1 = T((n-1)/2) + 2 & \quad & \mbox{if $n$ is odd}\pause
       \end{array}\right. \\
     &\leq T(\lfloor n/2 \rfloor) + 2
     \end{align*}
-  \item Where $T(1) = 0$\pause
+  \item where $T(1) = 0$, and $\lfloor n/2 \rfloor$ is $n/2$ rounded
+    down\pause
   \end{itemize}
 \end{PauseHighLight}
 \end{slide}
@@ -530,43 +509,26 @@
 %%%%%%%%%%%%%%%%%%%%%%% Next Slide %%%%%%%%%%%%%%%%%%%%%%%
 
 \begin{slide}
-\section[-1]{How many times?}
+\section[-1]{Counting the Halvings}
 
 \begin{PauseHighLight}
   \begin{itemize}
-  \item We want to solve $T(n)\leq T(\lfloor n/2 \rfloor) + 2$ with
-    $T(1)=0$\pause
-  \item How many times do we divide $n$ by two until we reach 1?\pause
-  \item Denoting $n$ by a binary number $n=b_m b_{m-1} \cdots b_2 b_1$
-    \begin{itemize}\squeeze
-    \item $b_i\in\{0,1\}$\pause
-    \item $b_m=1$ \pause
-    \item $m$ is the number of digits in the binary representation of
-    $n$\pause
-    \item $\lfloor n/2 \rfloor=b_m b_{m-1} \cdots b_2$\pause
-    \item After $m-1$ `divides' we reach $1$\pause
-    \end{itemize}  
-  \item Thus $T(n) \leq 2 (m-1)$\pause
-  \end{itemize}
-\end{PauseHighLight}
-\end{slide}
-
-%%%%%%%%%%%%%%%%%%%%%%% Next Slide %%%%%%%%%%%%%%%%%%%%%%%
-
-\begin{slide}
-\section{How Big is $m$}
-
-\begin{PauseHighLight}
-  \begin{itemize}
-  \item How many binary digits do you need to represent an integer $n$\pause
-  \item Note that an $m$ digit number can represent a number from $2^m$ to
-    $2^{m+1}-1$\pause
-  \item Thus
-    \begin{align*}
-      2^m &\leq n < 2^{m+1} \pause\\
-      m &\leq \log_2(n) < m+1\pause
-    \end{align*}
-  \item But $T(n) \leq 2 (m-1)\pause \leq 2 (\log_2(n)-1)\pause = \Theta(\log_2(n))$\pause
+  \item Each step halves $n$ (rounding down) for at most 2
+    multiplications\pause
+  \item In binary, halving deletes the last digit:
+    \begin{center}
+      \begin{tabular}{lccccc}
+        $n$    & 25 & 12 & 6 & 3 & 1\\
+        binary & \texttt{11001} & \texttt{1100} & \texttt{110} &
+                 \texttt{11} & \texttt{1}
+      \end{tabular}
+    \end{center}\pause
+  \item A number with $m$ binary digits reaches 1 after $m-1 =
+    \lfloor\log_2 n\rfloor$ halvings\pause
+  \item So $T(n) \leq 2\lfloor\log_2 n\rfloor = O(\log n)$\pause{}
+    (for $n=25$: at most 8; we used 6)\pause
+  \item {\small Each halving costs at least one multiplication, so $T(n)
+    \geq \lfloor\log_2 n\rfloor$ too: $T(n) = \Theta(\log n)$}\pause
   \end{itemize}
 \end{PauseHighLight}
 \end{slide}
@@ -578,21 +540,16 @@
 \toptarget{hanoi}
 
 \begin{PauseHighLight}
-\begin{quote}
-In an ancient city, so the legend goes, monks in a temple had to move a
-pile of 64 sacred disks from one location to another. The disks were
-fragile; only one could be carried at a time. A disk could not be placed
-on top of a smaller, less valuable disk. In addition, there was only one
-other location in the temple (besides the original and destination
-locations) sacred enough for a pile of disks to be placed there.\pause
-
-Using the intermediate location, the monks began to move disks back and
-forth from the original pile to the pile at the new location, always
-keeping the piles in order (largest on the bottom, smallest on the
-top). According to the legend, before the monks could make the final
-move to complete the new pile in the new location, the temple would turn
-to dust and the world would end. \pause
-\end{quote}
+\begin{itemize}
+\item A puzzle published by the mathematician \'Edouard Lucas in 1883,
+  with a legend\pause
+\item In a temple, monks must move a pile of 64 sacred disks from one
+  peg to another\pause
+\item Only one disk may be moved at a time, and a disk may never be
+  placed on a smaller one\pause
+\item There is just one other peg they may use\pause
+\item When the last disk is moved, the world will end\pause
+\end{itemize}
 \end{PauseHighLight}
 
 \end{slide}
@@ -621,7 +578,7 @@ to dust and the world would end. \pause
   \item We require an algorithm to solve the towers of Hanoi\pause
   \item Algorithms don't just apply to computers!\pause
   \item If you try to solve the problem by hand you will discover that
-    its quite fiddly\pause
+    it's quite fiddly\pause
   \item There is a simple recursive solution which turns out to be
     optimal\pause
   \item Let \jl$move(X,Y)$ denote the procedure of moving the top disk from
@@ -638,8 +595,8 @@ to dust and the world would end. \pause
 \begin{slide}
 \section[-1]{Solving Towers of Hanoi}
 \pausebuild
-\begin{java}
-  hanoi(n, A, B, C)
+\begin{cpp}
+  void hanoi(int n, char A, char B, char C)
   {
     if (n>0) {$\hll$
        hanoi(n-1, A, C, B);$\hl{3}$
@@ -647,7 +604,7 @@ to dust and the world would end. \pause
        hanoi(n-1, B, A, C);$\hl{5}$
     }
   }$\hll$
-\end{java}\pauselevel{=2}
+\end{cpp}\pauselevel{=2}
 \begin{center}
   \multipdf[width=\linewidth]{solve_hanoi}\pause
 \end{center}
@@ -684,8 +641,8 @@ to dust and the world would end. \pause
 \begin{itemize}
 \item How many moves does it take to transfer $n$ disks?\pause
 \item We can use the same procedure as before
-\begin{java}
-  hanoi(n, A, B, C)
+\begin{cpp}
+  void hanoi(int n, char A, char B, char C)
   {
     if (n>0) {
        hanoi(n-1, A, C, B);
@@ -693,7 +650,7 @@ to dust and the world would end. \pause
        hanoi(n-1, B, A, C);
     }
   }$\pause$
-\end{java}
+\end{cpp}
 \begin{itemize}
 \item $T(n) = 2\,T(n-1) + 1$
 \item $T(0) = 0$\pause
@@ -704,7 +661,7 @@ to dust and the world would end. \pause
 %%%%%%%%%%%%%%%%%%%%%%% Next Slide %%%%%%%%%%%%%%%%%%%%%%%
 
 \begin{slide}
-\section{Lets Enumerate}
+\section{Let's Enumerate}
 
 \begin{itemize}\squeeze
 \item $T(n) = 2\,T(n-1) + 1$\pause
@@ -753,7 +710,7 @@ to dust and the world would end. \pause
     computing integer powers)\pause
   \item Recursive programs can also be very slow, (e.g. $O(2^n)$ for
     towers of Hanoi)\pause
-  \item In case your interested, if it takes 1 second to move a disk it
+  \item In case you're interested, if it takes 1 second to move a disk it
     will take almost $585\,000\,000\,000$ years to move 64 disks\pauseb
   \end{itemize}
 \end{PauseHighLight}

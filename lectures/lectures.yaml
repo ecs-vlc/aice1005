@@ -23,6 +23,13 @@ tutorial_every: 4
 code_dir: code
 
 code:
+  use_dsa:
+    "sort without data structures": naive_sort.cc
+    "sort using the STL": sort.cc
+    "100 000 random integers": rand_int_big.data
+    "count words": cntWords.cc
+  time_complexity:
+    "TSP by exhaustive search": tsp_brute.cc
   practical_cpp:
     "driver file": main1.cc
     "header file": array1.h
@@ -40,15 +47,35 @@ code:
   links:
     "driver file": linkedList.cc
     "header file": mylist.h
+    "vector against list timing": list_vs_vector.cc
+  recurse:
+    "recursive functions": recursion.cc
+    "how deep can recursion go?": depth.cc
   trees:
     "driver file": binary_tree_driver.cc
     "header file": binary_tree.h
+    "random against sorted insertion": bst_shape.cc
+  balanced_trees:
+    "plain BST against AVL tree": avl_vs_bst.cc
+  multiway_trees:
+    "a trie of words": trie.cc
+    "a suffix array": suffix_array.cc
+  hashes:
+    "how evenly do hash functions spread?": hash_quality.cc
+    "set against unordered_set": set_vs_unordered.cc
+    "linear probing: probes against the formula": probe_count.cc
   heaps:
     "driver file": priority_queue.cc
     "header file": heapPQ.h
+    "synfire chain simulation": synfire/synfire.cc
+    "its neurons and spike queue": synfire/neuron.h
   set_algorithms:
-    "disjointedSet code": disjointSet.cc
-    "fastSet code": fastSet.cc
+    "union-find class": disjointSets.h
+    "union-find example": disjointSet.cc
+    "maze builder": maze.cc
+    "sparse set class": sparseSet.h
+    "sparse set test": sparseSet.cc
+    "sets timed": sparse_vs_set.cc
 
 
 lectures:

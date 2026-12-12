@@ -5,9 +5,8 @@
 
 \lesson{Use Heaps!}
 
-\vspace*{-1cm}
 \begin{center}
-  \includegraphics[height=10cm]{heap}
+  \includegraphics[width=0.7\linewidth]{heap-title}
 \end{center}
 
 \keywords{Heaps, Priority queues, Heap Sort, Other heaps}
@@ -31,7 +30,7 @@
   \vfill
 \end{minipage}\hfill
 \begin{minipage}{14cm}
-  \includegraphics[width=14cm]{heap}
+  \includegraphics[width=13cm]{heap-title}
 \end{minipage}
 \end{slide}
 \addtocounter{outlineitem}{1}
@@ -55,7 +54,7 @@
     parent\pause
     \end{itemize}
     \begin{center}
-      \includegraphics[width=0.8\linewidth]{aheap}\pause
+      \includegraphics[width=0.55\linewidth]{aheap}\pause
     \end{center}
   \item \emph{complete} means that every level is fully occupied above
     the lowest level and the nodes on the lowest level are all to the
@@ -95,10 +94,10 @@
   \begin{itemize}
   \item A simple Priority Queue might include
     \begin{itemize}
-    \item \texttt{unsigned size()} returning the the number of
+    \item \texttt{unsigned size()} returning the number of
       elements
     \item \texttt{bool empty()} returns true if empty\pause
-    \item \texttt{void push(T element, int priority)} adds an element\pause
+    \item \texttt{void push(T element, P priority)} adds an element\pause
     \item \texttt{T top()} returns head of queue\pause
     \item \texttt{void pop()} dequeues head of queue\pause
     \end{itemize}
@@ -148,11 +147,11 @@ public:
     array.reserve(capacity);
   }$\pause$
 
-  unsigned size() {return array.size();}
+  unsigned size() const {return array.size();}
 
-  bool empty() {return array.empty();}$\pause$
+  bool empty() const {return array.empty();}$\pause$
 
-  const T& top() {return array[0].first;}$\pause$
+  const T& top() const {return array[0].first;}$\pause$
 \end{cpp}
 
 \end{slide}
@@ -225,7 +224,7 @@ public:
 
     /* Percolate down */
     while(child<size()) {$\pause$
-      if (child+1<=size() && array[child+1].second < array[child].second)
+      if (child+1<size() && array[child+1].second < array[child].second)
 	++child;$\pause$
       if (array[child].second > array[parent].second)
 	return;$\pause$
@@ -256,15 +255,47 @@ public:
 
 \begin{PauseHighLight}
   \begin{itemize}
-  \item The two important operation are \texttt{add} and
-    \texttt{removeMin}\pause
-  \item These both either percolating an element up the tree or
-    percolating an element down the tree\pause
+  \item The two important operations are \texttt{push} and
+    \texttt{pop}\pause
+  \item They percolate an element up the tree or down the tree\pause
   \item The number of operations depends on the depth of the tree which
     is $\Theta(\log(n))$\pause
-  \item Thus \texttt{add} and \texttt{removeMin} are $O(\log(n))$\pause
-  \item Except \texttt{add} could also require resizing the
+  \item Thus \texttt{push} and \texttt{pop} are $O(\log(n))$\pause
+  \item Except \texttt{push} could also require resizing the
   array\pause\nhl{,} but the amortised cost of this is low\pause
+  \end{itemize}
+\end{PauseHighLight}
+
+\end{slide}
+
+%%%%%%%%%%%%%%%%%%%%%%% Next Slide %%%%%%%%%%%%%%%%%%%%%%%
+
+\begin{slide}
+\section[-2]{The STL priority\_queue}
+
+\begin{PauseHighLight}
+  \begin{itemize}\squeeze
+  \item \jl+#include <queue>+ gives \jl+priority_queue<T>+, a binary heap
+    in a \jl+vector+, with \jl+push+, \jl+top+, \jl+pop+, \jl+size+,
+    \jl+empty+\pause
+  \item How it differs from our \texttt{heapPQ}:
+    \begin{itemize}
+    \item the \emph{largest} element is on top: for the smallest, use
+      \jl+greater+\pause
+    \item no separate priority: the elements themselves are compared
+      (so store \jl+pair<P, T>+, or give a comparison)\pause
+    \item you can see only the top: no iterating, no changing a
+      priority\pause
+    \end{itemize}
+    \begin{cpp}
+priority_queue<int, vector<int>, greater<int>> pq;
+for (int x : {5, 1, 8, 3})
+  pq.push(x);
+while (!pq.empty()) {
+  cout << pq.top() << ' ';    // 1 3 5 8
+  pq.pop();
+}$\pause$
+    \end{cpp}
   \end{itemize}
 \end{PauseHighLight}
 
@@ -294,15 +325,16 @@ public:
 %%%%%%%%%%%%%%%%%%%%%%% Next Slide %%%%%%%%%%%%%%%%%%%%%%%
 
 \begin{slide}
-\section{Synchronised Firing}
+\section[-1]{Synchronised Firing}
 
 \begin{PauseHighLight}
-  \begin{itemize}
+  \begin{itemize}\squeeze
   \item We wanted to show that if a group of neurons fired together they
     could make another group of neurons fire in synchrony despite the
     fact that it would take different times for the receiving neurons to
     feel the pulse (due to the different lengths of the axons)\pause
-  \item A famous Israeli group had ``proved'' this couldn't happen\pause
+  \item Famous physicists (Amit, Sompolinsky and colleagues) had a
+    theory that such activity would lose its synchrony\pause
   \item Using a priority queue we modelled the neurons
     \begin{itemize}
     \item When a neuron fired the receiving neurons would be put on a
@@ -327,11 +359,24 @@ public:
   \item We did not have to run a clock where most of the time nothing
     happened\pause
   \item This allowed us to perform a very large simulation efficiently\pause
-  \item The simulation showed that the pulse of neurons synchronised
-    despite the ``proof'' that this wouldn't happen\pause
+  \item The simulation showed that the pulse of neurons synchronised,
+    despite the theory that it would not\pause
   \end{itemize}
 \end{PauseHighLight}
 
+\end{slide}
+
+%%%%%%%%%%%%%%%%%%%%%%% Next Slide %%%%%%%%%%%%%%%%%%%%%%%
+
+\begin{slide}
+\section[-2]{A Synfire Chain}
+\pause\pb\pauselevel{=1}
+\begin{center}
+  \multipdf[height=10cm]{synfire}\pause
+\end{center}
+{\small 6 groups of 100 neurons, each joined to half the next group with
+  delays 0.9--1.1; 70 neurons of group 0 start within 0.1.  The spread of
+  firing times \emph{shrinks}, from 0.029 to 0.018 (\texttt{code/synfire})}
 \end{slide}
 
 
@@ -348,11 +393,11 @@ public:
     sort\pause
   \item We simply add elements to a heap and then take them off
   again
-  \begin{java}
+  \begin{cpp}
     template <typename T>
-    void sort(vector<T> aList)
+    void sort(vector<T>& aList)
     {
-        HeapPQ<T> aHeap = new HeapPQ<T>(aList.size());$\pause$
+        heapPQ<T,T> aHeap(aList.size());$\pause$
         for (T element: aList)
           aHeap.push(element, element);$\pause$
 
@@ -362,7 +407,7 @@ public:
           aHeap.pop();
         }
     }$\pause$
-  \end{java}
+  \end{cpp}
   \item Note that this is not an in-place sort algorithm (i.e. it uses
     lots of memory)\pause
   \end{itemize}
@@ -434,15 +479,16 @@ public:
 
 \begin{PauseHighLight}
   \begin{itemize}
-  \item One common demand on a heaps is to merge two heaps\pause
+  \item One common demand on heaps is to merge two of them\pause
   \item Unfortunately binary heaps are not efficiently merged\pause
   \item There are a variety of different heaps (leftist heaps, skew
     heaps, binomial queues, \ldots) designed to be merged\pause
-  \item All these heaps are real binary trees (i.e. represented by
-    pointers rather than put in an array)\pause
-  \item They are slower than a binary heap because indexing is slightly
-    slower as is creating node objects\pause
-  \item However, they allow merging\pause
+  \item They are trees built from nodes and pointers, rather than put in
+    an array\pause
+  \item They are slower than a binary heap: they follow pointers and
+    create node objects\pause
+  \item However, they merge in $O(\log(n))$ (a binary heap takes
+    $O(n)$)\pause
   \end{itemize}
 \end{PauseHighLight}
 
@@ -462,6 +508,9 @@ public:
     \item Removing the minimum element is achieved by removing the root
       and merging the left and right tree\pause
     \end{itemize}
+  \item In practice: binary heaps are used almost everywhere; pairing
+    heaps appear in some libraries, leftist heaps in functional languages,
+    and Fibonacci heaps mostly in theory\pause
   \item For details see the course text (you won't be examined on the
     details of these heaps)\pause
   \end{itemize}

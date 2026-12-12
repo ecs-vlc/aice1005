@@ -1,4 +1,4 @@
-#include "array.h"
+#include "array1.h"
 
 Array::Array(int n) {
   data = new int[n];

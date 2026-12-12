@@ -1,68 +1,50 @@
-settings.outformat="pdf";
-import binarytree;
+// Building a binary search tree by insertion (trees.tex, "Tree in Action").
+// For each key, frame 2i shows insert(key) with the nodes it compares
+// against in red, and frame 2i+1 the tree with the new node in red.  Every
+// node keeps the place it has in the final tree, so nothing moves.
+// Complete frames on a white background, all the same size, for \multipdf.
+// (Replaces binarytree-add0..19.eps, drawn from random keys.)
+import bintree;
+unitsize(1cm);
 
-size(400,0);
+int[] keys = {47, 23, 81, 12, 35, 64, 92, 30, 58, 41};
+BNode final = bst(keys);
+layout(final, 0.9, 1.0);
+pen call = rgb(0.6, 0, 0.6);
+int frameNo = 0;
 
-int nrand()
-{
-  return floor(100.0*rand()/randMax);
+void ship() { shipout("binarytree-add-" + string(frameNo)); erase(); ++frameNo; }
+
+// the tree of the first n keys, placed as in the final tree
+BNode partial(int n) {
+  BNode t = bst(keys[0:n]);
+  for (BNode k : nodes(t))
+    k.pos = find(final, k.key).pos;
+  return t;
 }
 
-int nopic = 0;
-void out()
-{
-  draw(box((-13.2,-10.2),(13.2,1.8)), white);
-  string fn = "binarytree-add" + string(nopic);
-  ++nopic;
-  shipout(fn);
+void background(string text) {
+  fill(box((-0.6, -3.5), (9.6, 1.4)), white);
+  label("\texttt{" + text + "}", (0, 1.0), E, call);
 }
 
-
-
-picture nodepic;
-draw(nodepic, box((-1,0),(1,1)));
-draw(nodepic, (-0.5,0)--(-0.5,1));
-draw(nodepic, (0.5,0)--(0.5,1));
-dot(nodepic, (-0.75,0.5),linewidth(5));
-dot(nodepic, (0.75,0.5),linewidth(5));
-
-void node(pair pos, int elem, int level, bool l, bool r)
-{
-  add(shift(pos)*nodepic);
-  label(string(elem), pos+(0,0.5));
-  if (l)
-    draw(pos+(-0.75,0.5)--pos+(-2^(3-level),-1), Arrow);
-  if (r)
-    draw(pos+(0.75,0.5)--pos+(2^(3-level),-1), Arrow);
-}
-
-void drawsubtree(binarytreeNode bt, pair pos, int level)
-{
-  node(pos, bt.key, level, bt.left!=null, bt.right!=null);
-  if (bt.left!=null)
-    drawsubtree(bt.left, pos+(-2^(3-level),-2), level+1);
-  if (bt.right!=null)
-    drawsubtree(bt.right, pos+(2^(3-level),-2), level+1);
-}
-
-void drawtree(binarytree bt)
-{
-  draw(box((-0.5,0),(0.5,1)));
-  dot((0,0.5),linewidth(5));
-  if (bt.root!=null) {
-    draw((0,0.5)--(0,-1),Arrow);
-    drawsubtree(bt.root, (0,-2), 0);
+for (int i = 0; i < keys.length; ++i) {
+  string text = "insert(" + string(keys[i]) + ")";
+  // the search for the place to put keys[i]
+  background(text);
+  if (i == 0)
+    label("(empty tree)", (4.0, 0));
+  else {
+    BNode t = partial(i);
+    for (BNode n = t; n != null; n = (keys[i] < n.key) ? n.left : n.right)
+      n.p = hl;
+    drawTree(t);
   }
-}
-
-binarytree st;
-drawtree(st);
-for (int i=0; i<10; ++i) {
-  int r = nrand();
-  label("add("+string(r)+")", (-3,1));
-  out();
-  erase();
-  st.addKey(r);
-  drawtree(st);
-  out();
+  ship();
+  // the tree with the new node
+  background(text);
+  BNode t = partial(i + 1);
+  find(t, keys[i]).p = hl;
+  drawTree(t);
+  ship();
 }

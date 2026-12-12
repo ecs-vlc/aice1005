@@ -1,9 +1,12 @@
+// A trie for {a, abba, ba, baa, baba, cab} (multiway_trees.tex, "Trie"):
+// trie-0 the full trie, trie-1 and trie-2 with chains of single children
+// merged into one edge.  Complete frames for \multipdf.
 settings.outformat="pdf";
 size(500,0);
 
 defaultpen(Courier());
 
-draw(box((-3.3,-2.8),(3,0.2)),white);
+fill(box((-3.3,-2.8),(3,0.2)),white);   // opaque: the frames replace each other
 label("$\mathtt{\{a,\, abba,\, ba,\, baa,\, baba,\, cab\}}$", (-3, 0.2), E);
 
 picture nodepic;
@@ -90,13 +93,13 @@ edge(pbaba, pbabae, "\$");
 add(edgepic);
 add(nodepic);
 
-shipout("trie1");
+shipout("trie-0");
 
 erase(edgepic);
 erase(nodepic);
 erase(currentpicture);
 
-draw(box((-3.3,-2.8),(3,0.2)),white);
+fill(box((-3.3,-2.8),(3,0.2)),white);   // opaque: the frames replace each other
 label("$\mathtt{\{a,\, abba,\, ba,\, baa,\, baba,\, cab\}}$", (-3, 0.2), E);
 
 node("*", p0);
@@ -124,13 +127,13 @@ edge(pba, pbab, "ba\$");
 add(edgepic);
 add(nodepic);
 
-shipout("trie2");
+shipout("trie-1");
 
 erase(edgepic);
 erase(nodepic);
 erase(currentpicture);
 
-draw(box((-3.3,-2.8),(3,0.2)),white);
+fill(box((-3.3,-2.8),(3,0.2)),white);   // opaque: the frames replace each other
 label("$\mathtt{\{a,\, abba,\, ba,\, baa,\, baba,\, cab\}}$", (-3, 0.2), E);
 
 node("*", p0);
@@ -161,4 +164,5 @@ edge(pba, pbab, "ba\$");
 add(edgepic);
 add(nodepic);
 
-shipout("trie3");
+shipout("trie-2");
+erase();

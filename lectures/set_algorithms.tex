@@ -10,7 +10,7 @@
   \includegraphics[height=10cm]{newMaze}
 \end{center}
 
-\keywords{Equivalent classes, Disjoint Set, Fast Sets}
+\keywords{Equivalence classes, Disjoint sets, Union-find, Sparse sets}
 
 %%%%%%%%%%%%%%%%%%%%%%% Next Slide %%%%%%%%%%%%%%%%%%%%%%%
 \renewcommand{\Outline}{%
@@ -20,9 +20,9 @@
 \begin{minipage}{10cm}
   \vfill
   \begin{enumerate}
-    \outlineitem{Equivalent Classes}{equiv}
+    \outlineitem{Equivalence Classes}{equiv}
     \outlineitem{Disjoint Sets}{disjoint}
-    \outlineitem{Fast Sets}{fast}
+    \outlineitem{Sparse Sets}{fast}
   \end{enumerate}
   \vfill
 \end{minipage}\hfill
@@ -51,7 +51,7 @@
       $x\sim x$\pause
     \item[\textbf{(Symmetry)}] For every two elements $x, y \in
       \mathcal{X}$ if $x \sim y$ then $y \sim x$\pause
-    \item[\textit{(Transitivity)}] For every three elements $x, y, z \in
+    \item[\textbf{(Transitivity)}] For every three elements $x, y, z \in
       \mathcal{X}$ if $x \sim y$ and $y\sim z$ then $x\sim z$\pause
     \end{description}
   \item Then $\sim$ defines a partitioning of the set into
@@ -67,17 +67,19 @@
 %%%%%%%%%%%%%%%%%%%%%%% Next Slide %%%%%%%%%%%%%%%%%%%%%%%
 
 \begin{slide}
-\section{Example of Equivalence Classes}
+\section{Examples of Equivalence Classes}
 
 \begin{PauseHighLight}
   \begin{itemize}
-  \item Although, equivalent classes sound very mathematical they
+  \item Although equivalence classes sound very mathematical they
     often provide a useful formalisation of the real world\pause
-  \item E.g. Pairs of web pages with a link in each direction between them\pause
-  \item Consider web pages in the same equivalence class if you can
-    get from one to the other by clicking links\pause
-  \item Partitions the web into linked domains\pause
-  \item Friendship relations in social media\pause
+  \item Friendship is not transitive, but ``linked by a chain of
+    friends'' is\pause---its classes are the separate communities of a
+    social network\pause
+  \item Web links go one way, but ``each page can be reached from the
+    other by clicking links'' is an equivalence relation\pause
+  \item ``Lives within a mile of'' is \emph{not}: it is not
+    transitive\pause
   \end{itemize}
 \end{PauseHighLight}
 
@@ -92,9 +94,10 @@
   \begin{itemize}
   \item Finding equivalence classes is rather easy using graph traversal
     algorithms\pause
-  \item However, as our web example suggests, there are applications
+  \item However, as our examples suggest, there are applications
     where equivalence classes change over time\pause
-  \item Adding a link could join two domains which were separate\pause
+  \item A new friendship could join two communities which were
+    separate\pause
   \item We will see this is a useful idea both for building mazes
     and (in a later lecture) for finding minimum spanning trees\pause
   \item Building a data structure which finds equivalence classes where
@@ -122,8 +125,8 @@
     classes $\mathcal{S}_1$, $\mathcal{S}_2$, \ldots\pause
   \item Initially each object is in its own equivalence class\pause
   \item \emph{union} combines two equivalence classes\pause
-  \item \emph{find} returns a unique member of the equivalence class
-    (e.g $[a]$)\pause
+  \item \emph{find} returns a representative of the equivalence class:
+    the same member for every element of the class (e.g.\ $[a]$)\pause
   \item This is a common problem for which we will write a class
   \jl$DisjointSets$ to perform fast \texttt{union}s and \texttt{find}s\pause
   \end{itemize}
@@ -139,21 +142,19 @@
 \begin{PauseHighLight}
   \begin{itemize}
   \item We want to create a class
-    \begin{java}
-class DisjointSets
-{
-    DisjointSets(int numElements) {/* Constructor */}
-    int find(int x) {/* Find root */}
-    void union_(int root1, int root2) {/* Union */}
+    \begin{cpp}
+class DisjointSets {
+public:
+  explicit DisjointSets(int n): s(n, -1) {}   // n singletons
+  int find(int x);           // representative of x's class
+  bool unite(int x, int y);  // join the classes of x and y
 
-  private:
-    int* s;
-}$\pause$
-    \end{java}
-  \item Where \jl$find(x)$ returns a unique identifier for the subset
-    which element \jl$x$ belongs to\pause
-  \item The array \jl$s$ contains labelling information to implement
-    \jl$find(x)$\pause
+private:
+  vector<int> s;
+};$\pause$
+    \end{cpp}
+  \item \jl$union$ is a C++ keyword, so we call it \jl$unite$\pause
+  \item The array \jl$s$ holds the information \jl$find(x)$ needs\pause
   \end{itemize}
 \end{PauseHighLight}
 
@@ -169,12 +170,13 @@ class DisjointSets
   \item A natural algorithm to perform finds is to maintain an
     array returning a subset label for each element\pause---this makes
     \texttt{find} fast\pause
-  \item However, every time we combine two subset we have to change all
-    the labels in this array (taking $O(n)$ operations)\pause
-  \item If we are unlucky the cost of performing $n$ unions is
+  \item However, every time we combine two subsets we have to change
+    the labels of one of them (taking $O(n)$ operations)\pause
+  \item If we are unlucky the cost of performing $n-1$ unions is
     $\Theta(n^2)$\pause
-  \item If we ensure that we relabel the smaller subset then the time
-    complexity is $\Theta(n \log(n))$\pause
+  \item If we relabel the smaller subset then an element's class at
+    least doubles each time it is relabelled, so it is relabelled at
+    most $\log_2(n)$ times: $O(n \log(n))$ in total\pause
   \item Fast \textit{finds} seems to give slow(ish) \textit{unions}\pause
   \item What about the other way around?\pause
   \end{itemize}
@@ -191,11 +193,13 @@ class DisjointSets
   \begin{itemize}
   \item To achieve fast unions we can represent our disjoint sets as a
     forest (many disjoint trees)\pause
-  \item Every time we perform a union we make one of the trees point to
-    the head of the other tree\pause
+  \item Each element points to its parent; the root is the
+    representative\pause
+  \item Every time we perform a union we make the root of one tree point
+    to the root of the other tree\pause
   \item The cost of \texttt{find} depends on the depth of the tree\pause
-  \item To make unions efficient we make the shallow tree a subtree of
-    the deeper tree\pause
+  \item To keep finds fast we make the shallower tree a subtree of
+    the deeper tree\pause---the depth is then at most $\log_2(n)$\pause
   \end{itemize}
 \end{PauseHighLight}
 
@@ -205,13 +209,13 @@ class DisjointSets
 %%%%%%%%%%%%%%%%%%%%%%% Next Slide %%%%%%%%%%%%%%%%%%%%%%%
 
 \begin{slide}
-\section[-2]{Putting it Together}
-\pb
+\section{Putting it Together}
+\pause\pb\pauselevel{=1}
 
 \begin{center}
-  \multiinclude[graphics={height=14cm}]{disjointset}\pause
+  \multipdf[width=0.9\linewidth]{disjointset}\pause
 \end{center}
-
+{\small Shaded: roots.  Red: what the call visited or changed}
 \end{slide}
 
 %%%%%%%%%%%%%%%%%%%%%%% Next Slide %%%%%%%%%%%%%%%%%%%%%%%
@@ -220,28 +224,28 @@ class DisjointSets
 \section[-2]{Smart Union}
 
 \begin{PauseHighLight}
-\begin{java}
-    DisjointSets::DisjointSets(int numElements)
-    {
-        s = new int[numElements];
-        for(int i=0; i<numElements; i++)
-            s[i] = -1;                   // roots are negative number
-    }$\pause$
-
-    void DisjointSets::union_(int root1, int root2)
-    {
-        if (s[root2]<s[root1]) {         // root2 is deeper
-            s[root1] = root2;            // make root2 the root$\pause$
-        } else {
-            if (s[root1]==s[root2])      
-                s[root1]--;              // update height if same
-            s[root2] = root1;            // make root1 new root
-        }
-    }$\pause$
-\end{java}
+\begin{cpp}
+bool DisjointSets::unite(int x, int y) {
+  int root1 = find(x);
+  int root2 = find(y);
+  if (root1 == root2)
+    return false;                // already in the same class$\pause$
+  if (s[root2] < s[root1]) {     // root2 has the higher rank
+    s[root1] = root2;            // make root2 the root$\pause$
+  } else {
+    if (s[root1] == s[root2])
+      --s[root1];                // equal ranks: rank goes up
+    s[root2] = root1;            // make root1 the root
+  }
+  return true;
+}$\pause$
+\end{cpp}
 \begin{center}
   \includegraphics[width=0.9\linewidth]{disjointDiag}
 \end{center}
+{\small A root stores $-(\text{rank}+1)$.  The rank is the height of
+  the tree, or an upper bound on it once path compression (next) has
+  flattened the tree}\pause
 \end{PauseHighLight}
 \end{slide}
 
@@ -252,20 +256,18 @@ class DisjointSets
 
 \begin{PauseHighLight}
   \begin{itemize}
-  \item To speed up \texttt{find} we relabel all nodes we visit during
-    \texttt{find} by the root label\pause
-    \begin{java}
-    int DisjointSets::find(int index)
-    {
-        if (s[index]<0)
-            return index;
-        else
-            return s[index] = find(s[index]);
-    }$\pause$
-    \end{java}
+  \item To speed up \texttt{find} we make every node we visit during
+    \texttt{find} point straight at the root\pause
+    \begin{cpp}
+int DisjointSets::find(int x) {
+  if (s[x] < 0)
+    return x;                    // x is a root
+  return s[x] = find(s[x]);      // point x at the root
+}$\pause$
+    \end{cpp}
   \end{itemize}
   \begin{center}
-    \includegraphics[width=0.9\linewidth]{disjointDiag1}
+    \includegraphics[width=0.7\linewidth]{pathCompression}\pause
   \end{center}
 \end{PauseHighLight}
 
@@ -283,55 +285,84 @@ class DisjointSets
     applications\pauseh
   \item One application is building a maze\pauseh
   \item Start from a complete lattice\pauseh
-  \item Remove a randomly chosen edge if it connects two unconnected
-    regions\pauseh
-  \item Stop when the start and end cell are connected\pauseh
+  \item Remove a randomly chosen wall if it separates two regions that
+    are not yet connected\pauseh
+  \item Stop when the entrance and exit are connected\pauseh
   \item Or better after all cells are connected\pauseh
+  \item Then there is exactly one path between any two cells\pauseh
   \end{itemize}
 \end{minipage}\hfill
 \begin{minipage}{8cm}
   \begin{picture}(80,150)
-    \put(0,0){\includegraphics[width=8cm]{maze.0}}
+    \put(0,0){\includegraphics[width=8cm]{maze-0}}
     \pauselevel{=1}\pause
-    \put(0,0){\includegraphics[width=8cm]{maze.1}}
+    \put(0,0){\includegraphics[width=8cm]{maze-1}}
     \pauselevel{=4}\pause
-    \put(0,0){\includegraphics[width=8cm]{maze.2}}
+    \put(0,0){\includegraphics[width=8cm]{maze-2}}
     \pauselevel{=5}\pause
-    \put(0,0){\includegraphics[width=8cm]{maze.3}}
+    \put(0,0){\includegraphics[width=8cm]{maze-3}}
     \pauselevel{=6}\pause
   \end{picture}
 \end{minipage}
+\end{slide}
+
+%%%%%%%%%%%%%%%%%%%%%%% Next Slide %%%%%%%%%%%%%%%%%%%%%%%
+
+\begin{slide}
+\section[-1]{A Maze in Code}
+
+\begin{PauseHighLight}
+\begin{cpp}
+struct Wall {int a, b; bool down;};   // between cells a and b
+vector<Wall> walls;
+// ... one Wall for each pair of neighbouring cells ...$\pause$
+
+shuffle(walls.begin(), walls.end(), gen);
+DisjointSets regions(rows*cols);
+for (Wall& w: walls)
+  w.down = regions.unite(w.a, w.b);   // down if it joins regions$\pause$
+\end{cpp}
+\begin{itemize}
+\item Each wall removed joins two trees of passages without making a
+  loop, so the passages form a single tree\pause
+\item The whole program, which prints the maze, is
+  \texttt{code/maze.cc}\pause
+\end{itemize}
+\end{PauseHighLight}
+
 \end{slide}
 
 
 %%%%%%%%%%%%%%%%%%%%%%% Next Slide %%%%%%%%%%%%%%%%%%%%%%%
 
 \begin{slide}
-\section{Time Complexity of Union-Find}
+\section[-1]{Time Complexity of Union-Find}
 
-\pb
+\begin{PauseHighLight}
 \begin{itemize}
-\item If we perform $M$ finds and $N$ unions then the time complexity
-  is $O\bigl(M\log_2^*(N)\bigr)$\pauseh
-\item Where $\log_2^*(N)$ is the number of times you need to apply the
-  logarithm function before you get a number less than 1\pauseh
-\item In practice $\log_2^*(N)\leq 5$ for all conceivable $N$\pauseh
-  \begin{align*}
-    \hspace{3cm}\log_2(10^{80}) = 265.75 \mypl{4}
-    \mathllap{\log_2(\log_2(10^{80})) = 8.0539\mypl{5}}
-    \mathllap{\log_2(\log_2(\log_2(10^{80}))) = 3.0097\mypl{6}}
-    \mathllap{\log_2(\log_2(\log_2(\log_2(10^{80})))) = 1.5896\mypl{7}}
-    \mathllap{\log_2(\log_2(\log_2(\log_2(\log_2(10^{80}))))) = 0.66868\pause}
-  \end{align*}
-\item The proof of this time complexity is rather involved\pause
+\item With smart union and path compression, $m$ calls on $n$ elements
+  take $O\bigl((n+m)\log_2^*(n)\bigr)$ time (Hopcroft and Ullman,
+  1973)\pause
+\item Where $\log_2^*(n)$ is the number of times you need to apply the
+  logarithm function before you get a number less than 1\pause
+\item In practice $\log_2^*(n)\leq 5$ for all conceivable $n$\pause
+  \[
+    10^{80} \xrightarrow{\log_2} 265.75 \xrightarrow{\log_2} 8.05\pause
+    \xrightarrow{\log_2} 3.01\pause \xrightarrow{\log_2} 1.59\pause
+    \xrightarrow{\log_2} 0.67\pause
+  \]
+\item Tarjan (1975) tightened this to $O\bigl((n+m)\,\alpha(n)\bigr)$,
+  where $\alpha(n)\le 4$ for any $n$ we will ever meet\pause
+\item The proofs of these time complexities are rather involved\pause
 \end{itemize}
+\end{PauseHighLight}
 
 \end{slide}
 
 
 
 %%%%%%%%%%%%%%%%%%%%%%% Next Slide %%%%%%%%%%%%%%%%%%%%%%%
-\Outline % Fast Set
+\Outline % Sparse Set
 %%%%%%%%%%%%%%%%%%%%%%% Next Slide %%%%%%%%%%%%%%%%%%%%%%%
 
 \begin{slide}
@@ -339,13 +370,16 @@ class DisjointSets
 
 \begin{PauseHighLight}
   \begin{itemize}
-  \item Binary Search Trees: $O(\log_2(n))$, general purpose\pause
-  \item Hash tables: $O(1)$, but need to compute hash, slow iterator
-    when sparse, general purpose\pause
+  \item Binary Search Trees: $O(\log_2(n))$ if balanced, general
+    purpose\pause
+  \item Hash tables: $O(1)$ on average, but need to compute hash, slow
+    iterator when sparse, general purpose\pause
   \item B-trees: $O((k-1)\,\log_k(n))$ very complicated, used for large amounts
     of data\pause
-  \item Tries: $O(len(seq))$ = $O(\log_k(n))$ for large $k$ expensive in memory,
-    complicated to code efficiently\pause
+  \item Tries: $O(\text{length of key})$, at least $O(\log_k(n))$, for
+    large $k$ expensive in memory, complicated to code efficiently\pause
+  \item Array of \jl$bool$s for integers $0$ to $N-1$: $O(1)$, but
+    iterating or clearing takes $O(N)$\pause
   \end{itemize}
 \end{PauseHighLight}
 
@@ -359,7 +393,7 @@ class DisjointSets
 \begin{PauseHighLight}
   \begin{itemize}
   \item A PhD student and I were working on writing a fast solver for a
-    combinatorial optimisation problem\pause
+    combinatorial optimisation problem (MAX-SAT)\pause
   \item We had to choose one variable to change out of a small number of
     possible variables\pause
   \item Each time we changed a variable then we had to update the list
@@ -380,9 +414,9 @@ class DisjointSets
 \begin{PauseHighLight}
   \begin{itemize}
   \item One special feature is that we knew we only wanted the set to
-    contain integers between 0 and $n$ (where $n$ might be 100\,000)\pause
+    contain integers from 0 to $n-1$ (where $n$ might be 100\,000)\pause
   \item This allowed us to use an array to represent whether an integer
-    belong to that set\pause
+    belongs to that set\pause
   \item But how do we find a random element of the set quickly?\pause
   \item Use another array of course!\pauseb
   \end{itemize}
@@ -393,45 +427,39 @@ class DisjointSets
 %%%%%%%%%%%%%%%%%%%%%%% Next Slide %%%%%%%%%%%%%%%%%%%%%%%
 
 \begin{slide}
-\section{FastSet}
+\section{Sparse Set}
+\pause\pb\pauselevel{=1}
 
-\pb \pause
 \begin{center}
-  \multipdf[width=\linewidth]{fastSet}\pause
+  \multipdf[width=\linewidth]{sparseSet}\pause
 \end{center}
+{\small \texttt{index[i]} is where \texttt{i} is in \texttt{member}, or
+  $-1$; grey cells are not in use}
 \end{slide}
 
 %%%%%%%%%%%%%%%%%%%%%%% Next Slide %%%%%%%%%%%%%%%%%%%%%%%
 
 \begin{slide}
-\section[-2]{Implementation}
+\section[-1]{Implementation}
 
-\pausecolors{TwoColor}{TextColor}{HighLight}%
-  \color{TwoColor}\pausehighlight
-\begin{java}
-  class FastSet {
-    private:  
-      int* indexArray;
-      int* memberArray;
-      int noMembers;$\pause$
+\begin{PauseHighLight}
+\begin{cpp}
+class SparseSet {
+public:
+  explicit SparseSet(int n): index(n, -1) {}$\pause$
 
-    public:
-      FastSet(int n) {
-        indexArray = new int[n];
-        memberArray = new int[n];
-        for(int i=0; i<n; i++) {
-             indexArray [i] = -1;
-        }
-        noMembers = 0;
-      }$\pause$
+  int size() const {return member.size();}
+  bool contains(int i) const {return index[i] != -1;}$\pause$
 
-      ~FastSet() {
-        delete[] indexArray;
-        delete[] memberArray;
-      }
-      
-      int size() { return noMembers; }$\pause$
-\end{java}
+private:
+  vector<int> index;    // position of i in member, or -1
+  vector<int> member;   // the members, in no particular order
+};$\pause$
+\end{cpp}
+\begin{itemize}
+\item No destructor needed: the vectors free their own memory\pause
+\end{itemize}
+\end{PauseHighLight}
 \end{slide}
 
 %%%%%%%%%%%%%%%%%%%%%%% Next Slide %%%%%%%%%%%%%%%%%%%%%%%
@@ -439,26 +467,26 @@ class DisjointSets
 \begin{slide}
 \section{Add and Remove}
 
-\begin{java}
-   bool add(int i) {
-      if (indexArray[i]>-1)
-         return false;
-      memberArray[noMembers] = i;
-      indexArray[i] = noMembers;
-      ++noMembers;
-      return true;
-   }$\pause$
+\begin{cpp}
+bool add(int i) {
+  if (contains(i))
+    return false;
+  index[i] = member.size();
+  member.push_back(i);
+  return true;
+}$\pause$
 
-   bool remove(int i) {
-      if (indexArray[i]==-1)
-            return false;
-      --noMembers;
-      memberArray[indexArray[i]] = memberArray[noMembers];
-      indexArray[memberArray[noMembers]] = indexArray[i];
-      indexArray[i] = -1;
-      return true;
-   }$\pause$
-\end{java}
+bool remove(int i) {
+  if (!contains(i))
+    return false;
+  int last = member.back();      // fills i's place
+  member[index[i]] = last;
+  index[last] = index[i];
+  member.pop_back();
+  index[i] = -1;
+  return true;
+}$\pause$
+\end{cpp}
 \end{slide}
 
 %%%%%%%%%%%%%%%%%%%%%%% Next Slide %%%%%%%%%%%%%%%%%%%%%%%
@@ -466,23 +494,21 @@ class DisjointSets
 \begin{slide}
 \section{Collection Methods}
 
-\begin{java}
-   void clear() {
-      for(int i=0; i<noMembers; i++) {
-         indexArray[memberArray[i]] = -1;
-      }
-      noMembers = 0;
-   }$\pause$
+\begin{cpp}
+void clear() {                   // O(size()), not O(n)
+  for (int i: member)
+    index[i] = -1;
+  member.clear();
+}$\pause$
 
-   bool isEmpty() {
-      return noMembers==0;
-   }$\pause$
+bool empty() const {return member.empty();}$\pause$
 
-   int* begin() {return &memberArray[0];}
-   int* end() {return &memberArray[noMembers];}
-     
-   }$\pause$
-\end{java}
+auto begin() const {return member.begin();}
+auto end() const {return member.end();}$\pause$
+\end{cpp}
+\begin{itemize}
+\item Iterating takes $O(\text{size()})$ however large $n$ is\pause
+\end{itemize}
 \end{slide}
 
 
@@ -494,24 +520,21 @@ class DisjointSets
 
 \begin{PauseHighLight}
   \begin{itemize}
-  \item We can add additional methods taking advantage of the classes
+  \item We can add additional methods taking advantage of the class's
     strength
-    \begin{java}
- private:
-   random_device rd;  // Seed for the random number engine
-   mt19937 gen(rd()); // Mersenne Twister RNG
- 
- public:
-   int getRandomElement() {
-     return memberArray[uniform_int_distribution<int>(0, noMembers)];
-   }$\pause$
-    \end{java}
-  \item Need to use FastSet signature to use this
-    \begin{java}
-   FastSet fastSet(n);
-   $\vdots$
-   int r = fastSet.getRandomElement();$\pause$
-    \end{java}
+    \begin{cpp}
+int randomMember(mt19937& gen) const {   // set must not be empty
+  uniform_int_distribution<int> pick(0, size()-1);
+  return member[pick(gen)];
+}$\pause$
+    \end{cpp}
+  \item Every member is equally likely, in $O(1)$ time
+    \begin{cpp}
+mt19937 gen(random_device{}());   // Mersenne Twister RNG
+SparseSet set(n);
+$\vdots$
+int r = set.randomMember(gen);$\pause$
+    \end{cpp}
   \end{itemize}
 \end{PauseHighLight}
 
@@ -530,7 +553,29 @@ class DisjointSets
     data structure\pause
   \item The competitor algorithm used a complex tree structure instead
     of the simple array\pause
-  \item Why?\pause\ The array solution isn't in the books\pauseb
+  \item Why?\pause\ The array solution isn't in most textbooks\pauseb
+  \end{itemize}
+\end{PauseHighLight}
+
+\end{slide}
+
+%%%%%%%%%%%%%%%%%%%%%%% Next Slide %%%%%%%%%%%%%%%%%%%%%%%
+
+\begin{slide}
+\section[-1]{Its Proper Name}
+
+\begin{PauseHighLight}
+  \begin{itemize}
+  \item I reinvented it: it is the \emph{sparse set} of Briggs and
+    Torczon, ``An efficient representation for sparse sets''
+    (1993)\pause
+  \item They used it in a compiler (for register allocation); GCC and
+    LLVM both contain one\pause
+  \item The idea goes back to an exercise in Aho, Hopcroft and Ullman's
+    1974 algorithms book\pause
+  \item Their version never initialises \jl$index$: \jl$i$ is a member
+    if \jl$index[i] < size()$ and \jl$member[index[i]] == i$\pause, so
+    even \jl$clear()$ is $O(1)$\pause
   \end{itemize}
 \end{PauseHighLight}
 
@@ -545,12 +590,13 @@ class DisjointSets
   \begin{itemize}
   \item If you have a bounded set then using an array is usually going
     to be very fast $O(1)$ (or $O(\log^*(n))$)\pause
-  \item These data structures are not general purpose for solving every
-    day problems (c.f. \jl$vector<T>$, \jl$set<T>$ and \jl$map<T>$)\pause
+  \item These data structures are not general purpose for solving
+    everyday problems (cf.\ \jl$vector<T>$, \jl$set<T>$ and
+    \jl$map<K,V>$)\pause
   \item They are ``back pocket'' data structures that solve problems
     that come up often enough that they are worth knowing about\pause
-  \item Sometimes good algorithms are not documented, but it doesn't
-    mean they don't exist\pause
+  \item Good algorithms are not always in the textbooks, but someone
+    has often published them: it pays to search\pause
   \end{itemize}
 \end{PauseHighLight}
 

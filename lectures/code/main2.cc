@@ -1,7 +1,7 @@
 #include <iostream>
 #include <string>
 #include <unistd.h>
-#include "array.h"
+#include "array2.h"
 using namespace std;
 
 template <typename T>

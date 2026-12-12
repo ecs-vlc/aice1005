@@ -1,0 +1,349 @@
+#+TITLE: AICE1005: Algorithms and Analysis
+#+SUBTITLE: Subsidiary Notes --- Lecture 10: Balanced Trees
+#+SETUPFILE: setup.org
+
+* Keywords
+  * deletion, rotation, balanced tree, AVL tree, balance factor, red-black tree, set, multiset, map, key, value
+
+* Main Points
+
+A binary search tree answers every query in $O(h)$, where $h$ is its
+height, and the last lecture showed that $h$ can be anything from about
+$\log_2 n$ to $n$, depending on the order of insertion.  A /balanced/ tree
+keeps $h = O(\log n)$ whatever the order, by rearranging itself with
+/rotations/.  This lecture finishes deletion, introduces rotations, and
+looks at the two classic balanced trees: AVL trees and red-black trees.
+Then it turns the set into a /map/, one of the most useful data structures
+there is.
+
+** Deleting an Element
+   * *A node with at most one child* is easy to remove: its only child
+     (or nothing, if it is a leaf) takes its place under its parent.  The
+     lecture's code does this in two steps.  The first, =replace=, makes
+     the parent of =n= point at =child= (or makes =child= the root, if =n=
+     was the root).  The second, =removeNode=, picks the child and calls
+     =replace=.  The same parent-fixing code appears in =rotateLeft=
+
+     #+ATTR_LATEX: :width 0.35\linewidth
+     [[file:figures/tree-remove-2.pdf]]
+   * The root needs care.  Code that writes ~n->parent->left = ...~
+     crashes when =n= is the root, because its parent is =nullptr=.  An
+     earlier version of the slides had exactly this bug
+   * *A node with two children* can't be removed this way.  Instead, copy
+     its /successor/ (the smallest element larger than it) into it, then
+     remove the successor's old node.  The successor is the leftmost node
+     of the right subtree, so it has no left child: removing it is the
+     easy case.  (The predecessor works just as well)
+
+     #+ATTR_LATEX: :width 0.5\linewidth
+     #+CAPTION: Removing 80, which has two children: its successor 90 is copied into it, and 90's old node (which has at most a right child) is removed.
+     [[file:figures/tree-remove2-3.pdf]]
+
+     #+begin_src cpp
+       void erase(Node* n) {
+         if (n->left != nullptr && n->right != nullptr) {
+           Node* s = n->right;            // the successor: leftmost in the
+           while (s->left != nullptr)     // right subtree
+             s = s->left;
+           n->element = s->element;
+           n = s;                         // now remove the successor's node
+         }
+         removeNode(n);
+       }
+     #+end_src
+     (This copies the element, so any iterator to the successor's old
+     node is no longer valid.  =std::set= instead relinks the nodes, so
+     that iterators to other elements stay valid)
+   * Deletion costs $O(h)$, like everything else
+
+** Rotations
+   #+ATTR_LATEX: :width 0.6\linewidth
+   [[file:figures/left-rotation.pdf]]
+   * A /rotation/ changes the shape of a tree without changing its
+     in-order sequence: everything in the magenta subtree is still less
+     than A, the green subtree is still between A and B, and the brown
+     subtree is still greater than B.  So the tree is still a binary
+     search tree
+   * A rotation changes only three pointers (plus their parent pointers),
+     so it takes $O(1)$ time.  A left rotation lifts the right subtree up
+     one level and lowers the left subtree one level; a right rotation
+     does the opposite
+   * *Single and double rotations.*  A single rotation fixes an imbalance
+     on the /outside/ (the right child's right subtree is too tall, or
+     the left child's left subtree).  If the tall subtree is on the
+     /inside/ (the left child's right subtree, say), a single rotation
+     just moves the problem to the other side.  Then a /double/ rotation
+     is needed: first rotate the child, to move the tall part to the
+     outside, then rotate the node
+
+     #+ATTR_LATEX: :width 0.8\linewidth
+     [[file:figures/left-right-rotation.pdf]]
+
+** AVL Trees
+   * An AVL tree (Adelson-Velsky and Landis, 1962) is a binary search
+     tree in which, at every node, the heights of the two subtrees differ
+     by at most 1.  The /balance factor/ of a node is the height of its
+     left subtree minus the height of its right subtree, so it must be
+     $-1$, 0 or $+1$
+   * After an insertion, walk back up from the new node, updating the
+     balance factors.  The first node whose balance factor reaches $\pm2$
+     is fixed with a single or double rotation, after which the subtree
+     has the same height as before the insertion, so nothing above it
+     changes and we can stop.  If a balance factor becomes 0 on the way
+     up, the subtree's height hasn't changed, and we can also stop
+   * Deletion works the same way, but a rotation can leave the subtree one
+     level lower than before, so the walk may have to continue to the
+     root: up to $O(\log n)$ rotations
+
+*** How tall can an AVL tree be?
+    #+ATTR_LATEX: :width 0.35\linewidth
+    [[file:figures/min-nodes.pdf]]
+    * Let $m(h)$ be the fewest nodes an AVL tree of height $h$ can have.
+      Such a tree has a root, one subtree of height $h-1$ and, to use as
+      few nodes as possible, one of height $h-2$, each as small as
+      possible, so
+      $$ m(h) = m(h-1) + m(h-2) + 1, \qquad m(1) = 1,\; m(2) = 2. $$
+      The values are 1, 2, 4, 7, 12, 20, 33, 54, 88, \ldots, and
+      $m(h) = f_{h+2} - 1$ where $f_k$ is the \(k\)-th Fibonacci number
+      (Exercise 5)
+    * *Induction for an inequality.*  The lecture proves
+      $m(h) \ge (3/2)^{h-1}$.  The two base cases are checked directly.
+      For the step, assume the claim for $h-1$ and $h-2$; then
+      $$ \begin{aligned} m(h) &= m(h-1) + m(h-2) + 1 > \left(\tfrac32\right)^{h-2} + \left(\tfrac32\right)^{h-3}
+             = \left(\tfrac32\right)^{h-3}\left(\tfrac32 + 1\right) \\
+             &= \left(\tfrac32\right)^{h-3}\tfrac{10}{4}
+             \ge \left(\tfrac32\right)^{h-3}\tfrac{9}{4} = \left(\tfrac32\right)^{h-1}. \end{aligned} $$
+      The trick in proving an inequality by induction is to throw away
+      what you don't need (here the $+1$, and $10/4 \ge 9/4$), as long as
+      what is left still goes the right way.  There are /two/ base cases
+      because the step uses the two previous values
+    * A tree of height $h$ holds $n \ge m(h) \ge (3/2)^{h-1}$ nodes, so
+      $h \le 1 + \log n/\log(3/2) \approx 1.71\log_2 n + 1$.  Using $\phi =
+      (1+\sqrt5)/2$ instead of $3/2$ (the same induction works, because
+      $\phi^2 = \phi + 1$) gives the sharper, standard bound
+      $h \lesssim 1.44\log_2 n$
+    * That is the /worst/ case.  In practice AVL trees are much closer to
+      perfect (see the table below)
+
+** Red-Black Trees
+   #+ATTR_LATEX: :width 0.45\linewidth
+   [[file:figures/red-black-tree.pdf]]
+   * Every node is red or black, the root is black, and
+     * *red rule:* a red node has no red children;
+     * *black rule:* every path from a node down to an empty subtree
+       passes through the same number of black nodes (its /black height/)
+   * *Why this keeps the tree balanced.*  Count the black nodes on a path
+     from the root down: call it $b$.  By the red rule, red nodes never
+     come two in a row, so any path has at most $b$ red nodes and its
+     length is at most $2b$: no path is more than twice as long as
+     another.  And by induction, a subtree of black height $b$ has at
+     least $2^b - 1$ nodes.  So $n \ge 2^{h/2} - 1$, and
+     $h \le 2\log_2(n+1)$.  This is a little looser than the AVL bound,
+     so red-black trees can be slightly deeper
+   * *Insertion* places the new node as usual and colours it red, which
+     can't break the black rule.  The only possible problem is a red node
+     with a red parent.  Look at the parent's sibling, the /uncle/:
+     * *uncle red:* make the parent and uncle black and the grandparent
+       red.  The black heights are unchanged, but the grandparent may now
+       have a red parent, so repeat higher up (at the root, just make it
+       black again);
+     * *uncle black:* one rotation (if the new node is on the outside) or
+       two (inside), and a recolouring, fix it for good.
+     So an insertion makes at most two rotations, and a deletion at most
+     three.  That is the advantage over AVL trees, where a deletion may
+     need $O(\log n)$
+   * *A useful insight for the interested.*  Merge each black node with
+     its red children into one "fat" node.  The fat nodes hold one, two or
+     three keys, and have two, three or four children.  The black rule
+     says every empty subtree is the same number of fat nodes from the
+     root: the tree is /perfectly/ balanced.  A red-black tree is just a
+     binary way of storing a /2-3-4 tree/, a kind of B-tree (lecture 11),
+     and recolouring and rotating correspond to splitting and merging fat
+     nodes.  Seen that way the rules are much less mysterious.  (Guibas
+     and Sedgewick, 1978)
+   * Red-black trees are fiddly to code, deletion especially, but you
+     rarely need to: =std::set=, =std::map= and their =multi= versions are
+     red-black trees in the common C++ libraries, and so are Java's
+     =TreeSet= and =TreeMap=
+
+** Balanced Against Unbalanced
+   Measured with =avl_vs_bst.cc= (Experiment 1) on a 2026 laptop, inserting
+   $n$ distinct keys:
+
+   | $n$      | order  | tree      | height  | average depth | time     |
+   |----------+--------+-----------+---------+---------------+----------|
+   | $10^6$   | random | plain BST | 48      | 24.2          | 0.14 s   |
+   | $10^6$   | random | AVL       | 24      | 18.3          | 0.24 s   |
+   | $10^6$   | random | std::set  |         |               | 0.23 s   |
+   | $10^5$   | sorted | plain BST | 100000  | 50000         | 12 s     |
+   | $10^6$   | sorted | AVL       | 20      | 18.0          | 0.10 s   |
+
+   * For random keys the plain tree is not bad (average depth about
+     $1.39\log_2 n$, here 24 against $\log_2 10^6 \approx 20$), and it
+     inserts faster, because it never rotates.  The AVL tree is close to
+     perfect: its average depth is /less/ than $\log_2 n$, because half
+     the nodes of a full tree are at the bottom level
+   * For sorted keys the plain tree is a disaster, and the AVL tree
+     doesn't care.  Balancing buys a /guarantee/
+
+** Sets, Multisets and Maps
+   * A set (=std::set<T>=) keeps each element once, in order; a
+     multiset (=std::multiset<T>=) allows repeats.  An unordered set
+     (=std::unordered_set<T>=) is a hash table (lecture 12): faster on
+     average, but it keeps no order
+   * A /map/ stores key-value pairs and finds a value from its key: an
+     array indexed by anything that can be ordered.  It is a set of
+     =pair<K, V>= ordered by the key alone, so there is little new to
+     implement once you have a set
+   * The classic use is counting:
+     #+begin_src cpp
+       map<string, int> counts;
+       string word;
+       while (cin >> word)
+         ++counts[word];                  // a new word starts at 0
+       for (const auto& entry : counts)   // in order of key
+         cout << entry.first << " " << entry.second << endl;
+     #+end_src
+   * *A trap:* =counts[word]= /creates/ the entry, with value 0, if it is
+     missing.  That is what makes the counting loop work, but it means
+     ~if (counts["zebra"] == 0)~ quietly adds "zebra" to the map.  To look
+     without changing the map, use =counts.find(word)= (which returns
+     =counts.end()= if the key is absent), =counts.count(word)= (0 or 1),
+     or, since C++20, =counts.contains(word)=.  =counts.at(word)= throws
+     an exception for a missing key instead of creating it
+   * An iterator over a map gives =pair<const K, V>= elements: you may
+     change the value, but not the key, which would break the ordering
+
+** The Same Ideas in Python
+   * Python's =dict= and =set= are hash tables, not trees.  Since Python
+     3.7 a =dict= remembers the order of insertion, but it does not keep
+     its keys sorted
+   * =collections.Counter= does the word count in one line:
+     #+begin_src python
+       from collections import Counter
+       Counter(text.split()).most_common(10)     # the ten commonest words
+     #+end_src
+     and a =defaultdict(int)= (also from =collections=) behaves like C++'s
+     =operator[]=, creating missing entries with value 0
+
+* Further Reading
+  * R. Sedgewick and K. Wayne, /Algorithms/ (4th edition, 2011), Section
+    3.3: balanced search trees, presenting red-black trees as 2-3 trees.
+    The clearest account of red-black trees there is
+  * T. H. Cormen, C. E. Leiserson, R. L. Rivest and C. Stein,
+    /Introduction to Algorithms/, the chapter on red-black trees: the full
+    insertion and deletion algorithms, with proofs
+  * G. M. Adel'son-Vel'skii and E. M. Landis, "An algorithm for the
+    organization of information", /Soviet Mathematics Doklady/ 3 (1962):
+    the original AVL paper
+  * L. J. Guibas and R. Sedgewick, "A dichromatic framework for balanced
+    trees", /Proceedings of the 19th Symposium on Foundations of Computer
+    Science/ (1978): red-black trees and the link with 2-3-4 trees
+
+* Exercises
+
+** Deleting by hand
+   * In the lecture's tree (80 at the root; 20 with children 15 and 50;
+     15 with children 8 and 17; 110 with left child 90, which has right
+     child 105), remove 20, which has two children.  Draw the result.
+     Then remove 80
+
+** The successor of a node with two children
+   * Explain why the successor of a node with two children has no left
+     child.  Why does that matter for deletion?
+
+** Rotations keep the order
+   * Draw the tree with root 10, left child 5 and right child 20, where
+     20 has children 15 and 30.  Rotate left at 10.  Check that the
+     in-order sequence is unchanged and that the result is still a binary
+     search tree
+
+** Building an AVL tree
+   * Insert 1, 2, 3, 4, 5, 6, 7, in that order, into an empty AVL tree.
+     Which rotations happen, and what is the final tree?  Compare with the
+     plain binary search tree for the same order
+
+** Counting nodes
+   * Show by induction that $m(h) = f_{h+2} - 1$, where $f_1 = f_2 = 1$ and
+     $f_k = f_{k-1} + f_{k-2}$.  What is the greatest possible height of an
+     AVL tree with 1000 nodes?
+
+** Is it a red-black tree?
+   * The root 10 is black, its children 5 and 20 are red, and 20 has two
+     black children, 15 and 30.  Is this a valid red-black tree?  If not,
+     which rule fails, and how could you recolour it?
+
+** The map trap
+   * What is =counts.size()= after each line of this code?
+     #+begin_src cpp
+       map<string, int> counts;
+       counts["cat"] = 2;
+       if (counts["zebra"] == 0) {}
+       if (counts.find("lion") == counts.end()) {}
+     #+end_src
+
+* Experiments
+  * *Balanced against unbalanced.*  Download =avl_vs_bst.cc= from the
+    course web page and run =./avl_vs_bst 100000= and =./avl_vs_bst=.
+    Compare the heights with $\log_2 n$ and with the bounds $1.44\log_2 n$
+    (AVL) and $2\log_2 n$ (red-black).  Which tree inserts random keys
+    fastest, and why?
+  * *Counting words.*  Use the =map= loop above to count the words of a
+    long text (any book from Project Gutenberg will do).  To list the ten
+    most common words, copy the entries into a =vector<pair<string, int>>=
+    and =sort= it with a comparison function that compares the counts
+  * *The map trap.*  Run your answer to the last exercise and print
+    =counts.size()= to check it
+
+* Answers
+
+** Deleting by hand
+   * The successor of 20 is 50 (the leftmost node of its right subtree,
+     which is just 50).  Copy 50 into 20's node and remove the old leaf:
+     80 at the root, 50 with children 15 and nothing, 15 with children 8
+     and 17, and the right side unchanged
+   * Then removing 80: its successor is 90.  Copy 90 into the root and
+     remove 90's old node, whose only child 105 takes its place under 110
+
+** The successor of a node with two children
+   * It is the leftmost node of the right subtree: if it had a left
+     child, that child would be further left, and smaller.  So it has at
+     most one child (a right one), and removing it is the easy case: the
+     deletion never has to recurse
+
+** Rotations keep the order
+   * After the rotation 20 is the root, with left child 10 (whose
+     children are 5 and 15) and right child 30.  In-order: 5 10 15 20 30
+     before and after
+
+** Building an AVL tree
+   * Inserting 3 makes 1 lean right by 2: rotate left at 1, giving 2 at
+     the root.  Inserting 5 rotates left at 3; inserting 6 rotates left
+     at the root 2, giving 4 at the root; inserting 7 rotates left at 5.
+     The result is the perfect tree 4, (2: 1, 3), (6: 5, 7), of height 3.
+     The plain binary search tree is a chain of height 7
+
+** Counting nodes
+   * Base cases: $m(1) = 1 = f_3 - 1$ and $m(2) = 2 = f_4 - 1$.  Step:
+     $m(h) = (f_{h+1} - 1) + (f_h - 1) + 1 = f_{h+2} - 1$
+   * $m(14) = f_{16} - 1 = 986 \le 1000$ but $m(15) = 1596 > 1000$, so the
+     greatest height is 14, compared with 10 for the best possible tree
+
+** Is it a red-black tree?
+   * No.  The red rule holds (5 has no children, and 20's children are
+     black), but the black rule fails: the path 10, 5 passes through one
+     black node, the path 10, 20, 15 through two
+   * Colour 5 black.  Now every path from the root down passes through two
+     black nodes (10 and 5, or 10 and 15, or 10 and 30), and the only red
+     node, 20, has black children
+
+** The map trap
+   * 2 after the first line (=counts["zebra"]= has added "zebra" with
+     value 0), and still 2 after the second: =find= does not insert
+
+** Experiments
+   * See the table.  For random keys the plain tree inserts fastest,
+     because it never rotates or updates heights; its search would be a
+     little slower than the AVL tree's, because it is deeper
+
+* COMMENT [[file:multiway_trees.org][Next]]

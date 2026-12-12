@@ -1,0 +1,390 @@
+#+TITLE: AICE1005: Algorithms and Analysis
+#+SUBTITLE: Subsidiary Notes --- Lecture 14: Use Arrays for Fast Set Algorithms
+#+SETUPFILE: setup.org
+
+* Keywords
+  * equivalence relation, equivalence class, partition, disjoint sets, union-find, union by rank, path compression, iterated logarithm, inverse Ackermann function, maze, spanning tree, sparse set
+
+* Main Points
+
+When the elements of a set are the integers $0$ to $n-1$, an array indexed
+by the element beats any general-purpose container.  This lecture shows
+two such structures.  /Union-find/ keeps track of a partition that only
+ever merges, in almost constant time per operation.  The /sparse set/
+holds a subset of $\{0,\ldots,n-1\}$ with constant-time add, remove,
+membership and random choice, and iteration that costs only as much as
+the number of members.
+
+** Equivalence Relations
+   * A relation $\sim$ is an /equivalence relation/ if it is reflexive
+     ($x\sim x$), symmetric ($x\sim y \Rightarrow y\sim x$) and
+     transitive ($x\sim y$ and $y\sim z \Rightarrow x\sim z$)
+   * The /equivalence class/ of $x$, written $[x]$, is the set of all $y$
+     with $y\sim x$.  Two classes are either equal or disjoint, so the
+     classes /partition/ the set.  Conversely, any partition defines an
+     equivalence relation: "is in the same part as"
+   * Many everyday relations fail one property.  Friendship is not
+     transitive; "links to" on the web is not symmetric; "lives within a
+     mile of" is not transitive.  Taking chains repairs them: "linked by a
+     chain of friends" and "each can be reached from the other by
+     following links" are equivalence relations.  In graph terms their
+     classes are the /connected components/ (and, for one-way links, the
+     /strongly connected components/)
+
+** The Union-Find Problem
+   * Start with $n$ elements, each in a class of its own.  Two operations:
+     * =unite(x, y)=: merge the classes of $x$ and $y$
+     * =find(x)=: return a /representative/ of \(x\)'s class, the same
+       element for every member, so ~find(x) == find(y)~ tests whether
+       $x\sim y$
+   * =union= is a C++ keyword, hence the name =unite=.  Our =unite= takes
+     any two elements, calls =find= itself, and returns whether it merged
+     two different classes, which is what applications want to know
+   * Classes only ever merge.  Splitting a class is a much harder
+     problem, which union-find does not solve
+
+** Quick Find, Slow Union
+   * Store a label for each element: =find= is one array look-up, but
+     =unite= must relabel a whole class, $O(n)$.  Joining the classes in
+     the worst order costs $1+2+\cdots+(n-1) = \Theta(n^2)$ for $n-1$
+     unions
+   * Relabel the /smaller/ class and the total falls to $O(n\log n)$.
+     Each time an element is relabelled, its class at least doubles in
+     size (it joins a class at least as big).  A class cannot exceed $n$,
+     so no element is relabelled more than $\log_2 n$ times
+
+** Trees: Quick Union
+   * Instead, store each class as a tree in which every element points to
+     its parent, and the root is the representative (Galler and Fischer,
+     1964).  One array =s= holds the whole forest: ~s[x]~ is \(x\)'s parent,
+     and a negative entry marks a root
+   * =find= walks up to the root; =unite= makes one root point to the
+     other, $O(1)$ once the roots are found.  But a careless =unite= can
+     build a chain of length $n-1$, making =find= $O(n)$
+
+     #+ATTR_LATEX: :width 0.8\linewidth
+     #+CAPTION: The forest and the array =s= after =unite(9, 3)= in the lecture's sequence.  Roots are shaded; red shows the nodes the call visited and the entries of =s= it changed.
+     [[file:figures/disjointset-7.pdf]]
+
+** Union by Rank
+   * Give each root a /rank/, and when joining two roots make the one of
+     lower rank the child.  The rank goes up by one only when two roots
+     of equal rank are joined.  The lecture's code stores $-(\text{rank}+1)$
+     in ~s[root]~, so a single =int= array holds both parents and ranks
+     (a new singleton has rank 0 and ~s[x] == -1~)
+   * *Claim:* a tree whose root has rank $r$ has at least $2^r$ nodes.
+     By induction: a singleton has rank 0 and $1=2^0$ node.  A root's rank
+     rises to $r+1$ only when it absorbs another root of rank $r$, and
+     both trees have at least $2^r$ nodes, so the result has at least
+     $2^{r+1}$.  Joining a tree of lower rank adds nodes without
+     changing the rank
+   * Without path compression the rank is the height of the tree.  Since
+     $2^r\le n$, every tree has height at most $\log_2 n$, so =find= is
+     $O(\log n)$ even before the next trick
+   * /Union by size/ (the smaller tree becomes the child) gives the same
+     bound and is equally common
+
+** Path Compression
+   * During =find(x)=, make every node on the path from $x$ point straight
+     at the root:
+     #+begin_src C++
+       int find(int x) {
+         if (s[x] < 0)
+           return x;                  // x is a root
+         return s[x] = find(s[x]);    // point x at the root
+       }
+     #+end_src
+     The recursion returns the root, and on the way back each node's
+     parent is overwritten with it.  The recursion is at most $\log_2 n$
+     deep, thanks to union by rank
+
+     #+ATTR_LATEX: :width 0.6\linewidth
+     #+CAPTION: Path compression: =find(3)= visits 3, 2, 1 and 0, and afterwards 3 and 2 point straight at the root.
+     [[file:figures/pathCompression.pdf]]
+   * Compression changes the heights of trees but not the ranks, which
+     are no longer heights but upper bounds on them.  That is why the
+     field is called the rank
+
+** How Fast Is It?
+   * With both tricks, any sequence of $m$ calls on $n$ elements costs
+     $O((n+m)\log^* n)$ (Hopcroft and Ullman, 1973).  The /iterated
+     logarithm/ $\log^* n$ counts how many times $\log_2$ must be applied
+     before the result drops below 1:
+     $10^{80}\to 265.75\to 8.05\to 3.01\to 1.59\to 0.67$, so
+     $\log^*(10^{80}) = 5$
+   * Tarjan (1975) proved the tighter bound $O((n+m)\,\alpha(n))$, where
+     $\alpha$ is an inverse of the explosively growing Ackermann function.
+     For any $n$ that could be stored in a computer, $\alpha(n)\le 4$.
+     Fredman and Saks (1989) showed that no union-find structure can do
+     better in general, so this simple code is optimal
+   * In practice: each operation costs a small constant.  The proofs are
+     beyond this course; Cormen et al. give one
+
+** Mazes
+   * Start with a grid of cells, every wall present.  Take the walls in a
+     random order and remove a wall if the cells on its two sides are not
+     yet connected (=unite= returns =true=); otherwise keep it
+   * You could stop once the entrance and exit are connected, but trying
+     every wall connects every cell.  Since a wall is removed only when it
+     joins two separate regions, the passages never form a loop: they form
+     a /spanning tree/ of the cells, and there is exactly one path between
+     any two cells
+   * This is Kruskal's minimum spanning tree algorithm (later in the
+     course) with random weights
+
+     #+begin_export latex
+     \begin{figure}[htbp]
+       \centering
+       \includegraphics[width=0.22\linewidth]{figures/maze-2.pdf}\qquad
+       \includegraphics[width=0.22\linewidth]{figures/maze-3.pdf}
+       \caption{Left: walls removed until the entrance (cell 0) and exit
+         (cell 49) are connected; their region is shaded.  Right: every
+         wall tried.}
+     \end{figure}
+     #+end_export
+
+** Sets of Integers 0 to n-1
+   | Structure              | add/remove/contains | random member | iterate or clear |
+   |------------------------+---------------------+---------------+------------------|
+   | balanced BST (=set=)   | $O(\log k)$         | $O(k)$        | $O(k)$           |
+   | hash table             | $O(1)$ average      | $O(k)$        | $O(k)$ + buckets |
+   | array of =bool=        | $O(1)$              | (no good way) | $O(n)$           |
+   | sparse set             | $O(1)$              | $O(1)$        | $O(k)$           |
+   Here $k$ is the number of members and $n$ the size of the universe.
+   The STL containers have no random-access iterator, so a random member
+   means walking $O(k)$ steps with =std::next=.
+
+** The Sparse Set
+   * Two arrays of length $n$: =member= lists the $k$ members, in no
+     particular order, and ~index[i]~ is the position of $i$ in =member=,
+     or $-1$ if $i$ is not a member.  The invariant is
+     ~member[index[i]] == i~ for every member $i$
+     #+ATTR_LATEX: :width 0.8\linewidth
+     #+CAPTION: The sparse set after =remove(9)=: the last member, 1, has moved into 9's place.
+     [[file:figures/sparseSet-8.pdf]]
+   * =add(i)=: append $i$ to =member= and record its position
+   * =remove(i)=: move the /last/ member into \(i\)'s position, fix that
+     member's =index= entry, shrink =member= by one, and set ~index[i]~ to
+     $-1$.  Moving the last element into the gap is what makes removal
+     $O(1)$; it is why the members are in no particular order
+   * =contains(i)=, =size()= and =randomMember()= are one or two array
+     look-ups.  Iterating over =member= visits only the $k$ members, and
+     =clear()= resets only their =index= entries, so both cost $O(k)$,
+     not $O(n)$
+   * The memory is $O(n)$ whatever $k$ is, so the universe must be known
+     and not too large
+   * *Trap:* don't remove members inside a range-=for= over the set.
+     =remove= changes =member= (and =pop_back= moves its end) while you
+     iterate over it, which is undefined behaviour.  Iterate over a copy,
+     or by position from the end (see the exercises)
+
+** Its History
+   * The structure is the /sparse set/ of P. Briggs and L. Torczon, "An
+     efficient representation for sparse sets", /ACM Letters on
+     Programming Languages and Systems/ *2*, 59--69 (1993).  They needed
+     sets that are cleared and refilled constantly while building a
+     compiler's interference graph for register allocation.  GCC and LLVM
+     both contain sparse-set classes today
+   * They credit "a memorable homework problem" in Aho, Hopcroft and
+     Ullman's /The Design and Analysis of Computer Algorithms/ (1974),
+     Problem 2.12; Bentley's /Programming Pearls/ (1986) has a similar
+     one.  The trick there is to use an array /without initialising it/
+   * Briggs and Torczon never initialise =index=.  Whatever garbage
+     ~index[i]~ holds, $i$ is a member exactly when
+     ~index[i] < size()~ and ~member[index[i]] == i~: garbage cannot pass
+     the second test, because the first $k$ entries of =member= are all
+     genuine.  So the constructor and =clear()= are both $O(1)$
+     (=clear()= just sets the size to 0).  In C++ a =std::vector=
+     always initialises its elements, so the lecture's version initialises
+     =index= to $-1$ once and pays $O(k)$ in =clear()=
+   * The lecture's author reinvented the structure for a MAX-SAT
+     heuristic.  Good algorithms often are reinvented: they are in
+     papers rather than textbooks
+
+* Further Reading
+  * R. Sedgewick and K. Wayne, /Algorithms/ (4th edition, 2011), Section
+    1.5: union-find as a case study, from quick-find to weighted quick-union
+    with path compression
+  * T. H. Cormen, C. E. Leiserson, R. L. Rivest and C. Stein,
+    /Introduction to Algorithms/: the chapter on data structures for
+    disjoint sets, with the $\alpha(n)$ proof
+  * R. E. Tarjan, "Efficiency of a good but not linear set union
+    algorithm", /Journal of the ACM/ *22*, 215--225 (1975)
+  * P. Briggs and L. Torczon, "An efficient representation for sparse
+    sets" (1993), cited above.  Short and readable
+  * R. Cox, "Using uninitialized memory for fun and profit",
+    [[https://research.swtch.com/sparse]]: a blog post on the sparse set
+    and its history
+
+* Exercises
+
+** Equivalence or not?
+   * Which of these are equivalence relations?  For those that are, what
+     are the classes?  (a) "has the same birthday as" on people; (b)
+     "divides" on positive integers; (c) $|x-y|\le 1$ on the integers;
+     (d) "$x-y$ is even" on the integers; (e) "there is a direct flight
+     between" on airports
+
+** Union-find by hand
+   * Using the lecture's =unite= and =find=, start with
+     =DisjointSets ds(8)= and call =unite(0, 1)=, =unite(2, 3)=, =unite(0, 2)=,
+     =unite(4, 5)=, =unite(6, 7)=, =unite(4, 6)=, =unite(0, 4)=.  Write
+     down the array =s= after the last call.  Then call =find(7)=: what
+     does it return, and what is =s= afterwards?
+
+** A bad sequence
+   * Suppose =unite= always made the root of \(y\)'s tree point to the root
+     of \(x\)'s, with no ranks and no path compression.  Give a sequence of
+     $n-1$ calls that builds a chain of height $n-1$.  What do $n$ calls
+     of =find= then cost?
+
+** Counting classes
+   * Add a member =classes()= to =DisjointSets= that returns the number of
+     classes in $O(1)$.  Use it in =maze.cc= to stop once every cell is
+     connected, rather than trying every wall.  How many walls does a
+     $10\times 20$ maze keep?
+
+** Sparse set by hand
+   * Start with =SparseSet set(8)=.  Then make these calls in turn,
+     writing down =index= and =member= after each: =add(5)=, =add(2)=,
+     =add(7)=, =remove(5)=, =add(0)=, =remove(0)=
+
+** Removing while iterating
+   * Why is this wrong?
+     #+begin_src C++
+       for (int i: set)
+         if (i % 2 == 1)
+           set.remove(i);
+     #+end_src
+     Write a loop that removes the odd members correctly.  (Hint: work
+     through =member= by position, from the last to the first.  You will
+     need a member function that returns the \(j\)th member)
+
+** No initialisation
+   * Write =contains= for the Briggs--Torczon version, in which =index=
+     holds garbage.  Why must ~index[i] < size()~ be tested before
+     ~member[index[i]] == i~?  Why does it help to make =index= hold
+     =unsigned= values?
+
+* Experiments
+  * *Mazes.*  Download =disjointSets.h= and =maze.cc= from the course web
+    page:
+    #+begin_example
+      g++ -std=c++17 -O2 maze.cc -o maze
+      ./maze
+    #+end_example
+    It prints a different random maze each time.  Change =rows= and
+    =cols=.  Count how many walls are tried before the entrance (top left)
+    and exit (bottom right) are connected, and compare with the total
+    number of walls
+  * *Sets compared.*  The program =sparse_vs_set.cc= (which needs
+    =sparseSet.h=) repeatedly removes a random member and adds a random integer, the workload of the
+    MAX-SAT heuristic, using a =SparseSet=, a =std::set= and a
+    =std::unordered_set=.  Run it, then change =start= (the number of
+    members) from 1000 to 10 and to 10000.  How does each time grow, and
+    why?
+  * *Testing.*  =sparseSet.cc= checks =SparseSet= against =std::set= over
+    a million random calls.  Break =remove= (say, forget to update
+    ~index[last]~) and see whether the test notices
+
+* Answers
+
+** Equivalence or not?
+   * (a) Yes: 366 classes, one per day of the year.  (b) No: 2 divides 4
+     but 4 does not divide 2, so it is not symmetric.  (c) No: $1\sim 2$
+     and $2\sim 3$ but not $1\sim 3$, so it is not transitive.  (d) Yes:
+     two classes, the even and the odd numbers.  (e) No: it is not
+     transitive (and an airport has no flight to itself, so it is not
+     reflexive either).  "Can be reached by a sequence of flights" is an
+     equivalence relation
+
+** Union-find by hand
+   * Before the last =unite= there are two trees of rank 2, rooted at 0
+     and 4:
+     $$ s = (-3,\ 0,\ 0,\ 2,\ -3,\ 4,\ 4,\ 6). $$
+     The two ranks are equal, so 4 joins under 0 and 0's rank becomes 3:
+     $$ s = (-4,\ 0,\ 0,\ 2,\ 0,\ 4,\ 4,\ 6). $$
+   * =find(7)= follows $7\to 6\to 4\to 0$ and returns 0.  Path compression
+     points 7 and 6 straight at 0:
+     $$ s = (-4,\ 0,\ 0,\ 2,\ 0,\ 4,\ 0,\ 0). $$
+     (Checked by running the code)
+
+** A bad sequence
+   * =unite(1, 0)=, =unite(2, 1)=, \ldots, =unite(n-1, n-2)=.  Each call
+     makes the root of the chain so far point to the new element, giving
+     the chain $0\to 1\to\cdots\to n-1$.  Calling =find(0)= $n$ times then
+     costs $n$ steps each, $\Theta(n^2)$ in total (and the recursive
+     =find= would recurse $n$ deep).  With union by rank the height stays
+     at most $\log_2 n$; with path compression alone the first =find(0)=
+     flattens the chain and later ones are $O(1)$
+
+** Counting classes
+   * Keep a counter, initialised to $n$, and decrement it whenever =unite=
+     returns =true=.  The maze is finished when it reaches 1.  Every
+     removed wall reduces the number of regions by one, so a maze of
+     $rc$ cells always has exactly $rc-1$ walls removed: a spanning tree
+     has one edge fewer than it has nodes.  A $10\times 20$ maze has
+     $10\cdot 19 + 9\cdot 20 = 370$ internal walls, removes 199 and keeps
+     171
+
+** Sparse set by hand
+   * Writing =member= as a list and only the =index= entries that are
+     not $-1$:
+     | call        | =member=  | =index= (not $-1$)            |
+     |-------------+-----------+-------------------------------|
+     | =add(5)=    | 5         | 5: 0                          |
+     | =add(2)=    | 5, 2      | 5: 0, 2: 1                    |
+     | =add(7)=    | 5, 2, 7   | 5: 0, 2: 1, 7: 2              |
+     | =remove(5)= | 7, 2      | 7: 0, 2: 1                    |
+     | =add(0)=    | 7, 2, 0   | 7: 0, 2: 1, 0: 2              |
+     | =remove(0)= | 7, 2      | 7: 0, 2: 1                    |
+   * Removing 5 moves the last member, 7, into position 0.  Removing 0,
+     which is itself last, moves it onto itself, which is harmless
+
+** Removing while iterating
+   * The range-=for= holds iterators into =member=.  =remove= overwrites
+     the current position with the last member, which the loop then
+     skips, and =pop_back= moves the end of the vector under the loop's
+     feet: undefined behaviour
+   * Going backwards by position is safe: removing the member at position
+     $j$ moves the last member into $j$, and the last member has already
+     been looked at and kept.
+     #+begin_src C++
+       for (int j = set.size() - 1; j >= 0; --j) {
+         int i = set.at(j);           // at(j) returns member[j]
+         if (i % 2 == 1)
+           set.remove(i);
+       }
+     #+end_src
+
+** No initialisation
+   * With =members= the number of members:
+     #+begin_src C++
+       bool contains(unsigned i) const {
+         return index[i] < members && member[index[i]] == i;
+       }
+     #+end_src
+     ~index[i]~ may be any value, so it must be checked to lie inside the
+     filled part of =member= before it is used as a subscript; otherwise
+     ~member[index[i]]~ could read outside the array.  With =unsigned=
+     entries one comparison does it: garbage that would be negative as an
+     =int= is a huge =unsigned= number and fails ~< members~.  (Briggs and
+     Torczon make the same point.)  Standard C++ does not allow
+     reading an uninitialised =int=, so C++ implementations either
+     initialise once, as the lecture does, or take care over how the
+     memory is obtained
+
+** Experiments
+   * *Sets compared*, on the 2026 laptop (Apple M4, =-O2=), $10^6$ steps:
+     | members | =SparseSet= | =std::set= | =std::unordered_set= |
+     |---------+-------------+------------+----------------------|
+     | 10      | 0.04 s      | 0.08 s     | 0.06 s               |
+     | 1000    | 0.03 s      | 0.94 s     | 0.38 s               |
+     | 10000   | 0.04 s      | 24 s       | 20 s                 |
+     The sparse set's time does not depend on the number of members.  The
+     others grow roughly linearly with it, because choosing a random member
+     means walking to it with =std::next=, $O(k)$ steps.  Even with 10
+     members, where walking is cheap, the sparse set is about twice as fast:
+     it does a few array accesses where the others allocate and free nodes
+
+* COMMENT [[file:analysis.org][Next]]

@@ -5,11 +5,9 @@
 
 \lesson{Iterate}
 
-\vspace*{-2cm}
 \begin{center}
-  \includegraphics[height=11cm]{iterators_cartoon}
+  \includegraphics[width=0.85\linewidth]{iterators_title}
 \end{center}
-\vspace*{-1cm}
 \keywords{Array iteration, iterators}
 
 %%%%%%%%%%%%%%%%%%%%%%% Next Slide %%%%%%%%%%%%%%%%%%%%%%%
@@ -20,15 +18,15 @@
 \begin{minipage}{10cm}
   \vfill
   \begin{enumerate}
-    \outlineitem{Iterators}{iterators}
-    \outlineitem{The C++ Iterator Pattern}{viter}
-    \outlineitem{Linked-List Iterators}{linkedlist}
-    \outlineitem{Generic Programming}{genericprog}
+    \outlineitem{Using Iterators}{using}
+    \outlineitem{Generic Algorithms}{genericprog}
+    \outlineitem{Writing Iterators}{writing}
+    \outlineitem{Iterator Details}{details}
   \end{enumerate}
   \vfill
 \end{minipage}\hfill
 \begin{minipage}{10cm}
-  \includegraphics[width=10cm]{iterators_cartoon}
+  \includegraphics[width=10cm]{iterators_title}
 \end{minipage}
 \end{slide}
 \addtocounter{outlineitem}{1}
@@ -37,6 +35,8 @@
 \setcounter{outlineitem}{1}
 \Outline
 \toptarget{firstoutline}
+
+%%%%%%%%%%%%%%%%%%%%%%% Next Slide %%%%%%%%%%%%%%%%%%%%%%%
 
 %%%%%%%%%%%%%%%%%%%%%%% Next Slide %%%%%%%%%%%%%%%%%%%%%%%
 
@@ -52,8 +52,9 @@
   \item But we can also write code that works for any collection that
     follows this pattern\pause
   \item This pattern is known as the \emph{iterator pattern}\pause
-  \item The pattern was first developed in C++, but is commonly used
-    in many other languages\pause
+  \item Most languages have iterators (Python's \jl+for x in list+ uses
+    them); C++'s version comes from its Standard Template Library
+    (1994)\pause
   \end{itemize}
 \end{PauseHighLight}
 
@@ -70,9 +71,9 @@
     array
     \begin{cpp}
 int n = 10;                        // $\small \textit{size of array}$
-int* begin = malloc(n*sizeof(10)); // $\small \textit{malloc returns beginning of array} \pause$
+int* begin = malloc(n*sizeof(int)); // $\small \textit{start of array} \pause$
 int* end = begin + n;              // $\small \textit{address past end of array}\pause$
-
+// ... fill in the array ...
 int sum = 0;
 for(int* pt = begin; pt != end; pt++) {
   sum += *pt;                     // $\small \textit{need to dereference pointer}\pause$
@@ -80,6 +81,167 @@ for(int* pt = begin; pt != end; pt++) {
     \end{cpp}
   \item Ugly\pauseb, but efficient\pauseb
   \item Acts as a prototype for C++ iterators\pauseb
+  \end{itemize}
+\end{PauseHighLight}
+
+\end{slide}
+
+%%%%%%%%%%%%%%%%%%%%%%% Next Slide %%%%%%%%%%%%%%%%%%%%%%%
+
+\begin{slide}
+\section{Iterators Are Generalised Pointers}
+
+\begin{PauseHighLight}
+  \begin{itemize}
+  \item C++ containers give the same loop, with an \emph{iterator} in
+    place of the pointer
+    \begin{cpp}
+vector<int> v = {1, 2, 3, 4};
+int sum = 0;
+for(vector<int>::iterator it = v.begin(); it != v.end(); ++it) {
+  sum += *it;
+}$\pause$
+    \end{cpp}
+  \item \jl+v.begin()+ points to the first element, \jl+v.end()+ one
+    past the last\pause
+  \item \jl+*it+ is the element, \jl$++it$ moves to the next one\pause
+  \item \jl+auto it = v.begin()+ saves writing out the type\pause
+  \end{itemize}
+\end{PauseHighLight}
+
+\end{slide}
+
+%%%%%%%%%%%%%%%%%%%%%%% Next Slide %%%%%%%%%%%%%%%%%%%%%%%
+
+\begin{slide}
+\section[-1]{Range-Based For Loop}
+  
+\begin{PauseHighLight}\squeeze
+  \begin{itemize}
+  \item C++ allows you to iterate over collections elegantly
+    \begin{cpp}
+    Collection<string> collection;
+      
+    for (string& element: collection) {
+      print(element);  // or whatever function you want
+    }$\pause$
+    \end{cpp}
+  \item Syntactic sugar!  The compiler turns it into, in effect,
+    \begin{cpp}
+    for(auto it=collection.begin(); it!=collection.end(); ++it) {
+      print(*it);
+    }$\pause$
+    \end{cpp}
+  \item It works for any class with \jl+begin()+ and \jl+end()+\pause
+  \item \jl+auto+ just works out the correct type\pause
+  \item Being simpler, range-based for loops reduce bugs in code\pauseb
+  \end{itemize}
+\end{PauseHighLight}
+
+\end{slide}
+
+%%%%%%%%%%%%%%%%%%%%%%% Next Slide %%%%%%%%%%%%%%%%%%%%%%%
+\Outline
+%%%%%%%%%%%%%%%%%%%%%%% Next Slide %%%%%%%%%%%%%%%%%%%%%%%
+
+\begin{slide}
+\section[-1]{Generic Algorithms}
+
+\begin{PauseHighLight}\squeeze
+  \begin{itemize}
+  \item Iterators allow us to write generic functions\pause
+  \item E.g. summing elements
+    \begin{cpp}
+template <typename Iter, typename T>
+T accum(Iter it, Iter end, T init) {
+  for(; it != end; ++it)
+    init += *it;
+  return init;
+}      $\pause$
+    \end{cpp}
+  \item This will sum many collections
+    \begin{cpp}
+int array[5] = {1, 2, 3, 4, 5};$\pauselevel{=2}\pause$
+vector<double> v = {0.5, 1.5, 2.5};$\pauselevel{=3}\pause$
+set<int> s = {2, 3, 5, 7};$\pauselevel{=4}\pause$
+
+cout << " array sum = " << accum(array, array+5, 0) << endl;$\pauselevel{=2}\pause$
+cout << "vector sum = " << accum(v.begin(), v.end(), 0.0) << endl;$\pauselevel{=3}\pause$
+cout << "   set sum = " << accum(s.begin(), s.end(), 0) << endl;$\pauselevel{=4}\pause$
+    \end{cpp}
+  \end{itemize}
+\end{PauseHighLight}
+
+
+\end{slide}
+
+%%%%%%%%%%%%%%%%%%%%%%% Next Slide %%%%%%%%%%%%%%%%%%%%%%%
+
+\begin{slide}
+\section{Using Standard Algorithms}
+
+\begin{PauseHighLight}
+  \begin{itemize}
+  \item The header \jl+<algorithm>+ provides ready-made algorithms: you
+    pass them a range, i.e.\ two iterators
+    \begin{cpp}
+bool big(int x) {return x > 4;}
+...
+vector<int> v = {5, 3, 8, 1, 9, 2};
+sort(v.begin(), v.end());                   // 1 2 3 5 8 9$\pause$
+auto it = find(v.begin(), v.end(), 8);      // iterator to the 8
+if (it != v.end())                          // end() means not found
+  cout << "found " << *it << endl;$\pause$
+int n = count_if(v.begin(), v.end(), big);  // 3 elements > 4$\pause$
+reverse(v.begin(), v.end());                // 9 8 5 3 2 1$\pause$
+    \end{cpp}
+  \end{itemize}
+\end{PauseHighLight}
+
+\end{slide}
+
+%%%%%%%%%%%%%%%%%%%%%%% Next Slide %%%%%%%%%%%%%%%%%%%%%%%
+
+\begin{slide}
+\section{A Few Standard Algorithms}
+
+{\small \jl+b+, \jl+e+: the begin and end of a range; \jl+f+: a function
+  returning \jl+bool+; and there are many more}
+\begin{center}\small
+  \begin{tabular}{@{}ll@{}}
+    \jl+find(b, e, x)+         & first element equal to \jl+x+ (or \jl+e+)\\
+    \jl+find_if(b, e, f)+      & first element for which \jl+f+ is true\\
+    \jl+count_if(b, e, f)+     & how many elements make \jl+f+ true\\
+    \jl+max_element(b, e)+     & iterator to the largest element\\
+    \jl+all_of+, \jl+any_of+   & is \jl+f+ true for all, for any?\\
+    \jl+for_each(b, e, f)+     & call \jl+f+ on each element\\
+    \jl+copy(b, e, out)+       & copy a range\\
+    \jl+reverse(b, e)+         & reverse a range\\
+    \jl+sort(b, e)+            & sort (needs random access: a \jl+vector+,
+                                 not a \jl+list+)\\
+    \jl+binary_search(b, e, x)+ & is \jl+x+ in a sorted range?\\
+    \jl+merge(...)+            & merge two sorted ranges
+  \end{tabular}
+\end{center}
+
+\end{slide}
+
+%%%%%%%%%%%%%%%%%%%%%%% Next Slide %%%%%%%%%%%%%%%%%%%%%%%
+
+\begin{slide}
+\section{Why Use Algorithms}
+
+\begin{PauseHighLight}
+  \begin{itemize}
+  \item This is just a selection of some algorithms available\pause
+  \item Using these algorithms you will get a correct and efficient
+    implementation\pause
+  \item You could write them yourself, but using the standard
+    algorithms makes your code more readable\pause{} and
+    maintainable\pauseb
+  \item It is slightly disappointing you don't get to write your own
+    algorithms as they are cool\pause, but you will end up with much
+    more solid code\pauseb
   \end{itemize}
 \end{PauseHighLight}
 
@@ -103,10 +265,10 @@ for(int* pt = begin; pt != end; pt++) {
     to the array)\pause
   \item The class should implement
     \begin{itemize}
-    \item a derefenecing operator \jl+T operator*()+\pause
+    \item a dereferencing operator \jl+T& operator*()+\pause
     \item an increment operator \jl*operator++()*\pause
-    \item a not equal function \jl+bool operator!=(const ITER&, const ITER&)+
-      where \jl+ITER+ is \jl+container::iterator+\pause
+    \item an inequality operator
+      \jl+bool operator!=(const iterator& other)+\pause
     \end{itemize}
   \end{itemize}
 \end{PauseHighLight}
@@ -121,52 +283,19 @@ for(int* pt = begin; pt != end; pt++) {
   
 \begin{PauseHighLight}
   \begin{itemize}
-  \item In addition the iterator class we should have two methods
+  \item As well as the iterator class, the container needs two methods
     \begin{itemize}
     \item \jl+begin()+
     \item \jl+end()+
     \end{itemize}
-    that return iterators representing the first element and an
-    iterator representing one position past the last element\pause
+    that return an iterator to the first element and an iterator to
+    one position past the last element\pause
   \item Wow! That seems awfully complicated\pauseb
   \item Don't panic!\pauseb{} We can hack this\pauseb
   \end{itemize}
 \end{PauseHighLight}
 
 \end{slide}
-
-%%%%%%%%%%%%%%%%%%%%%%% Next Slide %%%%%%%%%%%%%%%%%%%%%%%
-
-\begin{slide}
-\section[-1]{Minimal Iterator}
-  
-\begin{PauseHighLight}
-  \begin{cpp}
-template <typename>
-class Container<T> {
-private:
-  
-  class iterator {   // this is a nested class$\pause$
-  public:
-    iterator() {...}            // constructor$\pause$
-    iterator operator++() {...} // increment$\pause$
-    T& operator*() {...}        // dereference$\pause$
-    bool operator!=(const iterator& rhs){
-      // code to determine inequality
-    }$\pause$
-  }
-
-public:
-  
-  iterator begin() {...}        // return begin iter
-  iterator end() {...}          // return end iter$\pause$
-
-}
-  \end{cpp}
-\end{PauseHighLight}
-
-\end{slide}
-
 
 %%%%%%%%%%%%%%%%%%%%%%% Next Slide %%%%%%%%%%%%%%%%%%%%%%%
 
@@ -203,31 +332,32 @@ public:
 %%%%%%%%%%%%%%%%%%%%%%% Next Slide %%%%%%%%%%%%%%%%%%%%%%%
 
 \begin{slide}
-\section{Using Array Iterators}
+\section{Two Loops, One Shape}
 
+\begin{PauseHighLight}
 \begin{cpp}
-  main() {
-
-    Array<string> elements(4): {"earth", "water", "wind", "fire"};$\pause$
-
-    for(Array::iterator it=elements.begin(); it!=elements.end(); ++it) {
-      cout << *it << endl;
-    }$\pause$
-
-    for(auto it=elements.begin(); it!=elements.end(); ++it) {
-      cout << *it << endl;
-    }$\pause$
-
-    for(string& element: elements) {  // range-based loop
-      cout << element << endl;
-    } $\pause$
-  }
+for(int* p = begin; p != end; ++p)               // array
+  sum += *p;$\pause$
+for(Node* p = head; p != nullptr; p = p->next)   // linked list
+  sum += p->value;$\pause$
 \end{cpp}
+\begin{center}
+  \begin{tabular}{llll}
+            & array          & linked list         & iterator\\\hline
+    start   & \jl+begin+     & \jl+head+           & \jl+begin()+\\
+    next    & \jl$++p$       & \jl+p = p->next+    & \jl$++it$\\
+    element & \jl+*p+        & \jl+p->value+       & \jl+*it+\\
+    stop    & \jl+end+       & \jl+nullptr+        & \jl+end()+
+  \end{tabular}
+\end{center}\pause
+\begin{itemize}
+\item A linked-list iterator is a small class holding a \jl+Node*+,
+  whose \jl$++$ and \jl+*+ do the linked-list versions\pause
+\end{itemize}
+\end{PauseHighLight}
+
 \end{slide}
 
-
-%%%%%%%%%%%%%%%%%%%%%%% Next Slide %%%%%%%%%%%%%%%%%%%%%%%
-\Outline
 %%%%%%%%%%%%%%%%%%%%%%% Next Slide %%%%%%%%%%%%%%%%%%%%%%%
 
 \begin{slide}
@@ -235,15 +365,14 @@ public:
 
 \pb
   \begin{itemize}
-  \item Linked-lists are not array based\pauseh
-  \item To use the iterator we need to implement the iterator
-    class\pauseh
-  \item The object instantiated from the class should represent the
-    position we are in the linked list\pauseh
-    \begin{center}
-      \multipdf[width=\linewidth]{linkedListIterator}\pause
-    \end{center}
+  \item Linked lists are not arrays, so a plain pointer won't do\pauseh
+  \item The iterator holds a pointer, \jl+entry+, to the current
+    node\pauseh
+  \item \jl$++it$ follows \jl+next+; \jl+end()+ holds \jl+nullptr+\pauseh
   \end{itemize}
+  \begin{center}
+    \multipdf[width=0.8\linewidth]{list-iterator}\pause
+  \end{center}
 
 \end{slide}
 
@@ -261,14 +390,14 @@ private:
     T value;
     Node *next;
   };$\pause$
-
+public:
   struct iterator {          // An iterator class $\pause$
     Node* entry;             // Holds node pointer$\pause$
     iterator(Node* pt): entry(pt) {}       // constructor$\pause$
     T& operator*() {return entry->value;}  // dereferencing$\pause$
     iterator& operator++() {  // next entry ++it
       entry = entry->next;
-      return iterator(entry);
+      return *this;
     }$\pause$
     bool operator!=(const iterator& other) const {
       return entry != other.entry;
@@ -277,6 +406,9 @@ private:
 \end{cpp}
 
 \end{slide}
+
+%%%%%%%%%%%%%%%%%%%%%%% Next Slide %%%%%%%%%%%%%%%%%%%%%%%
+
 \begin{slide}
 \section[-2]{Linked-List}
 
@@ -284,25 +416,55 @@ private:
 template <typename T>
 class MyList {
 private:
-  struct Node{...}
-
-  struct iterator {...} $\pause$
-
+  struct Node{...};
   Node* head;          // head of linked list$\pause$
-  unsigned no_elements;$\pause$
-  
+  unsigned noElements;$\pause$
+
 public:
-  MyList(): head(nullptr), no_elements(0) {}
+  struct iterator {...};$\pause$
+
+  MyList(): head(nullptr), noElements(0) {}
   void add(T value) {...}$\pause$
   
   iterator begin() {return iterator(head);}
   iterator end() {return iterator(nullptr);}
-}  $\pause$
+};$\pause$
 \end{cpp}
 
 \end{slide}
 
+%%%%%%%%%%%%%%%%%%%%%%% Next Slide %%%%%%%%%%%%%%%%%%%%%%%
 
+\begin{slide}
+\section[-1]{Minimal Iterator}
+  
+\begin{PauseHighLight}
+  \begin{cpp}
+template <typename T>
+class Container {
+public:
+  
+  class iterator {   // this is a nested class$\pause$
+  public:
+    iterator() {...}             // constructor$\pause$
+    iterator& operator++() {...} // increment$\pause$
+    T& operator*() {...}         // dereference$\pause$
+    bool operator!=(const iterator& rhs) const {
+      // code to determine inequality
+    }$\pause$
+  };
+
+  iterator begin() {...}        // return begin iter
+  iterator end() {...}          // return end iter$\pause$
+
+};
+  \end{cpp}
+\end{PauseHighLight}
+
+\end{slide}
+
+%%%%%%%%%%%%%%%%%%%%%%% Next Slide %%%%%%%%%%%%%%%%%%%%%%%
+\Outline
 %%%%%%%%%%%%%%%%%%%%%%% Next Slide %%%%%%%%%%%%%%%%%%%%%%%
 
 \begin{slide}
@@ -310,21 +472,22 @@ public:
 
 \begin{PauseHighLight}
   \begin{itemize}
-  \item C++ has a pre-increment opeator \jl$++a$ and a post-increment
+  \item C++ has a pre-increment operator \jl$++a$ and a post-increment
     operator \jl$a++$\pause
   \item The pre-increment operator increments \jl$it$ and returns the
     incremented version, e.g.
     \begin{cpp}
-iterator& operator++() {++it; return it;}  // defines ++it$\pause$
+iterator& operator++() {entry = entry->next; return *this;}$\pause$
     \end{cpp}
-  \item The post-increment operator copies \jl$it$ increments it and
+  \item The post-increment operator copies \jl$it$, increments it and
     returns the copy, e.g.
     \begin{cpp}
-T& operator++(int) {T v = it->value; ++it; return v;} // defines it++$\pause$
+iterator operator++(int) {iterator old=*this; ++*this; return old;}$\pause$
     \end{cpp}
   \item The \jl+int+ argument is not used, but tells the compiler
     which increment is which\pause
-  \item We might want to implement \jl$it++$\pause
+  \item Implement both; in loops prefer \jl$++it$, which makes no
+    copy\pause
   \end{itemize}
 \end{PauseHighLight}
 
@@ -342,195 +505,45 @@ T& operator++(int) {T v = it->value; ++it; return v;} // defines it++$\pause$
     \begin{cpp}
     func1(Class obj)   // obj is copied so will only modify copy$\pause$
     func2(Class& obj)  // passed by reference, might change obj$\pause$
-    func3(const Class& Obj)    // will not change obj$\pause$
+    func3(const Class& obj)    // will not change obj$\pause$
     \end{cpp}
-  \item \jl+func3+ will only call methods of Obj that are const
+  \item \jl+func3+ can only call methods of \jl+obj+ that are const
     \begin{cpp}
     class Class {
       void method() const;  // won't change the object$\pause$
       void change();        // might change the object
-    }$\pause$
+    };$\pause$
     \end{cpp}
-  \item We want to declare a \jl+const_iterator+ with 
+  \item So a const container needs \jl+begin() const+, returning a
+    \jl+const_iterator+ that only lets you read the elements
     \begin{cpp}
-    const T& operator*() const  // const derefencing operator$\pause$
+    const T& operator*() const  // const dereferencing operator$\pause$
     \end{cpp}
   \end{itemize}
 \end{PauseHighLight}
 
 \end{slide}
 
-
 %%%%%%%%%%%%%%%%%%%%%%% Next Slide %%%%%%%%%%%%%%%%%%%%%%%
 
 \begin{slide}
-\section[-1]{Bidirectional Iterators}
+\section[-1]{Kinds of Iterators}
 
-\begin{PauseHighLight}
+\begin{PauseHighLight}\squeeze
   \begin{itemize}
   \item For the linked list we have implemented a \emph{forward
-      iterator}\pause
-  \item This is the only iterator possible for a singly linked
-    list\pause
+      iterator}, the only kind a singly linked list allows\pause
   \item For a doubly linked list we can implement a \emph{bidirectional
     iterator}\pause
   \item This requires us to implement the decrement operators
     \begin{cpp}
     iterator& operator--();     // implements --obj
-    T  operator--(int);  //implements obj--
+    iterator operator--(int);   // implements obj--
     \end{cpp}\pause
-  \item There also exist \emph{random-access iterators} that implements
-    methods including
-    \begin{cpp}
-    T& operator[int i]  // returns i'th element
-    operator+=[int i]   // move forward i places
-    \end{cpp}\pause
-  \end{itemize}
-\end{PauseHighLight}
-
-\end{slide}
-
-
-%%%%%%%%%%%%%%%%%%%%%%% Next Slide %%%%%%%%%%%%%%%%%%%%%%%
-\Outline
-%%%%%%%%%%%%%%%%%%%%%%% Next Slide %%%%%%%%%%%%%%%%%%%%%%%
-
-\begin{slide}
-\section[-1]{Range-Based For Loop}
-  
-\begin{PauseHighLight}\squeeze
-  \begin{itemize}
-  \item C++ allows you to iterate over collections elegantly
-    \begin{cpp}
-    Collection<string> collection;
-      
-    for (string& element: collection) {
-      print(element);  // or whatever function you want
-    }$\pause$
-    \end{cpp}
-  \item This is syntatic sugar!  The compiler just replaces this with
-    \begin{cpp}
-    for(auto& it=collection.begin(); it!=collection.end(); ++it) {
-      print(*it);
-    }$\pause$
-    \end{cpp}
-  \item This works for any class that has an iterator\pause
-  \item \jl+auto+ just works out the correct type\pause
-  \item By being pretty ranged-based for loops reduce bugs in code\pauseb
-  \end{itemize}
-\end{PauseHighLight}
-
-\end{slide}
-
-%%%%%%%%%%%%%%%%%%%%%%% Next Slide %%%%%%%%%%%%%%%%%%%%%%%
-
-\begin{slide}
-\section[-1]{Generic Algorithms}
-
-\begin{PauseHighLight}\squeeze
-  \begin{itemize}
-  \item Iterators allow us to write generic functions\pause
-  \item E.g. summing elements
-    \begin{cpp}
-template <typename Iter, typename T>
-T accum(Iter it, Iter end, T init) {
-  for(; it != end; ++it)
-    init += *it;
-    return init;
-}      $\pause$
-    \end{cpp}
-  \item This will sum many collections
-    \begin{cpp}
-int array[20];$\pauselevel{=2}\pause$
-vector<double> v[5];$\pauselevel{=3}\pause$
-set<int> s;$\pauselevel{=4}\pause$
-
-cout << " array sum = " << accum(&array[0], &array[20], 0) << endl;$\pauselevel{=2}\pause$
-cout << "vector sum = " << accum(v.begin(), v.end(), 0.0) << endl;$\pauselevel{=3}\pause$
-cout << "   set sum = " << accum(s.begin(), s.end(), 0) << endl;$\pauselevel{=4}\pause$
-    \end{cpp}
-  \end{itemize}
-\end{PauseHighLight}
-
-
-\end{slide}
-
-%%%%%%%%%%%%%%%%%%%%%%% Next Slide %%%%%%%%%%%%%%%%%%%%%%%
-
-\begin{slide}
-\section{std::algorithm}
-  
-\begin{PauseHighLight}
-  \begin{itemize}
-  \item The standard template library includes a library
-    \jl$<algorithm>$ that uses iterators to offer generic algorithms\pause
-  \item There are a lot of algorithms available, e.g.
-    \begin{itemize}
-    \item \jl+count_if()+: counts elements that satisfies condition\pause
-    \item \jl+max_element()+: returns maximum element\pause
-    \item \jl+find()+: find an element\pause
-    \item \jl+find_if()+: find first element that satisfies condition\pause
-    \item \jl+all_of()+: true if all elements satisfy condition\pause
-    \item \jl+any_of()+: true if any element satisfies condition\pause
-    \end{itemize}
-  \end{itemize}
-\end{PauseHighLight}
-
-\end{slide}
-
-%%%%%%%%%%%%%%%%%%%%%%% Next Slide %%%%%%%%%%%%%%%%%%%%%%%
-
-\begin{slide}
-\section{Modifying Algorithms}
-
-\begin{PauseHighLight}
-  \begin{itemize}
-  \item \jl+for_each()+: perform operation of each element\pause
-  \item \jl+move()+: move elements in a range\pause
-  \item \jl+copy()+: copy range of elements\pause
-  \item \jl+copy_if()+: copy range if condition is true\pause
-  \item \jl+merge()+: merge two ranges \pause
-  \item \jl+replace_if()+: replace element if ...\pause
-  \end{itemize}
-\end{PauseHighLight}
-
-\end{slide}
-
-%%%%%%%%%%%%%%%%%%%%%%% Next Slide %%%%%%%%%%%%%%%%%%%%%%%
-
-\begin{slide}
-\section{Sorting and Searching}
-  
-\begin{PauseHighLight}
-  \begin{itemize}
-  \item \jl+reverse()+: reverse range\pause
-  \item \jl+rotate()+: cyclically rotate range\pause
-  \item \jl+shuffle()+: random shuffle\pause
-  \item \jl+sort()+: sort collection\pause
-  \item \jl+stable_sort()+: use a stable sort\pause
-  \item \jl+make_heap()+: make a heap\pause
-  \item \jl+binary_search()+: use binary search\pause
-  \end{itemize}
-\end{PauseHighLight}
-
-\end{slide}
-
-%%%%%%%%%%%%%%%%%%%%%%% Next Slide %%%%%%%%%%%%%%%%%%%%%%%
-
-\begin{slide}
-\section{Why Use Algorithms}
-
-\begin{PauseHighLight}
-  \begin{itemize}
-  \item This is just a selection of some algorithms available\pause
-  \item Using these algorithms you will get a correct and efficient
-    implementation\pause
-  \item You could write them yourself, but by when you use standard
-    algorithms it makes your code very readable\pause{} and
-    maintainable\pauseb
-  \item It is slightly disappointing you don't get to write your own
-    algorithms as they are cool\pause, but you will end up with much
-    more solid code\pauseb
+  \item \emph{Random-access iterators} can also jump, like pointers
+    into an array: \jl$it += 5$, \jl+it[i]+\pause
+  \item Algorithms need particular kinds: \jl+sort+ needs random access,
+    so \jl+list+ has its own \jl+sort()+ method\pause
   \end{itemize}
 \end{PauseHighLight}
 
@@ -543,6 +556,8 @@ cout << "   set sum = " << accum(s.begin(), s.end(), 0) << endl;$\pauselevel{=4}
 
 \begin{PauseHighLight}
   \begin{itemize}
+  \item Use iterators every day (range-based loops, algorithms); write
+    your own only when you build a container\pause
   \item C++ iterators are not the easiest thing to get your head
     around\pause
   \item They are the major tool for writing generic algorithms\pause

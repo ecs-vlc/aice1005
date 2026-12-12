@@ -590,7 +590,7 @@ for(int i=0; i<n; i++)  {
     \item $T(n) < 1 + 2 t = 1 +  2 \lceil \log_2(n)  \rceil \in
       O(\log(n))$\pause
     \end{itemize}
-  \item A huge calculation shows the the average number of iterations is
+  \item A huge calculation shows the average number of iterations is
     about $(12 \log(2) \log(n))/\pi^2 + 1.47$\pause
   \end{itemize}
 \end{PauseHighLight}
@@ -607,7 +607,7 @@ for(int i=0; i<n; i++)  {
   \item Consider the following program to compute the probability of
     relative primes for all numbers up to $n$
 \begin{java}
-double probRelPrime(n)
+double probRelPrime(int n)
 {
   int rel=0, tot=0;
   for(int i=1; i<=n; i++)

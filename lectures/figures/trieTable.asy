@@ -1,11 +1,24 @@
 import myutil;
 size(30cm,0);
 
+// every frame on an opaque white background: the frames change, and the
+// printed handout overlays them all
+void opaqueShip() {
+  static int n = 0;
+  picture bg;
+  size(bg, 30cm, 0);           // as size() above
+  fill(bg, box(min(currentpicture, true), max(currentpicture, true)), white);
+  add(bg, currentpicture);
+  shipout(outprefix() + "-" + string(n), bg);
+  ++n;
+}
+
+
 real u = 4;
 string[] alphabet = {" ", "A", "B", "C", "D", "E", "F", "G", "H", "I", "J", "K", "L", "M", "N", "O", "P", "Q", "R", "S", "T", "U", "V", "W", "X", "Y", "Z"};
 
 
-string[] words = {"A", "AND", "ARE", "AS", "AT", "BE", "BUT", "BY", "FOR", "FROM", "HAD", "HAVE", "HE", "HER", "HIS", "I", "IN", "IS", "IT", "NOT", "OF", "ON", "OR", "THAT", "THE", "THIS", "WAS", "WHICH", "WITH", "YOU"};
+string[] words = {"A", "AND", "ARE", "AS", "AT", "BE", "BUT", "BY", "FOR", "FROM", "HAD", "HAVE", "HE", "HER", "HIS", "I", "IN", "IS", "IT", "NOT", "OF", "ON", "OR", "THAT", "THE", "THIS", "TO", "WAS", "WHICH", "WITH", "YOU"};  // the 31 commonest English words (TO was missing until 2026-12-11)
 
 //string[] words = {"THAT", "THE", "THIS",  "YOU"};
 
@@ -118,7 +131,7 @@ struct Trie {
 	  break;
       }
       draw(xscale(4)*circle((0.25*u*(col+0.5), -k-1), 0.5), blue);
-      ship();
+      opaqueShip();
       if (i==length(this.word(col,k)) && this.address(col,k)!=0) {
 	success = search(word, this.address(col,k), letterPos+i);
       } else {
@@ -129,7 +142,7 @@ struct Trie {
       }
      } else {
       draw(xscale(4)*circle((0.25*u*(col+0.5), -k-1), 0.5), blue);
-      ship();
+      opaqueShip();
       write("not found");
       success = false;
     }
@@ -172,20 +185,20 @@ Trie trie = Trie();
 dot((u*12,2), white);
 //label("Add words: $\{$" + allwords + "$\}$", (u*n/2, 1.5));
 trie.draw();
-ship();
+opaqueShip();
 
 
 for(int i=0; i<words.length; ++i) {
   dot((u*12,2),white);
   trie.draw();
   label("\large \texttt{add(\"" +words[i] + "\")}", (u*12/2, 1.5), red);
-  ship();
+  opaqueShip();
   erase();
   dot((u*12,2), white);
   label("\large \texttt{add(\"" +words[i] + "\")}", (u*12/2, 1.5), red);
   trie.add(words[i], 0, 0);
   trie.draw();
-  ship();
+  opaqueShip();
   erase();
 }
 
@@ -198,9 +211,9 @@ for(int i=0; i<words.length; ++i) {
   dot((u*12,2),white);
   trie.draw();
   label("\large \texttt{search(\"" +words[i] + "\")}", (u*12/2, 1.5), blue);
-  ship();
+  opaqueShip();
   dot((u*12,2), white);
   string success = trie.search(words[i], 0, 0)? "True": "False";
   label("\large \texttt{" + success + "}", (u*12/2+1.2*u, 1.5), blue);
-  ship();
+  opaqueShip();
 }

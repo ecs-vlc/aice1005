@@ -1,0 +1,567 @@
+#+TITLE: AICE1005: Algorithms and Analysis
+#+SUBTITLE: Subsidiary Notes --- Lecture 6: Linked Lists
+#+SETUPFILE: setup.org
+
+* Keywords
+  * linked list, node, self-referential class, head, tail, destructor, dangling pointer, doubly linked list, dummy node, cache, gap buffer, skip list
+
+* Main Points
+
+An array keeps its elements side by side in memory.  That gives random
+access in $O(1)$, but inserting or deleting in the middle means moving
+everything after it.  A linked list gives up random access in exchange for
+never moving anything.  It is the simplest of the /linked structures/:
+trees, graphs and hash tables are built from the same kind of node.
+
+** Nodes and Pointers
+   * Each element lives in its own /node/, created with =new=, which holds
+     the value and a pointer to the next node.  The list object itself
+     holds only a pointer to the first node, =head=, and a count.  The
+     last node's =next= is =nullptr=
+   * =Node= is a /self-referential/ class: it contains a pointer to a
+     =Node=.  That is allowed because every pointer has the same size
+     (8 bytes on a 64-bit machine); a =Node= could not contain a =Node=,
+     which would make it infinitely big
+   * The C++ mechanics:
+     * =Node* p= holds an address.  =p->value= is short for =(*p).value=:
+       follow the pointer, then take the member
+     * =new Node(v, nxt)= finds room for a node on the /heap/, runs the
+       constructor and returns the address.  The node stays there until
+       someone calls =delete= on that address.  Unlike a local variable, it
+       is not destroyed when the function that made it returns
+   * Getting to the \(i\)-th element means following $i$ pointers, so
+     =get(i)= is $O(n)$, and so is searching
+
+** Adding and Removing at the Head
+   #+ATTR_LATEX: :width 0.8\linewidth
+   #+CAPTION: The last frame of add(A): the new node points at the old head, and head points at the new node.
+   [[file:figures/linked-list-add-5.pdf]]
+
+   * =add= makes a node, points it at the current head, then makes it the
+     new head.  The order matters: set ~head = newNode~ first and the
+     rest of the list is lost (Exercise 1).  The slide takes three lines
+     to show the steps; ~head = new Node(element, head);~ does the same
+     in one
+   * =remove_head= must first save the old head in =dead=.  After ~head = head->next~ nothing else points at the old node,
+     and without =dead= we could never =delete= it
+   * After =delete dead=, =dead= still holds the old address: it is a
+     /dangling pointer/.  The memory may already be reused, so reading
+     =*dead= is /undefined behaviour/: the program may crash, or worse,
+     carry on with wrong values.  Here it is harmless only because =dead=
+     goes out of scope straight away
+   * =remove_head= on an empty list follows a null pointer, which is also
+     undefined behaviour.  As with =pop()= on a standard container, it is
+     the caller's job to check =empty()= first
+   * Both methods are $O(1)$: no loops, whatever the length of the list
+
+   #+ATTR_LATEX: :width 0.8\linewidth
+   #+CAPTION: The last frame of remove\_head(): the old head has been deleted, and dead is left dangling.
+   [[file:figures/linked-list-remove-5.pdf]]
+
+** Who Deletes the Nodes?
+   * Every =new= needs exactly one =delete=.  The list made the nodes, so
+     the list deletes them, in its destructor, which runs automatically
+     when the list goes out of scope.  This is RAII again (lecture 5)
+   * If a class needs a destructor, it almost always needs to say what
+     copying means too (the /rule of three/).  The default copy constructor
+     copies each member, so a copy of a list copies =head=, the pointer,
+     not the nodes.  Two lists then share the same nodes, and both
+     destructors delete them: a /double delete/, which is undefined
+     behaviour.  Writing ~MyList(const MyList&) = delete;~ turns the
+     mistake into a compile error; Exercise 7 writes a real copy
+   * Why not let =unique_ptr= own each node?  Then deleting the head
+     deletes the next node, which deletes the next, and so on: a chain of
+     $n$ nested calls, which can overflow the stack for a long list.  The
+     loop in the destructor has no such problem
+
+** Stacks and Queues
+   * A stack only needs =add= and =remove_head=, so it is $O(1)$ per
+     operation, as with a resizable array.  In practice the array is
+     faster: each push calls =new= and each pop calls =delete=
+   * A queue adds at one end and removes at the other.  With a =tail=
+     pointer as well as =head=, adding at the tail is $O(1)$
+     (Exercise 5)
+
+     #+ATTR_LATEX: :width 0.6\linewidth
+     [[file:figures/linked-list2.pdf]]
+   * Removing the tail is still $O(n)$: we need the node /before/ it, and
+     the only way to find it is to walk from the head.  That is what the
+     extra pointer of a doubly linked list fixes
+
+** Doubly Linked Lists and the Dummy Node
+   * Each node also points to the previous node, so we can walk either way
+     and remove any node we hold a pointer to in $O(1)$
+   * With a dummy node (a /sentinel/), the list is a circle: the dummy's
+     =next= is the first node and its =previous= the last.  An empty list
+     is just the dummy, pointing at itself.  Every real node now has a real
+     node on each side, so insertion and removal need no special cases for
+     the head, the tail or the empty list:
+     #+begin_src cpp
+       void insert_after(Node* p, T value) {
+         Node* n = new Node(value, p->next, p);   // value, next, previous
+         p->next->previous = n;
+         p->next = n;
+         noElements++;
+       }
+
+       void remove(Node* p) {          // p must not be the dummy node
+         p->previous->next = p->next;
+         p->next->previous = p->previous;
+         delete p;
+         noElements--;
+       }
+     #+end_src
+     Without the dummy, each of these needs =if= statements for a null
+     =next= or =previous=, and for updating =head= and =tail=: exactly
+     the kind of code where bugs hide
+   * The standard =std::list= is a doubly linked list, and the common
+     implementations use a sentinel node in the same way
+
+   #+ATTR_LATEX: :width 0.8\linewidth
+   #+CAPTION: insertAfter(B,C): finding B took a walk from the front, $O(n)$; splicing in C changed four pointers, $O(1)$.
+   [[file:figures/doubly-linked-list-insert-5.pdf]]
+
+** Why Arrays Usually Win
+   * The processor does not read memory a byte at a time.  It fetches a
+     /cache line/ (64 bytes on most PCs, 128 on Apple's M-series chips)
+     into a small, fast memory on the chip, the /cache/, and when it sees
+     you reading memory in order it fetches the next lines before you
+     ask.  Walking an array therefore almost never waits
+   * Each node of a list is a separate =new=, and can be anywhere.  When
+     the next node is not in the cache, the processor waits for main
+     memory: roughly 100 ns, time enough for hundreds of instructions.
+     It cannot even start fetching the node after that, because it does
+     not know its address until the current node arrives
+   * Timings of =list_vs_vector.cc= (Experiment 1), summing $n$ integers on
+     an Apple M4 laptop in 2026, compiled with =-O2=, best of 5 runs:
+
+     | $n$      | =vector<int>= | list, in allocation order | list, scattered | scattered, per node |
+     |----------+---------------+---------------------------+-----------------+---------------------|
+     | $10^4$   | 0.001 ms      | 0.017 ms                        | 0.05 ms               | 5 ns                |
+     | $10^5$   | 0.011 ms      | 0.12 ms                         | 1.1 ms                | 11 ns               |
+     | $10^6$   | 0.05 ms       | 1.1 ms                          | 9.5 ms                | 10 ns               |
+     | $10^7$   | 0.5 ms        | 7.3 ms                          | 880 ms                | 88 ns               |
+
+     * In allocation order the allocator happened to put the nodes one
+       after another, so the walk still reads memory in order.  It is
+       still 10--20 times slower than the vector: each step must wait
+       for the previous pointer, while the vector loop is turned into
+       instructions that add several numbers at once
+     * Scattered (as nodes become after many insertions and deletions),
+       the list is slower again.  At $10^7$ nodes (160 MB) almost every
+       step is a trip to main memory, and the cost per node jumps to
+       about 88 ns.  The smaller lists probably still fit, more or less,
+       in this chip's large caches
+     * All three are $\Theta(n)$.  Big-O hides a factor of over a thousand
+       here
+   * Memory: on a 64-bit machine a singly linked node holding an =int=
+     takes 16 bytes (4 for the =int=, 4 of padding, 8 for the pointer)
+     and a doubly linked node 24, before the allocator adds its own
+     overhead.  A =vector<int>= needs 4 bytes per element, plus at most
+     as much again of spare capacity
+
+** Where Linked Lists Win
+   * When you already have a pointer to the place, inserting or removing
+     there is $O(1)$, and nothing else moves
+   * Because nodes never move, pointers (and iterators) to the other
+     elements stay valid.  Growing a =vector= moves every element, so
+     every pointer into it becomes dangling
+   * Nodes can be moved between lists by changing pointers, without
+     copying the values (the =splice= method of
+     =std::list=)
+   * A /least-recently-used (LRU) cache/ keeps the $k$ items used most
+     recently.  It uses all three properties: a hash table maps each key
+     to its node in a doubly linked list kept in order of use.  A hit
+     splices the node to the front; when the cache is full, the node at
+     the back goes.  Every operation is $O(1)$.  The code uses the
+     standard library (the iterators lecture covers =auto= and
+     iterators):
+     #+begin_src cpp
+       #include <list>
+       #include <unordered_map>
+       #include <utility>
+       using namespace std;
+
+       // A cache that holds at most capacity (> 0) items and, when full,
+       // evicts the item used least recently
+       class LRUCache {
+         size_t capacity;
+         list<pair<int, int>> items;     // (key, value), most recently used first
+         unordered_map<int, list<pair<int, int>>::iterator> where;
+       public:
+         LRUCache(size_t capacity): capacity(capacity) {}
+
+         bool get(int key, int& value) {
+           auto it = where.find(key);
+           if (it == where.end())
+             return false;
+           items.splice(items.begin(), items, it->second);  // to the front, O(1)
+           value = it->second->second;
+           return true;
+         }
+
+         void put(int key, int value) {
+           auto it = where.find(key);
+           if (it != where.end()) {
+             it->second->second = value;
+             items.splice(items.begin(), items, it->second);
+             return;
+           }
+           if (items.size() == capacity) {   // evict the least recently used
+             where.erase(items.back().first);
+             items.pop_back();
+           }
+           items.emplace_front(key, value);
+           where[key] = items.begin();
+         }
+       };
+     #+end_src
+   * Other real uses: the chains of a hash table (lecture on hashing), the
+     /free lists/ in which memory allocators keep unused blocks, and the
+     Linux kernel.  The kernel's lists are /intrusive/: the =next= and
+     =previous= pointers are members of the object itself rather than of
+     a separate node, so one object can sit in several lists, and removing
+     it needs no search
+
+** Text Editors: Gap Buffers
+   * An editor is the classic example of insertions and deletions in the
+     middle, and an older version of this lecture suggested a linked list
+     of lines.  Real editors mostly use arrays or trees instead, for the
+     reasons above
+   * A /gap buffer/, used by GNU Emacs, is one array with a gap at the
+     cursor:
+     #+begin_example
+       H e l l o _ w o [ . . . . . . ] r l d
+                       ^ cursor
+     #+end_example
+     Typing fills the gap from the left, $O(1)$; backspace widens it.
+     Moving the cursor $d$ places moves $d$ characters across the gap,
+     $O(d)$.  When the gap is used up, the array is reallocated with a new
+     gap, as a resizable array grows.  Edits cluster around the cursor, so
+     this is cheap, while the text stays in one block of memory, which
+     makes searching and displaying it fast.  Experiment 3 is a complete
+     gap buffer in about 40 lines
+   * Other designs are the /piece table/ (the original file plus a buffer
+     of added text, and a list of pieces saying which parts to show in
+     which order) and the /rope/ (a balanced tree of short strings).
+     Visual Studio Code uses a piece table held in a balanced tree
+
+** Skip Lists
+   * A sorted linked list still needs $O(n)$ steps to find anything,
+     because it cannot jump to the middle.  A skip list adds express
+     lanes: every node is in level 0, about half of them (chosen at random
+     when they are inserted) are also in level 1, a quarter in level 2,
+     and so on
+   * A search starts on the top level and moves right while the next key
+     is not too big, then drops down a level.  The expected number of
+     steps is $\Theta(\log n)$, and the expected number of pointers is
+     about $2n$
+   * They are as fast as balanced binary trees in theory (lecture on
+     balanced trees), a bit slower in practice, and much simpler to make
+     safe for many threads at once.  Java's =ConcurrentSkipListMap=, the
+     sorted sets of the Redis database and the in-memory tables of
+     LevelDB are skip lists
+
+   #+ATTR_LATEX: :width 0.8\linewidth
+   #+CAPTION: Searching a skip list for 79: right along level 2, down at 45, right to 60, down, and right until 81, which is too big.
+   [[file:figures/skiplist-2.pdf]]
+
+** The Same Ideas in Python
+   * Python has no built-in linked list.  A Python =list= is a resizable
+     array of pointers to objects.  =collections.deque= is a doubly linked
+     list of blocks (each holding many elements), so adding or removing at
+     either end is $O(1)$, but indexing into the middle is $O(n)$
+   * A node class is easy to write:
+     #+begin_src python
+       class Node:
+           def __init__(self, value, next=None):
+               self.value = value
+               self.next = next
+
+       head = None
+       for x in [3, 2, 1]:
+           head = Node(x, head)        # add at the head
+     #+end_src
+     There is no =delete=: CPython counts the references to each object
+     and frees a node as soon as nothing points to it
+   * Every Python variable is already a reference.  Even a Python =list=
+     of numbers holds pointers to number objects scattered through memory,
+     which is one reason numpy arrays, which store the numbers themselves
+     side by side, are so much faster
+
+* Further Reading
+  * D. E. Knuth, /The Art of Computer Programming/, Vol. 1, Section 2.2:
+    linked allocation, in great detail
+  * W. Pugh, "Skip lists: a probabilistic alternative to balanced trees",
+    /Communications of the ACM/ 33(6), 668--676 (1990): the paper that
+    introduced them, and very readable
+  * U. Drepper, "What Every Programmer Should Know About Memory" (2007):
+    long, but the standard account of caches
+  * B. Stroustrup's talk at GoingNative 2012, which times =vector=
+    against =list= for inserting into a sorted sequence: the =vector=
+    wins, despite having to move elements
+  * The GNU Emacs Lisp Reference Manual, section "The Buffer Gap"
+  * cppreference.com, the pages on
+    [[https://en.cppreference.com/w/cpp/container/list][list]] and
+    [[https://en.cppreference.com/w/cpp/container/forward_list][forward list]]
+
+* Exercises
+
+** Order matters
+   * What happens if =add= does ~head = newNode;~ before
+     ~newNode->next = head;~?
+
+** Tracing
+   * Starting from an empty list, we call =add(1)=, =add(2)=, =add(3)=,
+     =remove_head()=, =add(4)=.  What does the list hold, from the head,
+     and what is =noElements=?
+
+** Searching
+   * Write a method ~bool contains(const T& x) const~ for =MyList=.  What
+     is its time complexity?  What must be true of the type =T=?
+
+** Reversing a list
+   * Write a method =reverse()= that reverses a singly linked list in
+     place: no new nodes, just changed pointers.  (Hint: walk down the
+     list keeping three pointers: the previous node, the current one and
+     the next)
+
+** A queue
+   * Write a class =Queue<T>= with =enqueue= (add at the tail), =dequeue=
+     (remove and return the head) and =empty=, all $O(1)$, using =head=
+     and =tail= pointers.  What must =dequeue= do when it removes the
+     last node?  Remember the destructor
+
+** The dummy node
+   * In a doubly linked list with a dummy node, what are the dummy's
+     =next= and =previous= when the list is empty?  Check that
+     =insert_after(dummy, x)= then gives a correct one-element list
+   * Why must =remove(p)= never be called with the dummy?
+
+** Copying
+   * If =MyList= had no ~MyList(const MyList&) = delete;~, what would
+     happen at the end of this function?
+     #+begin_src cpp
+       void f() {
+         MyList<int> a;
+         a.add(1);
+         MyList<int> b = a;
+       }
+     #+end_src
+   * Write a copy constructor that makes new nodes, so that the copy holds
+     the same values in the same order
+
+** Memory
+   * On a 64-bit machine, roughly how much memory do $10^6$ integers (=int=) take
+     in a =vector<int>=, in a singly linked list and in a doubly linked
+     list?  Ignore the allocator's overhead
+
+* Experiments
+  * *The cost of a cache miss.*  Download =list_vs_vector.cc= from the
+    course web page.  It sums $n$ integers held in a =vector=, in a linked
+    list whose nodes are in the order they were allocated, and in the
+    same list with its nodes linked in a random order.  Compile and run
+    it for several sizes:
+    #+begin_example
+      g++ -std=c++17 -O2 list_vs_vector.cc -o list_vs_vector
+      ./list_vs_vector 10000
+      ./list_vs_vector 10000000
+    #+end_example
+    Divide the scattered time by $n$ to get the cost per node.  Where does
+    it jump on your machine?  Then compile without =-O2= (or with =-O0=)
+    and run it again.  What happens to the =vector=?
+  * *Leaks.*  Download =mylist.h= and =linkedList.cc=, delete the
+    destructor from =mylist.h= and run the program under a leak checker:
+    on a Mac, =leaks --atExit -- ./linkedList=; on Linux,
+    ~valgrind --leak-check=full ./linkedList~, or compile with
+    ~-fsanitize=address~.  How many leaks are reported, and why that
+    number?  Put the destructor back and check again.  Then try the
+    function in the Copying exercise, and read the compiler's message
+  * *A gap buffer.*  Compile and run this.  Add a =right()= call in
+    =main= and check the result, then time $10^5$ insertions at the cursor
+    against $10^5$ ~s.insert(s.begin() + s.size()/2, 'x')~ on a =string=
+    =s=
+    #+begin_src cpp
+      #include <algorithm>
+      #include <iostream>
+      #include <string>
+      #include <vector>
+      using namespace std;
+
+      // Text with a gap at the cursor: text[0, gapStart) is the text before
+      // the cursor and text[gapEnd, size) the text after it
+      class GapBuffer {
+        vector<char> text;
+        size_t gapStart = 0, gapEnd = 0;
+
+        void grow() {                   // the gap is full: double the array
+          size_t after = text.size() - gapEnd;
+          vector<char> bigger(2*text.size() + 16);
+          copy(text.begin(), text.begin() + gapStart, bigger.begin());
+          copy(text.begin() + gapEnd, text.end(), bigger.end() - after);
+          gapEnd = bigger.size() - after;
+          text.swap(bigger);
+        }
+
+      public:
+        void insert(char c) {
+          if (gapStart == gapEnd)
+            grow();
+          text[gapStart++] = c;
+        }
+        void backspace() {if (gapStart > 0) --gapStart;}
+        // moving the cursor moves one character across the gap
+        void left()  {if (gapStart > 0) text[--gapEnd] = text[--gapStart];}
+        void right() {if (gapEnd < text.size()) text[gapStart++] = text[gapEnd++];}
+
+        string str() const {
+          return string(text.begin(), text.begin() + gapStart)
+               + string(text.begin() + gapEnd, text.end());
+        }
+      };
+
+      int main() {
+        GapBuffer b;
+        for (char c: string("Hello world"))
+          b.insert(c);
+        for (int i = 0; i < 5; ++i)
+          b.left();
+        for (char c: string("there "))
+          b.insert(c);
+        cout << b.str() << endl;        // Hello there world
+      }
+    #+end_src
+
+* Answers
+
+** Order matters
+   * =head= now points at the new node, and ~newNode->next = head~ makes
+     the new node point at itself.  The rest of the list is unreachable:
+     its nodes are leaked, and walking the list loops forever
+
+** Tracing
+   * After the three adds the list is 3, 2, 1; =remove_head= leaves 2, 1;
+     =add(4)= gives 4, 2, 1, with =noElements= equal to 3
+
+** Searching
+   #+begin_src cpp
+     bool contains(const T& x) const {
+       for (Node* p = head; p != nullptr; p = p->next)
+         if (p->value == x)
+           return true;
+       return false;
+     }
+   #+end_src
+   * $O(n)$: in the worst case (=x= is not there) it visits every node.
+     =T= must support ~==~
+
+** Reversing a list
+   #+begin_src cpp
+     void reverse() {
+       Node* previous = nullptr;
+       Node* current = head;
+       while (current != nullptr) {
+         Node* next = current->next;   // save it before we overwrite it
+         current->next = previous;
+         previous = current;
+         current = next;
+       }
+       head = previous;
+     }
+   #+end_src
+   * $O(n)$ time and $O(1)$ extra memory.  It also works for an empty list
+     and a one-element list
+
+** A queue
+   #+begin_src cpp
+     template <typename T>
+     class Queue {
+       struct Node {
+         T value;
+         Node* next;
+       };
+       Node* head = nullptr;
+       Node* tail = nullptr;
+     public:
+       Queue() {}
+       Queue(const Queue&) = delete;
+       Queue& operator=(const Queue&) = delete;
+       ~Queue() {while (!empty()) dequeue();}
+
+       bool empty() const {return head == nullptr;}
+
+       void enqueue(const T& value) {
+         Node* n = new Node{value, nullptr};
+         if (tail == nullptr)
+           head = n;                   // the queue was empty
+         else
+           tail->next = n;
+         tail = n;
+       }
+
+       T dequeue() {                   // the queue must not be empty
+         Node* dead = head;
+         T value = dead->value;
+         head = head->next;
+         if (head == nullptr)
+           tail = nullptr;             // it was the last node
+         delete dead;
+         return value;
+       }
+     };
+   #+end_src
+   * When the last node goes, =tail= must be reset too; otherwise it
+     dangles, and the next =enqueue= writes into freed memory
+
+** The dummy node
+   * Both point to the dummy itself.  =insert_after(dummy, x)= makes a
+     node =n= with =next= and =previous= both the dummy, then sets the
+     dummy's =previous= (~p->next->previous~, since ~p->next~ is the
+     dummy) and =next= to =n=: a circle of two, as it should be
+   * Removing the dummy would delete the node that holds the circle
+     together: the list would be left pointing at freed memory
+
+** Copying
+   * =b= is a copy of =a='s members, so both =head= pointers point at the
+     same node.  At the end of =f=, =b='s destructor deletes the node,
+     then =a='s destructor deletes it again: a double delete, undefined
+     behaviour (often a crash, sometimes silent corruption)
+   #+begin_src cpp
+     MyList(const MyList& other): head(nullptr), noElements(other.noElements) {
+       Node* tail = nullptr;
+       for (Node* p = other.head; p != nullptr; p = p->next) {
+         Node* n = new Node(p->value, nullptr);
+         if (tail == nullptr)
+           head = n;
+         else
+           tail->next = n;
+         tail = n;
+       }
+     }
+   #+end_src
+   * Copying with =add= alone would reverse the order.  Assignment,
+     ~b = a;~, needs an ~operator=~ as well, which must first delete
+     =b='s old nodes; until you have written it, keep it deleted
+
+** Memory
+   * =vector<int>=: $4\times10^6$ bytes, about 4 MB (up to twice that
+     with spare capacity).  Singly linked: 16 bytes a node, about 16 MB.
+     Doubly linked: 24 bytes, about 24 MB.  Allocators add more: on the
+     Mac that produced the timings above, =leaks= reports each 16-byte
+     node as a 32-byte block
+
+** Experiments
+   * On the M4 the cost per scattered node jumps between $10^6$ and
+     $10^7$, when the list outgrows the caches (see the table).  Without
+     =-O2= the =vector= loop is no longer optimised and becomes the
+     /slowest/ of the three in allocation order (33 ms against 8 ms for
+     the list at $10^7$): never time code compiled without optimisation
+   * All 10 nodes of =list= leak: the program adds 10 squares to it and
+     never removes them (the stack's 5 nodes were all popped, so they
+     were deleted).  The copy fails with "call to deleted constructor of
+     =MyList<int>=" (clang's wording; g++ says "use of deleted function")
+   * The gap buffer's insertions are $O(1)$ each.  Inserting in the
+     middle of a =string= moves half of it each time, $O(n)$ per
+     insertion, $O(n^2)$ in total
+
+* COMMENT [[file:iterators.org][Next]]

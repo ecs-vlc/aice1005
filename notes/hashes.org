@@ -1,0 +1,314 @@
+#+TITLE: AICE1005: Algorithms and Analysis
+#+SUBTITLE: Subsidiary Notes --- Lecture 12: Hashing
+#+SETUPFILE: setup.org
+
+* Keywords
+  * hash table, hash function, hash code, collision, load factor, separate chaining, open addressing, linear probing, quadratic probing, double hashing, lazy deletion, unordered set, unordered map
+
+* Main Points
+
+A balanced tree finds a key in $O(\log n)$.  A hash table usually does it
+in $O(1)$, by computing where the key /should/ be instead of searching for
+it.  The price is that the keys are kept in no particular order, and that
+the $O(1)$ is an average that depends on a good hash function and a table
+that isn't too full.  Hash tables are the most used data structure after
+the array: if you need "look this up by its key", reach for one first.
+
+** The Idea
+   * If keys were small integers we could use them as array indices:
+     $O(1)$ for everything.  Real keys (names, say) are far too big for
+     that: a table indexed by every possible 100-character name would
+     need $2^{800}$ slots, almost all empty
+   * So /fold/ the table: compute an integer /hash code/ $h(x)$ from the
+     key, and use slot $h(x) \bmod m$ of a table of $m$ slots
+   * Two different keys can land in the same slot: a /collision/.  How
+     collisions are handled is most of the design of a hash table
+
+     #+ATTR_LATEX: :width 0.7\linewidth
+     [[file:figures/folding-2.pdf]]
+
+** Hash Functions
+   * A hash function must be /deterministic/ (the same key always gives
+     the same code), /fast/, and should /spread/ keys evenly, so that
+     similar keys get very different codes
+   * The lecture's string hash is a polynomial in the character codes,
+     evaluated by Horner's rule:
+     #+begin_src cpp
+       unsigned long long hashString(const string& s) {
+         unsigned long long result = 12345;
+         for (char ch : s)
+           result = 127*result + static_cast<unsigned char>(ch);
+         return result;
+       }
+     #+end_src
+     It uses unsigned integers on purpose: when they overflow they wrap
+     round (modulo $2^{64}$), which C++ defines, whereas overflow of a
+     signed =int= is undefined behaviour.  Each character is multiplied
+     by a different power of 127, so the order of the letters matters
+   * (The slides once called this function =hash=.  With
+     ~using namespace std;~ a call to it fails to compile, "reference to
+     'hash' is ambiguous", because the standard library has a class
+     =std::hash=.  Hence =hashString=)
+   * *Good and bad hash functions.*  Experiment 1 hashes the 235 976
+     words of a Mac's word list into $2^{18} = 262\,144$ slots.  A
+     perfectly random function would use about 155 600 slots:
+
+     | hash function          | slots used | longest chain |
+     |------------------------+------------+---------------|
+     | add up the letters     | 2 130      | 623           |
+     | =hashString=           | 134 893    | 10            |
+     | =std::hash<string>=    | 155 536    | 8             |
+
+     Adding up the letters is hopeless: anagrams collide, and the sums
+     are all below about 3000, so most slots are never used.  The
+     polynomial is good but not perfect, and the reason is instructive.
+     With $m = 2^{18}$, the slot is the last 18 bits of the hash code
+     (the mask trick on the slides), and the last bits of =hashString=
+     are not well mixed.  With a prime table size, 262 139, every bit of
+     the code affects the slot, and =hashString= uses 155 507 slots,
+     essentially perfect.  So a power-of-two table needs a hash that
+     mixes its low bits well; a prime-sized table is more forgiving
+   * *Your own types.*  =unordered_set<T>= uses =std::hash<T>=, which
+     exists for the built-in types and strings.  For your own type, give
+     it a hash function object and an equality test:
+     #+begin_src cpp
+       struct Point { int x, y; };
+       bool operator==(const Point& a, const Point& b) {
+         return a.x == b.x && a.y == b.y;
+       }
+       struct PointHash {
+         size_t operator()(const Point& p) const {
+           return 31*hash<int>()(p.x) + hash<int>()(p.y);
+         }
+       };
+       unordered_set<Point, PointHash> points;
+     #+end_src
+     The rule that must never be broken: /equal objects must have equal
+     hash codes/.  Otherwise two equal keys can land in different slots,
+     and the table will hold both, or fail to find one
+   * *Not cryptographic.*  Hash functions in hash tables only need to
+     spread keys.  /Cryptographic/ hash functions (SHA-256, say) must also
+     make it impractical to find two inputs with the same code, and are
+     much slower.  The difference matters when an attacker chooses the
+     keys: if they can make all their keys collide, every operation
+     becomes $\Theta(n)$.  This "hash flooding" was used to attack web
+     servers, which is why Python randomises its string hashes each time
+     it starts
+
+** Collisions Come Early
+   * You might expect collisions only when the table is nearly full.
+     They come much sooner.  With 23 people and 365 possible birthdays,
+     the chance that two share one is 51%; with $n$ keys and $m$ slots it
+     is about $1 - e^{-n^2/2m}$.  A table of a million slots has an even
+     chance of a collision after only about 1200 keys
+   * The /load factor/ $\lambda = n/m$ (keys per slot) controls how much
+     collisions cost
+
+** Separate Chaining
+   * Each slot holds a linked list of the keys that hash there
+     #+ATTR_LATEX: :width 0.65\linewidth
+     [[file:figures/hash-anim-7.pdf]]
+   * The average list has $\lambda$ keys.  A successful search looks at
+     about $1 + \lambda/2$ of them, an unsuccessful one at $\lambda$.  So
+     with $\lambda$ kept below a constant (=std::unordered_map= rehashes
+     when $\lambda$ passes 1, by default), every operation is $O(1)$ on
+     average
+   * When the table gets too full, make a new table about twice the size
+     and insert everything again.  That costs $O(n)$, but happens rarely
+     enough that the cost per insertion is $O(1)$ amortised, exactly as
+     for a resizable array (lecture 5).  Each key's /slot/ must be
+     recomputed, since it depends on $m$; the hash codes themselves can
+     be stored and reused
+   * Iterating visits the slots in order, so the keys come out in no
+     useful order, and the order can change completely after a resize
+
+** Open Addressing
+   * The keys live in the table itself.  On a collision, try other slots
+     in a fixed sequence (/probing/) until an empty one is found; a search
+     follows the same sequence until it finds the key or an empty slot
+   * *Linear probing* tries the next slot, then the next, and so on.  It
+     is simple and cache friendly, but runs of full slots grow and merge
+     (/primary clustering/)
+
+     #+ATTR_LATEX: :height 4cm
+     #+CAPTION: Linear probing after adding 34, 12, 55, 17, 63, 73: one run of four full slots.
+     [[file:figures/pile-up.pdf]]
+   * Knuth's analysis gives the expected number of probes: about
+     $\frac12\bigl(1 + \frac{1}{1-\lambda}\bigr)$ for a successful search and
+     $\frac12\bigl(1 + \frac{1}{(1-\lambda)^2}\bigr)$ for an unsuccessful one
+     (or an insertion).  Experiment 3 checks the first:
+
+     | load factor $\lambda$  | 0.25 | 0.5 | 0.75 | 0.9 |
+     |------------------------+------+-----+------+-----|
+     | measured               | 1.17 | 1.50 | 2.51 | 5.57 |
+     | formula                | 1.17 | 1.50 | 2.50 | 5.50 |
+
+     An unsuccessful search at $\lambda = 0.9$ takes about 50 probes, so
+     open-addressing tables are kept well below full (typically
+     $\lambda \le 0.7$ or so)
+   * *Quadratic probing* tries $h(x) + 1, h(x) + 4, h(x) + 9, \ldots$,
+     which breaks up primary clustering.  Keys with the same $h(x)$ still
+     follow the same sequence (/secondary clustering/, much milder).  With
+     a prime table size it is guaranteed to find an empty slot while the
+     table is at most half full
+   * *Double hashing* uses a step that depends on the key,
+     $h(x) + i\,h_2(x)$, so different keys follow different sequences.
+     The step must never be 0, and must share no factor with $m$: with
+     $m = 12$ and a step of 8 the probes visit only slots 0, 8 and 4.
+     A prime $m$ makes every step work
+   * *Deletion* is the awkward part.  Emptying a slot can break the probe
+     sequence of a key further along it, which a later search then fails
+     to find.  The fix is /lazy deletion/: mark the slot "deleted".
+     Searches carry on past the marker, insertions may reuse it.  Many
+     deletions leave many markers, which slow searches down, so the table
+     is rebuilt from time to time
+
+     #+ATTR_LATEX: :width 0.5\linewidth
+     #+CAPTION: With a "deleted" marker in slot 7, the search for 73 carries on to slot 8 and finds it.
+     [[file:figures/lazyremove-5.pdf]]
+
+** Which to Use?
+   * C++'s =unordered_map= and Java's =HashMap= use separate chaining.
+     For C++ this is almost forced: the standard promises that pointers
+     and references to elements stay valid when the table is resized,
+     which needs each element in its own node
+   * Many newer, faster tables use open addressing, because probing
+     neighbouring slots touches neighbouring memory (lecture 6):
+     Python's =dict=, Rust's =HashMap=, Google's "Swiss tables"
+   * *Hash table or tree?*  Experiment 2, on a 2026 laptop, with $10^6$
+     random keys, inserted and then each looked up once:
+
+     | keys     | =set= (tree) | =unordered_set= (hash) |
+     |----------+--------------+------------------------|
+     | integers | 0.33 s       | 0.10 s                 |
+     | strings  | 0.57 s       | 0.15 s                 |
+
+     The hash table is three or four times faster.  Choose the tree when
+     you need the keys in order, range queries, the nearest key to a
+     value, or a guarantee on the worst case
+
+** The Same Ideas in Python
+   * =dict= and =set= are hash tables (open addressing).  Since Python
+     3.7 a =dict= keeps its keys in insertion order, by storing them in a
+     separate array; the hash table holds only indices into it
+   * =hash(x)= gives Python's hash code.  Only immutable objects can be
+     keys (a =list= cannot): if a key changed after insertion, its hash
+     code would change and the table could no longer find it
+
+* Further Reading
+  * R. Sedgewick and K. Wayne, /Algorithms/ (4th edition, 2011), Section
+    3.4: hash tables
+  * D. E. Knuth, /The Art of Computer Programming/, Vol. 3, Section 6.4:
+    hashing, including the analysis of linear probing
+  * M. A. Weiss, /Data Structures and Algorithm Analysis in C++/, the
+    chapter on hashing: probing, double hashing and the half-full theorem
+    for quadratic probing
+
+* Exercises
+
+** The lecture's hash function
+   * With $h(x) = d_2 + 3d_1$ (tens digit plus three times the units
+     digit) and a table of 10 slots, which slots do 21, 45 and 99 go to?
+     Insert 34, 12, 55, 17, 63, 73 by linear probing and check the
+     lecture's final table
+
+** A poor hash function
+   * Insert 15, 25, 35, 45 into a chained table of 10 slots with
+     $h(x) = x \bmod 10$.  What goes wrong, and why would
+     $h(x) = x \bmod 11$ be better for these keys?
+
+** Equal keys, equal codes
+   * Why must equal objects have equal hash codes?  What would happen in
+     an =unordered_set= if they didn't?
+
+** The step in double hashing
+   * Which slots does double hashing visit, starting from slot 0, with a
+     table of 12 slots and step 8?  With 13 slots and step 8?
+
+** Birthdays
+   * Roughly what is the chance of at least one collision when 50 keys
+     are put into a table of 1000 slots?
+
+** A hash for dates
+   * Write a hash function object for ~struct Date {int day, month, year;}~
+     and the equality operator it needs
+
+** Many deletions
+   * In a linear-probing table with lazy deletion, what happens to the
+     speed of searches after many insertions and deletions?  What can be
+     done about it?
+
+* Experiments
+  * *How good is a hash function?*  Download =hash_quality.cc= from the
+    course web page and run it on =/usr/share/dict/words=.  Then change
+    the table size from $2^{18}$ to the prime 262 139 and run it again:
+    which function improves?
+  * *Tree or hash table?*  Run =set_vs_unordered.cc= for $n = 10^4$,
+    $10^5$ and $10^6$.  Does the ratio change with $n$?
+  * *Linear probing.*  Run =probe_count.cc=, which fills a table of $2^{20}$
+    slots to several load factors and counts the probes, and compare with
+    the formula.  Change it to count the probes for an /unsuccessful/
+    search and compare with the second formula
+
+* Answers
+
+** The lecture's hash function
+   * 21: $2 + 3 = 5$; 45: $4 + 15 = 19$, slot 9; 99: $9 + 27 = 36$, slot 6
+   * 34 → 5, 12 → 7, 55 → 0, 17 → 2; 63 → 5, full, so 6; 73 → 6, 7 full,
+     so 8.  Final: 0: 55, 2: 17, 5: 34, 6: 63, 7: 12, 8: 73
+
+** A poor hash function
+   * They all go to slot 5: one chain of four, and nine empty slots.
+     Keys often share a pattern (here, ending in 5), and $x \bmod 10$
+     looks only at the last digit.  With 11 slots they go to slots 4, 3,
+     2 and 1: a prime table size breaks up such patterns
+
+** Equal keys, equal codes
+   * A search computes the slot from the hash code and looks only there.
+     If two equal objects had different codes, inserting the second would
+     look in the wrong slot, not find the first, and add a duplicate; and
+     a search with one could fail to find the other
+
+** The step in double hashing
+   * With 12 slots: 0, 8, 4, 0, \ldots: only three slots, because 8 and
+     12 share the factor 4.  With 13 slots, 13 is prime, so every slot is
+     visited: 0, 8, 3, 11, 6, 1, 9, 4, 12, 7, 2, 10, 5
+
+** Birthdays
+   * About $1 - e^{-50^2/2000} = 1 - e^{-1.25} \approx 0.71$ (the exact
+     value is 0.71 too)
+
+** A hash for dates
+   #+begin_src cpp
+     struct Date { int day, month, year; };
+     bool operator==(const Date& a, const Date& b) {
+       return a.day == b.day && a.month == b.month && a.year == b.year;
+     }
+     struct DateHash {
+       size_t operator()(const Date& d) const {
+         return hash<int>()(d.day + 32*(d.month + 13*d.year));
+       }
+     };
+   #+end_src
+   * Here distinct dates give distinct numbers before hashing, because a
+     day fits below 32 and a month below 13
+
+** Many deletions
+   * The "deleted" markers never go away, so the probe sequences stay
+     long even though the table holds few keys; searches for absent keys
+     get slower and slower.  Rebuild the table (re-insert the live keys
+     into a fresh table) when the markers become too many
+
+** Experiments
+   * Only =hashString= improves much (from 134 893 slots used to
+     155 507); =std::hash= is already close to random, and adding up the
+     letters is just as bad as before
+   * On the 2026 laptop the hash table was 3 to 5 times faster at every
+     size tried ($10^4$, $10^5$ and $10^6$ keys): the tree's $\log n$
+     grows, but so do the hash table's cache misses as it outgrows the
+     cache
+   * The unsuccessful-search counts follow
+     $\frac12\bigl(1 + 1/(1-\lambda)^2\bigr)$: 2.5 at $\lambda = 0.5$, about
+     50 at $\lambda = 0.9$
+
+* COMMENT [[file:heaps.org][Next]]

@@ -1,4 +1,4 @@
-settings.outformat="pdf";
+import myutil;
 size(400,0);
 
 picture lattice;
@@ -12,7 +12,7 @@ for(int j=0; j<nx; j+=1) {
   draw(lattice, (-0.5,j)--(nx-0.5,j));
 }
 
-srand(6);
+srand(5);
 
 pair[] stack;
 pair[] set;
@@ -68,11 +68,9 @@ for(int i=0; i<nx; i+=1) {
 }
 
 add(lattice);
-shipout("clustering");
+shipout("clustering-start");
 
 draw(lattice, box((-0.6,-0.6),(nx+5.3,ny-0.4)),white);
-
-int picno=0;
 
 picture annotation;
 
@@ -82,9 +80,7 @@ void out()
   add(lattice);
   add(annotation);
   showstate();
-  string fn = "clustering" + string(picno);
-  picno += 1;
-  shipout(fn);
+  ship();
   erase(annotation);
 }
 

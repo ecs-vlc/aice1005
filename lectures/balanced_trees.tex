@@ -11,7 +11,7 @@
   \includegraphics[height=10cm]{unbalanced_tree}
 \end{center}
 
-\keywords{AVL trees, red-black trees, TreeSet, TreeMap}
+\keywords{Deletion, rotations, AVL trees, red-black trees, sets, maps}
 \end{slide}
 
 %%%%%%%%%%%%%%%%%%%%%%% Next Slide %%%%%%%%%%%%%%%%%%%%%%%
@@ -30,14 +30,15 @@
     \outlineitem{AVL}{avl}
     \outlineitem{Red-Black Trees}{rb}
     \begin{itemize}
-    \item \toplink{treeset}{TreeSet}
-    \item \toplink{treemap}{TreeMap}
+    \item \toplink{treeset}{Sets}
+    \item \toplink{treemap}{Maps}
     \end{itemize}
   \end{enumerate}
   \vfill
 \end{minipage}\hfill
 \begin{minipage}{14cm}
-  \includegraphics[width=14cm]{Lopsided_tree}
+  \includegraphics[width=12.5cm]{Lopsided_tree}\\
+  {\tiny Photo: Alan Murray-Rust, geograph.org.uk/p/607169, CC BY-SA 2.0}
 \end{minipage}
 \end{slide}
 \addtocounter{outlineitem}{1}
@@ -83,53 +84,46 @@
 \item It is not so hard if the node has one child (e.g. 20)
   \pauselevel{=1, highlight =5 :7}\pause
 \end{itemize}
-\begin{center}\color{TextColor}\setlength{\unitlength}{1mm}
-  \begin{picture}(160,80)
-    \put(0,0){\includegraphics[width=16cm]{tree1.mps}}\pauselevel{=1 :3}\pause
-    \put(-10,70){\jl$remove(50)$}\pauselevel{=3 :3}\pause
-    \put(80,43){\circle{12}}\pauselevel{=3 :3}\pause
-    \put(0,0){\includegraphics[width=16cm]{tree2.mps}}\pauselevel{=4 :6}\pause
-    \put(-10,70){\jl$remove(20)$}\pauselevel{=6 :6}\pause
-    \put(62,61){\circle{12}}\pauselevel{=6 :6}\pause
-    \put(0,0){\includegraphics[width=16cm]{tree3.mps}}\pauselevel{=7}\pause
-  \end{picture}
+\begin{center}\color{TextColor}\pauselevel{=1}
+  \multipdf[width=0.8\linewidth]{tree-delete}\pause
 \end{center}
 \end{slide}
 
 %%%%%%%%%%%%%%%%%%%%%%% Next Slide %%%%%%%%%%%%%%%%%%%%%%%
 
 \begin{slide}
-\section{Code to remove Node $n$}
+\section[-2]{Code to Remove Node $n$}
 
-\begin{PauseHighLight}
-\begin{minipage}{11cm}
-\begin{java}
-  if (n->left==nullptr && n->right==nullptr) {
-     if (n == n->parent->left)
-        n->parent->left = nullptr;
-     else
-        n->parent->right = nullptr;$\pause$
-  } else if (n->right==nullptr) {
-     if (n == n->parent->left)
-        n->parent->left = n->left;
-     else
-        n->parent->right = n->left;
-     n->left->parent = n->parent;$\pause$
-  } else if (n->left==nullptr) {
-     if (n == n->parent->left)
-        n->parent->left = n->right;
-     else
-        n->parent->right = n->right;
-     n->right->parent = n->parent;
-  }$\pause$
-  delete n;$\pause$
-\end{java}
-\end{minipage}\hspace{1cm}\pauselevel{=1}
-\begin{minipage}{11cm}
-  \multiinclude[graphics={width=10cm}]{tree-remove}\pause
+\pausebuild
+\begin{minipage}{14cm}
+\begin{cpp}
+// put child (may be nullptr) in n's place
+void replace(Node* n, Node* child) {
+  if (n->parent == nullptr)
+    root = child;
+  else if (n == n->parent->left)
+    n->parent->left = child;
+  else
+    n->parent->right = child;
+  if (child != nullptr)
+    child->parent = n->parent;
+}$\pause$
+
+// remove n, which has at most one child
+void removeNode(Node* n) {
+  // its only child, if any (may be nullptr)
+  Node* child = n->left;
+  if (child == nullptr)
+    child = n->right;
+  replace(n, child);
+  delete n;
+  --no_elements;
+}$\pause$
+\end{cpp}
+\end{minipage}\hfill
+\begin{minipage}{8cm}
+  \includegraphics[width=7.5cm]{tree-remove-2}
 \end{minipage}
-\end{PauseHighLight}
-
 \end{slide}
 
 %%%%%%%%%%%%%%%%%%%%%%% Next Slide %%%%%%%%%%%%%%%%%%%%%%%
@@ -145,25 +139,12 @@
   \begin{itemize}
   \item replace that element by its successor
   \pauselevel{=1, highlight =2, highlight =5 :6}\pause
-  \item  and then remove the successor using the above procedure
+  \item  and then remove the successor using the above procedure (it
+    has no left child)
   \pauselevel{=1, highlight =2, highlight =7}\pause
   \end{itemize}
-\begin{center}\color{TextColor}\setlength{\unitlength}{1mm}
-  \begin{picture}(160,80)
-    \thicklines
-    \put(0,0){\includegraphics[width=14cm]{tree3.mps}}\pauselevel{=3 :7}\pause
-    \put(-10,80){\jl$remove(80)$}\pauselevel{=4 :7}\pause
-    {    \color{red}
-    \put(82,69){\circle{10}}\pauselevel{=4 :7}\pause
-    \put(96,38){\circle{10}}\pauselevel{=5 :7}\pause
-    \put(94,43){\vector(-1,2){11}}\pauselevel{=6 :6}\pause
-    \put(82,68){\makebox(0,0){\cross}}
-    \put(92,68){\makebox(0,0){\bf 90}}\pauselevel{=6 :7}\pause
-    \put(96,38){\makebox(0,0){\cross}}
-    \put(106,26){\line(1,4){6}}\pauselevel{=7 :7}\pause
-    } \color{TextColor}
-    \put(0,0){\includegraphics[width=14cm]{tree4.mps}}\pauselevel{=8 :8}\pause
-  \end{picture}
+\begin{center}\color{TextColor}\pauselevel{=3}
+  \multipdf[width=0.75\linewidth]{tree-remove2}\pause
 \end{center}
 
 \end{itemize}
@@ -187,7 +168,7 @@
   \item The average depth of the node depends on the shape of the
     tree\pause
     \begin{center}
-      \multiinclude[graphics={width=\linewidth}]{tree_shape}\pause
+      \includegraphics[width=0.8\linewidth]{tree_shape-0}\pause
     \end{center}
   \item The shape of the tree depends on the order the elements are
     added\pause
@@ -203,9 +184,8 @@
 
 \begin{PauseHighLight}
   \begin{itemize}
-  \item In the best situation (a full tree) the number of elements in a
-    tree is $n=\Theta(2^l)$ the depth is $l$ so that the maximum depth is
-    $\log_2(n)$\pause
+  \item In the best situation (a full tree) a tree of height $h$ holds
+    $n = 2^h-1$ elements, so its height is $\log_2(n+1)$\pause
   \item It turns out for random sequences the average depth is
     $\Theta(\log(n))$\pause
   \item In the worst case (when the tree is effectively a linked list),
@@ -267,7 +247,7 @@
 \section{Coding Rotations}
 
 \begin{minipage}{10cm}
-\begin{java}
+\begin{cpp}
 void rotateLeft(Node* e)$\pause$
 {
   Node* r = e->right;$\pause$
@@ -284,7 +264,7 @@ void rotateLeft(Node* e)$\pause$
   r->left = e;
   e->parent = r;
 }$\pause$
-\end{java}
+\end{cpp}
 \end{minipage}
 \begin{minipage}{14cm}
 \vspace*{-1ex}
@@ -322,10 +302,10 @@ void rotateLeft(Node* e)$\pause$
     \begin{center}
       \includegraphics[width=\linewidth]{left-right-rotation}\pause
     \end{center}
-    \begin{java}
-      leftRotation(C.left);
-      rightRotation(C);$\pause$
-    \end{java}
+    \begin{cpp}
+      rotateLeft(C->left);
+      rotateRight(C);$\pause$
+    \end{cpp}
   \end{itemize}
 \end{PauseHighLight}
 
@@ -363,8 +343,8 @@ void rotateLeft(Node* e)$\pause$
 
 \begin{PauseHighLight}
   \begin{itemize}
-  \item AVL-trees were invented in  1962 by two Russian mathematicians
-    Adelson-Velski and Landis\pause
+  \item AVL trees were invented in 1962 by two Soviet mathematicians,
+    Georgy Adelson-Velsky and Evgenii Landis\pause
   \item In AVL trees
     \begin{enumerate}
     \item The heights of the left and right subtree differ by at most
@@ -420,7 +400,7 @@ void rotateLeft(Node* e)$\pause$
     $f(1)=f(2)=1$ \pause
   \item This gives us a sequence $1, 1, 2, 3 ,5, 8, 13, \cdots$\pause
   \item It looks like $m(h) = f(h+2) -1$\pause
-  \item Proof by substitution\pause
+  \item Proof by induction: substitute into the recurrence\pause
   \end{itemize}
 \end{PauseHighLight}
 
@@ -435,26 +415,21 @@ void rotateLeft(Node* e)$\pause$
 \begin{PauseHighLight}
   \begin{itemize}\squeeze
   \item $m(h) = m(h-1) + m(h-2) + 1$ with $m(1)=1$, $m(2)=2$\pause
-  \item We can prove by inductions, $m(h) \geq (3/2)^{h-1}$\pause
+  \item We can prove by induction that $m(h) \geq (3/2)^{h-1}$\pause
   \item $m(1)=1 \geq (3/2)^0 = 1$, $m(2)=2 \geq (3/2)^1 =3/2$\pause\,
     \tick\pauseb
-    \begin{align*} \scriptstyle
-      m(h) \geq \left(\frac{3}{2}\right)^{h-3} \left(\frac{3}{2} +1 +
-      \left(\frac{3}{2}\right)^{3-h} \right) \pause \geq
-      \left(\frac{3}{2}\right)^{h-3} \frac{5}{2} \pause =
-      \left(\frac{3}{2}\right)^{h-3} \frac{10}{4} \pause
-      \geq \left(\frac{3}{2}\right)^{h-3} \frac{9}{4} \pause =
-      \left(\frac{3}{2}\right)^{h-1} \pause \, \mbox{\tick}\pauseb
-    \end{align*}
-  \item Taking logs: $\log(m(h)) \geq (h-1) \log(3/2)$ or
+  \item If it holds for $h-1$ and $h-2$ then
     \begin{align*}
-      h \leq \frac{\log(m(h))}{\log(3/2)} +1 =
-      O\left(\strut\log(m(h))\right)\pause 
+      m(h) &\geq \left(\tfrac{3}{2}\right)^{h-2} + \left(\tfrac{3}{2}\right)^{h-3} + 1
+      \pause > \left(\tfrac{3}{2}\right)^{h-3} \left(\tfrac{3}{2} + 1\right) \pause
+      = \left(\tfrac{3}{2}\right)^{h-3} \tfrac{10}{4} \pause\\
+      &\geq \left(\tfrac{3}{2}\right)^{h-3} \tfrac{9}{4} \pause =
+      \left(\tfrac{3}{2}\right)^{h-1} \pause \, \mbox{\tick}\pauseb
     \end{align*}
-  \item The number of elements, $n$, we can store in an AVL tree is
-    $n\geq m(h)$ thus
+  \item Taking logs: $\log(m(h)) \geq (h-1) \log(3/2)$, and $n \geq m(h)$, so
     \begin{align*}
-      h \leq O(\log(n))\pause
+      h \leq \frac{\log(n)}{\log(3/2)} + 1 \approx 1.71\log_2(n) + 1 =
+      O(\log(n))\pause
     \end{align*}
   \end{itemize}
 \end{PauseHighLight}
@@ -480,9 +455,7 @@ void rotateLeft(Node* e)$\pause$
   \end{align*}
 \end{itemize}
 \begin{center}
-  \includegraphics[width=0.8\linewidth]{avl-0.pdf}\mypl{3}
-  \multido{\ia=1+1,\ib=4+1}{36}{%
-    \llap{\includegraphics[width=0.8\linewidth]{avl-\ia.pdf}}\mypl{\ib}}
+  \multipdf[width=0.8\linewidth]{avl-insert}\pause
 \end{center}
 
 
@@ -500,13 +473,13 @@ void rotateLeft(Node* e)$\pause$
     \item Find the location where it is to be inserted\pause
     \item Iterate up through the parents re-adjusting the
       \texttt{balanceFactor}\pause
-    \item \textbf{If} the balance factor exceeds $\pm1$ \texttt{then}
+    \item \textbf{If} the balance factor reaches $\pm2$ \textbf{then}
       re-balance the tree and stop\pause
-    \item \texttt{else if} the balance factor goes to zero \textbf{then}
+    \item \textbf{else if} the balance factor goes to zero \textbf{then}
       stop\pause
     \end{itemize}
     \begin{center}
-      \includegraphics[width=\linewidth]{avl-left-rotation}\pause
+      \includegraphics[width=0.7\linewidth]{avl-rotation}\pause
     \end{center}
 \end{itemize}
 \end{PauseHighLight}
@@ -542,9 +515,9 @@ void rotateLeft(Node* e)$\pause$
   \begin{itemize}
   \item Insertion, deletion and search in AVL trees are, at worst,
     $\Theta(\log(n))$\pause
-  \item The height of an average AVL tree is $1.44\log_2(n)$\pause
-  \item The height of an average binary search tree is
-    $2.1\log_2(n)$\pause
+  \item The height of an AVL tree is at most about $1.44\log_2(n)$\pause
+  \item An unbalanced binary search tree built from random keys has
+    average depth about $1.39\log_2(n)$, but no guarantee\pause
   \item Despite being more compact insertion is slightly slower in AVL
     trees than binary search trees without balancing (for random input
     sequences)\pause
@@ -566,40 +539,45 @@ void rotateLeft(Node* e)$\pause$
 \begin{PauseHighLight}
   \begin{itemize}\squeeze
   \item Red-black trees are another strategy for balancing trees\pause
-  \item Nodes are either \textit{red} or \textit{black}\pause
+  \item Every node is \textit{red} or \textit{black}; the root is
+    black\pause
   \item Two rules are imposed\pause
     \begin{description}
-    \item[\textit{Red Rule:}] the children of a red node must be
-      black\pause
-  \item[\textit{Black Rule:}] Every path from a node to its descendant
-    leaves must have the same number of black nodes\pause
+    \item[\textit{Red Rule:}] a red node has no red children\pause
+    \item[\textit{Black Rule:}] every path from a node down to an empty
+      subtree passes through the same number of black nodes\pause
     \end{description}
+  \item So no path is more than twice as long as another: the height is
+    at most $2\log_2(n+1)$\pause
   \end{itemize}
   \begin{center}
-    \includegraphics[height=7cm]{red-black-tree}\pauselevel{build =1}\pause
+    \includegraphics[height=5.5cm]{red-black-tree}\pauselevel{build =1}\pause
   \end{center}
 \end{PauseHighLight}
-
 \end{slide}
 
 %%%%%%%%%%%%%%%%%%%%%%% Next Slide %%%%%%%%%%%%%%%%%%%%%%%
 
 \begin{slide}
-\section[-2]{Restructuring}
+\section[-2]{Inserting into a Red-Black Tree}
 
 \pausebuild
 \color{TwoColor}
 \begin{itemize}\squeeze
-\item When inserting a new element we first find its position\pause
-\item If it is the root we colour it black otherwise we colour it
-  red\pauseh
-\item If its parent is red we must either relabel or restructure the
-  tree\pauseh
+\item Insert as usual, and colour the new node red
+  \pauselevel{=1, highlight =2 :2, highlight =5 :5}\pause
+\item Two reds in a row?  Look at the parent's sibling, the \emph{uncle}
+  \pauselevel{=1, highlight =3 :3, highlight =6 :6, highlight =8 :8}\pause
+\item Uncle red: recolour (the problem may move up the tree)
+  \pauselevel{=1, highlight =6 :7}\pause
+\item Uncle black: one or two rotations and a recolouring finish it
+  \pauselevel{=1, highlight =3 :4, highlight =8 :10}\pause
 \end{itemize}
-\begin{center}\color{TextColor}
-  \multiinclude[graphics={height=10cm}]{red-black-tree-insert}\pause
+\color{TextColor}
+\pauselevel{=1}
+\begin{center}
+  \multipdf[width=0.85\linewidth]{red-black-insert}\pause
 \end{center}
-
 \end{slide}
 
 %%%%%%%%%%%%%%%%%%%%%%% Next Slide %%%%%%%%%%%%%%%%%%%%%%%
@@ -609,13 +587,14 @@ void rotateLeft(Node* e)$\pause$
 
 \begin{PauseHighLight}
   \begin{itemize}
-  \item Red-black trees are slightly more complicated to code than AVL
-    trees\pause 
-  \item Red-black trees tend to be slightly less compact than AVL
-    trees\pause
-  \item However, insertion and deletion run slightly quicker\pause
-  \item Both Java Collection classes and C++ STL use red-black
-    trees\pause
+  \item Red-black trees can be up to twice as deep as a full tree (AVL
+    trees: about 1.44 times), so search is slightly slower\pause
+  \item But an insertion needs at most two rotations, and a deletion at
+    most three, so updates are quicker than in AVL trees\pause
+  \item They are tricky to code (deletion especially), but you rarely need
+    to: \jl+std::set+ and \jl+std::map+ are red-black trees in the common
+    C++ libraries, as are Java's \texttt{TreeSet} and
+    \texttt{TreeMap}\pause
   \end{itemize}
 \end{PauseHighLight}
 
@@ -632,8 +611,8 @@ void rotateLeft(Node* e)$\pause$
   \begin{itemize}
   \item The standard template library (STL) has a class
     \jl$std::set<T>$\pause
-  \item It also has a \jl$std::underordered_set<T>$ class (which uses a
-    hash table covered later)\pause
+  \item It also has a \jl$std::unordered_set<T>$ class (which uses a
+    hash table, covered later)\pause
   \item As well as \jl$std::multiset<T>$ that implements a multiset
     (i.e. a set, but with repetitions)\pause
   \item Using sets you can also implement \emph{maps}\pause
@@ -652,18 +631,44 @@ void rotateLeft(Node* e)$\pause$
   \begin{itemize}
   \item One major abstract data type (ADT) we have not encountered is
     the map class\pause
-  \item The map class \jl$std:map<Key,V>$ contain key-value pairs \jl$pair<Key,V>$\pause
+  \item The map class \jl$std::map<Key,V>$ contains key-value pairs
+    \jl$pair<Key,V>$\pause
     \begin{itemize}
     \item The first element of type \texttt{Key} is the \emph{key}\pause
     \item The second element of type \texttt{V} is the \emph{value}\pause
     \end{itemize}
   \item Maps work as content addressable arrays\pause
-    \begin{java}
+    \begin{cpp}
       map<string, int> students;
-      student["John Smith"] = 89;
-      student["Terry Jones"] = 98;
+      students["John Smith"] = 89;
+      students["Terry Jones"] = 98;
       cout << students["John Smith"];
-    \end{java}\pause
+    \end{cpp}\pause
+  \end{itemize}
+\end{PauseHighLight}
+
+\end{slide}
+
+%%%%%%%%%%%%%%%%%%%%%%% Next Slide %%%%%%%%%%%%%%%%%%%%%%%
+
+\begin{slide}
+\section[-2]{Using a Map}
+
+\begin{PauseHighLight}
+  \begin{itemize}
+  \item Counting the words in the input
+    \begin{cpp}
+      map<string, int> counts;
+      string word;
+      while (cin >> word)
+        ++counts[word];            // a new word starts at 0$\pause$
+      for (const auto& entry : counts)   // in order of key
+        cout << entry.first << " " << entry.second << endl;$\pause$
+    \end{cpp}
+  \item \jl+counts[word]+ creates the entry if it is missing; to look
+    without creating, use \jl+counts.find(word)+\pause
+  \item Keys come out in sorted order, and each operation is
+    $O(\log(n))$\pause
   \end{itemize}
 \end{PauseHighLight}
 
@@ -677,15 +682,15 @@ void rotateLeft(Node* e)$\pause$
 \begin{PauseHighLight}
   \begin{itemize}
   \item Maps can be implemented using a set by making each node
-    hold a \texttt{pair<K,V>} objects\pause
-    \begin{java}
-      class pair<K,V> 
+    hold a \texttt{pair<K,V>} object, ordered by the key alone\pause
+    \begin{cpp}
+      template <typename K, typename V>
+      struct pair
       {
-        public:
         K first;
         V second;
-      }$\pause$
-    \end{java}
+      };$\pause$
+    \end{cpp}
   \item We can count words using the key for words and value to count
   \end{itemize}
   \begin{center}\color{TextColor}

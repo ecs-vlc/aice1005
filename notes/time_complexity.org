@@ -1,0 +1,286 @@
+#+TITLE: AICE1005: Algorithms and Analysis
+#+SUBTITLE: Subsidiary Notes --- Lecture 2: Know How Long a Program Takes
+#+SETUPFILE: setup.org
+
+* Keywords
+  * Travelling salesperson problem, factorial, sorting, time complexity, Big-Theta, Big-O, Big-Omega
+
+* Main Points
+
+This lecture has two aims: to show that simple algorithms can take an
+astonishingly long time, and to introduce the notation we use to describe
+how run time grows.  Lecture 29 returns to the notation more carefully.
+
+** The Travelling Salesperson Problem (TSP)
+   * Given a set of cities and the distances between them, find the
+     shortest tour that visits every city once and returns to the start
+   * The brute-force algorithm tries every tour and keeps the shortest.  On
+     10 cities it runs in about 4 milliseconds on a 2026 laptop
+     (=tsp_brute.cc= on the course web page).  How long would it take on
+     100 cities?
+   * /Counting tours./  It does not matter which city we start from, so fix
+     the first city.  There are $N-1$ choices for the next city, $N-2$ for
+     the one after, and so on, giving $(N-1)!$ orderings.  Each tour is
+     counted twice, once in each direction, so there are $(N-1)!/2$
+     different tours
+     * For 10 cities that is $9!/2 = 181\,440$ tours, which take about 4 ms: about
+       $4\times10^7$ tours a second
+     * For 100 cities it is $99!/2 \approx 4.67\times10^{155}$
+   * /How big is $N!$?/  Replacing every factor by the largest one gives an
+     upper bound, $N! < N^N$.  Throwing away the smaller half of the
+     factors and replacing the rest by the smallest of them gives a lower
+     bound, $N! > (N/2)^{N/2}$.  For $N=99$ these say $10^{84} < 99! <
+     10^{198}$: crude, but enough to see that 99! is astronomically large.
+     (A much better approximation, /Stirling's formula/, is
+     $N! \approx \sqrt{2\pi N}\,(N/e)^N$)
+   * At $4\times10^7$ tours a second, $4.67\times10^{155}$ tours take about
+     $1.2\times10^{148}$ seconds.  A year is about $3.15\times10^7$ seconds
+     and the universe is about $13.8\times10^9$ years old, so this is about
+     $2.7\times10^{130}$ ages of the universe
+   * When this lecture was first written, about 20 years ago, the same
+     search ran about 100 times slower and the answer was $10^{132}$ ages
+     of the universe.  Twenty years of faster computers took two digits
+     off the exponent
+   * Numbers like this are far outside everyday experience, and it is easy
+     to think of them as just "big".  There are only about $10^{80}$ atoms
+     in the universe.  Even with one computer per atom, each evaluating a
+     tour in the time light takes to cross a proton ($5\times10^{-24}$
+     seconds), the search would take about $5\times10^{34}$ ages of the
+     universe
+   * Yet TSPs with tens of thousands of cities have been solved exactly:
+     $24\,978$ Swedish towns in 2004, a chip-design problem with $85\,900$
+     points in 2006, and $81\,998$ bars in South Korea, using road
+     distances, in 2025.  These algorithms never look at most of the
+     possible tours: they prove that whole families of tours cannot be
+     shortest without examining them (branch and bound, lecture 20, is a
+     simple example of the idea)
+   * The lesson: estimate how long an algorithm will take before you run
+     it, and remember that a smarter algorithm can win where no amount of
+     hardware would
+
+** Sorting
+   * The slides compare three sorting algorithms on the same data:
+     * /insertion sort/: easy to code, but its run time grows like $n^2$
+     * /Shell sort/ (Donald Shell, 1959): a refinement of insertion sort
+       that is much faster in practice; its exact behaviour depends on
+       details of the algorithm
+     * /quick sort/ (Tony Hoare, 1961): on average its run time grows like
+       $n\log(n)$
+   * Insertion sort is covered in lecture 15 and quick sort in lecture
+     16.  The point here is the difference between growing like $n^2$ and
+     like $n\log(n)$.  The slides show times measured on a 2026 laptop: on
+     log scales a run time proportional to $n^2$ is a straight line of
+     slope 2, while quick sort's line has a slope only a little above 1.  At $10^9$ operations
+     a second:
+
+     | $n$       | $n^2$ operations | $n\log_2(n)$ operations |
+     |-----------+------------------+-------------------------|
+     | $10^3$    | 1 ms             | 10 \mu{}s               |
+     | $10^6$    | 17 minutes       | 20 ms                   |
+     | $10^9$    | 32 years         | 30 s                    |
+
+     For a thousand items it hardly matters.  For a million it is the
+     difference between a program that responds instantly and one that
+     nobody will wait for; for a billion, between 30 seconds and 32 years.
+     This difference comes up again and again in the course
+
+** Time Complexity
+   * Counting exact run times is hopeless: it depends on the computer, the
+     compiler, how long operations such as =sqrt= take, and what happens
+     in memory.  Instead we describe how the run time /grows/ with the size
+     of the input, $n$
+   * Suppose an algorithm takes $4n^2 + 12n + 199$ operations.  We keep only
+     the /asymptotic/ (large $n$), /leading/ (fastest-growing) term, and
+     drop its constant factor.  This is a $\Theta(n^2)$, or /quadratic
+     time/, algorithm.  This notion of run time is called /time complexity/
+   * This is what lets us make predictions: if a $\Theta(n^2)$ algorithm
+     takes $x$ seconds on an input of size 100, it will take about
+     $x\,n^2/100^2$ seconds on an input of size $n$
+   * For simple programs we count loops.  A loop over $n$ items that does a
+     fixed amount of work each time is $\Theta(n)$; a loop over $n$ items
+     that contains a second loop over $n$ items is $\Theta(n^2)$
+   * Sometimes it is not so simple.  If the inner loop runs only when some
+     condition holds, the run time lies somewhere between $n$ and $n^2$,
+     depending on how often it holds
+   * We then use bounds.  $O(n^2)$ ("big-O") says the run time grows /no
+     faster/ than $n^2$; $\Omega(n)$ ("big-Omega") says it grows /no
+     slower/ than $n$.  $\Theta(n^2)$ says both at once: the run time grows
+     exactly like $n^2$
+
+** Definitions
+   * Let $f(n)$ be the number of operations.  If the limits exist, the
+     lecture's definitions are
+     * $f(n) = O(g(n))$ if $\lim_{n\to\infty} f(n)/g(n)$ is finite (it may be 0)
+     * $f(n) = \Omega(g(n))$ if $\lim_{n\to\infty} g(n)/f(n)$ is finite (it may be 0)
+     * $f(n) = \Theta(g(n))$ if $\lim_{n\to\infty} f(n)/g(n)$ is finite and
+       not 0, which is the same as being both $O(g(n))$ and $\Omega(g(n))$
+   * For example $3n^2+2n+12$ is $O(n^2)$, $O(n^3)$, $\Omega(n^2)$ and
+     $\Omega(n)$, so it is $\Theta(n^2)$; it is not $O(n)$ or $\Omega(n^3)$
+   * /For the curious./  The limit need not exist.  The run time
+     $f(n) = (2 + (-1)^n)\,n$ alternates between $n$ and $3n$, so $f(n)/n$
+     has no limit, yet $f(n)$ clearly grows like $n$.  The general
+     definition avoids limits: $f(n) = O(g(n))$ if there are constants
+     $c>0$ and $n_0$ with $f(n) \le c\,g(n)$ for all $n \ge n_0$.  Lecture
+     29 covers this
+   * Big-O is the notation you will see most often, and it is often used
+     when Big-Theta is meant.  Strictly, $O(n^2)$ is only an upper bound:
+     an $O(n^2)$ algorithm is also $O(n^3)$, so knowing that one algorithm
+     is $O(n^2)$ and another is $O(n^3)$ does not tell you which is faster.
+     A $\Theta(n^2)$ algorithm /will/ beat a $\Theta(n^3)$ one once $n$ is
+     large enough
+   * /Worst case and average case are a different question./  An
+     algorithm's run time can depend on the input as well as on its size.
+     Insertion sort takes time proportional to $n$ on an array that is
+     already sorted, but to $n^2$ on a typical or a reversed one.  So we say
+     its /worst-case/ time is $\Theta(n^2)$ and its /best-case/ time is
+     $\Theta(n)$.  Big-O and Big-Theta describe how a function grows;
+     "worst case" and "average case" say which function (which inputs) we
+     are describing.  People often mix the two up
+
+* Further Reading
+  * M. A. Weiss, /Data Structures and Algorithm Analysis in C++/, chapter 2
+    (Algorithm Analysis)
+  * W. J. Cook, /In Pursuit of the Traveling Salesman/ (Princeton, 2012).
+    A readable history of the TSP and of how large instances are solved.
+    The TSP home page, [[https://www.math.uwaterloo.ca/tsp/]], has the
+    record tours
+  * D. E. Knuth, "Big Omicron and big Omega and big Theta", /SIGACT News/
+    8(2), 1976.  Where the modern meanings of $O$, $\Omega$ and $\Theta$
+    come from
+
+* Exercises
+
+** Counting tours
+   * How many different tours are there through 5 cities?
+   * Explain why $(N/2)^{N/2} < N!$ for $N > 1$
+
+** Predicting run times
+   * A $\Theta(n^2)$ program takes 1 second on $n = 1000$.  Roughly how long
+     will it take on $n = 10^6$?
+   * A $\Theta(n\log(n))$ program takes 1 ms on $n = 1000$.  Roughly how
+     long will it take on $n = 10^6$?
+
+** Big-Theta, Big-O and Big-Omega
+   * Give the simplest $g(n)$ with $f(n) = \Theta(g(n))$ for
+     (a) $5n^3 + 100n^2$, (b) $2n\log(n) + n$, (c) $1000$
+   * Is $2n\log(n) + n$ in $O(n^2)$?  In $\Omega(n^2)$?
+
+** Counting loops
+   * What is the time complexity of each of these?
+     #+begin_src cpp
+       for (int i = 0; i < n; ++i)
+         for (int j = 0; j < i; ++j)
+           sum += i*j;
+     #+end_src
+     #+begin_src cpp
+       for (int i = 1; i < n; i *= 2)
+         sum += i;
+     #+end_src
+
+** Small inputs
+   * Algorithm A takes $n^3 + 2n^2 + 5$ operations and algorithm B takes
+     $20n^2 + 100$.  Check that A is faster for $n \le 18$ and B for
+     $n \ge 19$
+
+* Experiments
+  * This program times insertion sort and =std::sort= on random arrays,
+    doubling the size each time.  Compile it with
+    =g++ -std=c++17 -O2 timing.cc -o timing= and run it.  Each time $n$
+    doubles, the insertion-sort time should go up by about 4 (because
+    $(2n)^2 = 4n^2$) and the =std::sort= time by a little over 2
+    #+begin_src cpp
+      #include <iostream>
+      #include <vector>
+      #include <algorithm>
+      #include <cstdlib>
+      #include <ctime>
+      using namespace std;
+
+      // insertion sort: move each element left until it is in place
+      void insertionSort(vector<int>& a) {
+        for (int i = 1; i < (int) a.size(); ++i) {
+          int x = a[i];
+          int j = i;
+          while (j > 0 && a[j-1] > x) {
+            a[j] = a[j-1];
+            --j;
+          }
+          a[j] = x;
+        }
+      }
+
+      int main() {
+        cout << "n  insertion(s)  std::sort(s)\n";
+        for (int n = 1000; n <= 128000; n *= 2) {
+          vector<int> data(n);
+          for (int i = 0; i < n; ++i)
+            data[i] = rand();
+          vector<int> copy1 = data;
+          vector<int> copy2 = data;
+
+          clock_t start = clock();
+          insertionSort(copy1);
+          double t1 = double(clock() - start) / CLOCKS_PER_SEC;
+
+          start = clock();
+          sort(copy2.begin(), copy2.end());
+          double t2 = double(clock() - start) / CLOCKS_PER_SEC;
+
+          cout << n << "  " << t1 << "  " << t2 << "\n";
+        }
+      }
+    #+end_src
+  * On an Apple M4 laptop it printed (times in seconds)
+
+    | $n$     | insertion sort | =std::sort= |
+    |---------+----------------+-------------|
+    | 1000    | 0.0002         | 0.00003     |
+    | 8000    | 0.012          | 0.0002      |
+    | 64000   | 0.24           | 0.0008      |
+    | 128000  | 0.98           | 0.0017      |
+
+    Use your own timings to predict how long insertion sort would take on
+    a million numbers, then check (it takes about a minute)
+  * Change the program so the array is already sorted before insertion
+    sort is called (=sort(copy1.begin(), copy1.end());= first).  What
+    happens to its run time, and why?
+
+* Answers
+
+** Counting tours
+   * $(5-1)!/2 = 24/2 = 12$
+   * $N!$ is a product of $N$ factors.  At least $N/2$ of them are at least
+     $N/2$, and the rest are at least 1, so $N! \ge (N/2)^{N/2}$; the
+     inequality is strict because the largest factor, $N$, is bigger than
+     $N/2$
+
+** Predicting run times
+   * The input is 1000 times bigger, so the time grows by $1000^2 = 10^6$:
+     about $10^6$ seconds, or 11.6 days
+   * The time grows by $\frac{10^6\log(10^6)}{10^3\log(10^3)} = 1000\times2$,
+     so about 2 seconds
+
+** Big-Theta, Big-O and Big-Omega
+   * (a) $n^3$, (b) $n\log(n)$, (c) $1$ (a constant)
+   * $\lim_{n\to\infty} (2n\log(n)+n)/n^2 = 0$, so it is $O(n^2)$.
+     $\lim_{n\to\infty} n^2/(2n\log(n)+n) = \infty$, so it is not
+     $\Omega(n^2)$
+
+** Counting loops
+   * The inner loop runs $0 + 1 + \cdots + (n-1) = n(n-1)/2$ times in
+     total, so the first is $\Theta(n^2)$
+   * $i$ takes the values $1, 2, 4, 8, \ldots$, so the loop runs about
+     $\log_2(n)$ times: $\Theta(\log(n))$
+
+** Small inputs
+   * At $n = 18$: A takes $5832 + 648 + 5 = 6485$ and B takes $6480 + 100 =
+     6580$.  At $n = 19$: A takes $7586$ and B takes $7320$.  The
+     difference $n^3 - 18n^2 - 95$ is negative up to $n=18$ and positive
+     from $n=19$ onwards
+
+** Experiments
+   * On sorted input insertion sort never moves anything: each new element
+     is compared once with its left neighbour and stays put.  The run time
+     becomes proportional to $n$, which is its best case
+
+* COMMENT [[file:declare_intentions.org][Next]]

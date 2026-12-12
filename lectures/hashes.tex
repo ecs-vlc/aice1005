@@ -5,9 +5,9 @@
 
 \lesson{Make a hash of it}
 
-\vspace{-2cm}
+\vspace*{-1cm}
 \begin{center}
-  \includegraphics[height=10cm]{hashsign}
+  \includegraphics[width=0.6\linewidth]{hash-anim-7}
 \end{center}
 
 \keywords{Hash tables, separate chaining, open addressing, linear/quadratic probing, double hashing}
@@ -32,7 +32,7 @@
   \vfill
 \end{minipage}\hfill
 \begin{minipage}{10cm}
-  \includegraphics[width=8cm]{hashsign}
+  \includegraphics[width=10cm]{hash-ex}
 \end{minipage}
 \end{slide}
 \addtocounter{outlineitem}{1}
@@ -124,11 +124,8 @@
 \item We can save on memory by folding up the table up onto
   itself\pauseh
 \end{itemize}
-\begin{center}
-  \begin{picture}(220,100)\pauselevel{=1 :4}
-    \put(0,0){\includegraphics[width=22cm]{nonhash}}\pause\pauselevel{=5}
-    \put(0,0){\includegraphics[width=22cm]{hashed}}\pause
-  \end{picture}
+\begin{center}\pauselevel{=1}
+  \multipdf[width=\linewidth]{folding}\pause
 \end{center}
 
 \end{slide}
@@ -141,18 +138,21 @@
 
 \begin{PauseHighLight}
   \begin{itemize}
-  \item A \emph{hashing function} \texttt{hashCode(x)} takes an object,
-    \texttt{x}, and returns a positive integer, the \emph{hash code}\pause
-  \item To turn the hash code into an address take the modulus of the
-    table size
-    \begin{java}
-      int index = abs(hashCode(x) % tableSize);$\pause$
-    \end{java}
+  \item A \emph{hash function} \texttt{h(x)} takes an object,
+    \texttt{x}, and returns an unsigned integer, the \emph{hash code}\pause
+  \item To turn the hash code into an address take the remainder on
+    dividing by the table size
+    \begin{cpp}
+      size_t index = h(x) % tableSize;$\pause$
+    \end{cpp}
   \item If \texttt{tableSize} $=2^n$ we can compute this more
-    efficiently using a mask
-    \begin{java}
-      int index = abs(hashCode(x) & (tableSize -1));$\pause$
-    \end{java}
+    efficiently using a mask (keeping the last $n$ bits)
+    \begin{cpp}
+      size_t index = h(x) & (tableSize - 1);$\pause$
+    \end{cpp}
+  \item {\small But then only the last $n$ bits of the hash code count,
+    so they must be well mixed; with a prime table size every bit
+    counts}\pause
   \end{itemize}
 \end{PauseHighLight}
 \end{slide}
@@ -187,18 +187,16 @@
 
 \begin{PauseHighLight}
   \begin{itemize}
-  \item A strings might be hashed using a function\pause
+  \item A string might be hashed using a function\pause
     \begin{cpp}
-      unsigned long long hash(string const& s) {
-        unsigned long long results = 12345;
-        
-        for (auto ch = s.begin(); ch != s.end(); ++ch) {
-          results = 127*results + static_cast<unsigned char>(*ch);
-        }
-        return results;
+      unsigned long long hashString(const string& s) {
+        unsigned long long result = 12345;
+        for (char ch : s)
+          result = 127*result + static_cast<unsigned char>(ch);
+        return result;
       }$\pause$
     \end{cpp}
-  \item The numbers 12345 and 127 is to try to prevent
+  \item The numbers 12345 and 127 are chosen to try to prevent
     clashes\pause---there are lots of alternatives\pauseb
   \item What we want is that strings that might be similar receive very
     different hash codes\pauseb
@@ -210,15 +208,21 @@
 %%%%%%%%%%%%%%%%%%%%%%% Next Slide %%%%%%%%%%%%%%%%%%%%%%%
 
 \begin{slide}
-\section{DIY}
+\section[-1]{DIY}
 
 \begin{PauseHighLight}
   \begin{itemize}
-  \item The \texttt{unordered\_set<T, Hash<T> >} allows you to define
-    your own hash function\pause
-  \item By default this is set to \texttt{std::hash<T>(T)}\pause
-  \item Not all classes have hash function defined so you will need to
-    do this\pause
+  \item \jl+unordered_set<T>+ uses \jl+std::hash<T>+, which exists for
+    numbers, strings, pointers, \ldots\pause
+  \item For your own types, give it a hash function (and an \jl+==+)
+    \begin{cpp}
+struct PointHash {
+  size_t operator()(const Point& p) const {
+    return 31*hash<int>()(p.x) + hash<int>()(p.y);
+  }
+};
+unordered_set<Point, PointHash> points;   // Point needs ==$\pause$
+    \end{cpp}
   \item Care is needed to make your hash function produce near random
     hash codes\pause
   \end{itemize}
@@ -243,7 +247,8 @@
     \item Open addressing---find a new position in the hash table\pause
     \end{itemize}
   \item Collisions add computational cost\pause
-  \item They occur when the hash table becomes full\pause
+  \item They start long before the table is full: with 23 people and 365
+    birthdays, a shared birthday is more likely than not\pause
   \item If the hash table becomes too full then it may need to be
     resized\pause
   \end{itemize}
@@ -264,7 +269,8 @@
     \item Iterate through the old hash table adding each element to the
       new hash table\pause
     \end{itemize}
-  \item Note that you have to recompute all the hash codes\pause
+  \item Note that you have to recompute every index (the hash code modulo
+    the new size)\pause
   \item Resizing a hash table has a modest amortised cost, but can give
     you a very hiccupy performance\pause
   \item The size of a hash table is a classic example of a memory-space
@@ -279,7 +285,7 @@
 %%%%%%%%%%%%%%%%%%%%%%% Next Slide %%%%%%%%%%%%%%%%%%%%%%%
 
 \begin{slide}
-\section{Separate Chaining}
+\section[-2]{Separate Chaining}
 
 \pausebuild
 \color{TextColor}
@@ -288,7 +294,7 @@
   entry\pauseh
 \end{itemize}
 \begin{center}
-  \multiinclude[graphics={width=\linewidth}]{hash-anim}\pause
+  \multipdf[width=0.9\textwidth]{hash-anim}\pause
 \end{center}
 \end{slide}
 
@@ -303,9 +309,9 @@
     on a key to find the table entry and then we search the list\pause
   \item The time complexity depends on where objects are hashed\pause
   \item If the objects are evenly dispersed in the table, search (and
-    insertion) is $\Omega(1)$\pause
-  \item If the objects are hashed to the same entry in the hash table
-    then search is $O(n)$\pause
+    insertion) is $O(1)$\pause
+  \item If the objects are all hashed to the same entry in the hash table
+    then search is $\Theta(n)$\pause
   \item Provided you have a good hashing function and the hash table
     isn't too full you can expect $\Theta(1)$ average case performance\pause
   \end{itemize}
@@ -332,8 +338,8 @@
   \end{itemize}
   \end{minipage}\hfill
   \begin{minipage}{10cm}
-    \includegraphics[width=10cm]{hash-ex.mps}\\
-    55, 17, 34, 63, 12
+    \includegraphics[width=10cm]{hash-ex}\\
+    55, 17, 63, 34, 12
   \end{minipage}
 \end{PauseHighLight}
 
@@ -362,11 +368,10 @@
 %%%%%%%%%%%%%%%%%%%%%%% Next Slide %%%%%%%%%%%%%%%%%%%%%%%
 
 \begin{slide}
-\section{Linear Probing}
-
-\pausebuild
+\section[-2]{Linear Probing}
+\pause\pb\pauselevel{=1}
 \begin{center}
-  \multiinclude[graphics={width=\linewidth}]{linear-probing}\pause
+  \multipdf[width=\textwidth]{linear-probing}\pause
 \end{center}
 \end{slide}
 
@@ -385,11 +390,11 @@
   \item Clusters will increase the number of probes needed to find an
     insert location\pause
   \item The proportion of full entries in the table is known as the
-    \emph{loading factor}\pause
+    \emph{load factor}\pause
   \end{itemize}
   \end{minipage}\hfill
   \begin{minipage}{7cm}
-    \includegraphics[width=7cm]{pile-up.mps}    
+    \includegraphics[width=4cm]{pile-up}    
   \end{minipage}
 \end{PauseHighLight}
 \end{slide}
@@ -443,18 +448,17 @@
 
 \begin{PauseHighLight}
   \begin{itemize}
-  \item An alternative strategy is to known as double hashing where the
+  \item An alternative strategy is known as double hashing, where the
     locations tried are $h(x)+d_i$ where $d_i = i\times h_2(x)$\pause
   \item $h_2(x)$ is a second hash function that depends on the
     key\pause
   \item A good choice is $h_2(x) = R - (x \mod R)$ where $R$ is a
     prime smaller than the table size\pause
-  \item It is important that $h_2(x)$ is not a divisor of the
-    table size\pause
+  \item The step $h_2(x)$ must have no common factor with the table
+    size, or the probes visit only some of the slots\pause
     \begin{itemize}
-    \item Either make sure the table size is prime or\pause
-    \item Set the step size to 1 if $h_2(x)$ is a divisor of the table
-      size\pause
+    \item E.g.\ size 12 and step 8 visit only 0, 8, 4, 0, \ldots\pause
+    \item The easy way: make the table size prime\pause
     \end{itemize}
   \end{itemize}
 \end{PauseHighLight}
@@ -489,11 +493,10 @@
 %%%%%%%%%%%%%%%%%%%%%%% Next Slide %%%%%%%%%%%%%%%%%%%%%%%
 
 \begin{slide}
-\section{Linear Probing Example}
-
-\pausebuild
+\section[-2]{Linear Probing Example}
+\pause\pb\pauselevel{=1}
 \begin{center}
-  \multiinclude[format=mps,graphics={width=\linewidth}]{hashfind}\pause
+  \multipdf[width=\textwidth]{hashfind}\pause
 \end{center}
 \end{slide}
 
@@ -504,8 +507,8 @@
 
 \begin{PauseHighLight}
   \begin{itemize}
-  \item One easy fix is to mark the deleted table with a special
-    entry\pause
+  \item One easy fix is to mark the deleted entry with a special
+    marker\pause
   \item A find method would consider this entry as full\pause
   \item An iterator would ignore this entry\pause
   \item An insert operator could insert a new entry in these special
@@ -518,11 +521,10 @@
 %%%%%%%%%%%%%%%%%%%%%%% Next Slide %%%%%%%%%%%%%%%%%%%%%%%
 
 \begin{slide}
-\section{Lazy Remove in Action}
-
-\pausebuild
+\section[-2]{Lazy Remove in Action}
+\pause\pb\pauselevel{=1}
 \begin{center}
-  \multiinclude[graphics={width=\linewidth}]{lazyremove}\pause
+  \multipdf[width=\textwidth]{lazyremove}\pause
 \end{center}
 \end{slide}
 
@@ -537,11 +539,13 @@
 
 \begin{PauseHighLight}
   \begin{itemize}
-  \item Most libraries including the STL (and the Java Collection
-    class) use separate chaining\pause
-  \item This has the advantage that its performance does not degrade
-    badly as the number of entries increase\pause
-  \item This reduces the need to resize the hash table\pause
+  \item C++'s \jl+unordered_map+ and Java's \texttt{HashMap} use separate
+    chaining\pause
+  \item Its performance does not degrade badly as the number of entries
+    increases, which reduces the need to resize\pause
+  \item Many newer, faster tables use open addressing (Python's
+    \texttt{dict}, Rust's \texttt{HashMap}, Google's ``Swiss tables''):
+    probing neighbouring slots is cache-friendly\pause
   \item The C++ standard did not include a hash table until C++11
     \Frowny\pause---although very good hash tables existed in C++\pause
   \end{itemize}
@@ -556,14 +560,14 @@
 
 \begin{PauseHighLight}
   \begin{itemize}
-  \item C++ also provides an \texttt{unordered\_map<Key, V>} class
-  \item It's performance is asymptotically superior to \texttt{map},
-    $O(1)$ rather than $O(\log(n))$\pause
-  \item Hash functions can take time to compute (it is often
-    $O(\log(n))$) so \texttt{unordered\_set}s might not be faster than
-    \texttt{set}s\pause
+  \item C++ also provides an \texttt{unordered\_map<Key, V>} class\pause
+  \item Its performance is asymptotically superior to \texttt{map}:
+    $O(1)$ on average rather than $O(\log(n))$\pause
+  \item But hashing a key takes time proportional to its length, and
+    each look-up is a jump to somewhere new in memory, so
+    \texttt{unordered\_set}s are not always faster than \texttt{set}s\pause
   \item One major difference is that the iterator for \texttt{set}s
-    return the elements in order, \texttt{undordered\_set}'s iterator
+    returns the elements in order; \texttt{unordered\_set}'s iterator
     doesn't\pause 
   \end{itemize}
 \end{PauseHighLight}
@@ -579,11 +583,13 @@
 \begin{PauseHighLight}
   \begin{itemize}
   \item Hash tables are used everywhere\pause
-  \item E.g. most databases use hash tables to speed up search\pause
-  \item In many document applications hash tables will be being
-    generated in the background\pause
-  \item Content addressability is ubiquitous to many application where
-    hash tables are used as standard\pause
+  \item Compilers and interpreters keep their symbol tables in them;
+    Python stores every object's attributes in a \texttt{dict}\pause
+  \item Databases use them for joins and for some indexes\pause
+  \item Caches (such as the LRU cache of the linked-list lecture) find
+    their entries with them\pause
+  \item Anywhere you need ``look this up by its key'', reach for a hash
+    table first\pause
   \end{itemize}
 \end{PauseHighLight}
 

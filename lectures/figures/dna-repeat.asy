@@ -14,7 +14,8 @@ for(int i=0; i<n; ++i) {
 }
 
 
-for(int i=3; i<9; ++i) {
+// copy positions 3..9, the span of each box, so the boxed strings are equal
+for(int i=3; i<10; ++i) {
   dna[i+23] = dna[i];
 }
 

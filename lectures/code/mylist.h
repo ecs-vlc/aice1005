@@ -1,6 +1,9 @@
 #ifndef MYLIST_H
 #define MYLIST_H
 
+// The singly linked list of the "links" lecture, with the iterator of the
+// "iterators" lecture.
+
 template <typename T>
 class MyList {
 private:
@@ -10,57 +13,56 @@ private:
     Node *next;
   };
 
+  Node *head;
+  unsigned noElements;
+
+public:
+  // public, so users can write MyList<T>::iterator
   struct iterator {
-    iterator(Node *pt): entry(pt) {}
+    Node* entry;
+    iterator(Node* pt): entry(pt) {}
     T& operator*() {return entry->value;}
-    const T& operator*() const {return entry->value;}
-    iterator operator++() {
+    iterator& operator++() {
       entry = entry->next;
-      return entry;
+      return *this;
     }
-    bool operator!=(const list_iterator& other) const {
+    bool operator!=(const iterator& other) const {
       return entry != other.entry;
     }
-
-    Node *entry;
   };
-  
-  Node *head;
-  unsigned n;
-public:
-  
-  MyList(): n(0), head(0) {}
-  
-  unsigned size() const {return n;}
-  
-  void push(T value) {
-    Node *start = new Node(value, head);
-    head = start;
-    ++n;
-  }
 
-  T top() const {return head->value;}
-  
-  void pop() {
-    Node *dead = head;
-    head = dead->next;
-    delete dead;
-    --n;
-  }
-  
+  MyList(): head(nullptr), noElements(0) {}
+
+  // copying would copy only head, so two lists would delete the same nodes
+  MyList(const MyList&) = delete;
+  MyList& operator=(const MyList&) = delete;
+
+  ~MyList() {while (!empty()) remove_head();}
+
+  unsigned size() const {return noElements;}
+
   bool empty() const {
-    return head == 0;
+    return head == nullptr;
   }
 
-  ~MyList() {
-    while (!empty()) {
-      pop();
-    }
+  void add(T element) {
+    Node *newNode = new Node(element, nullptr);
+    newNode->next = head;
+    head = newNode;
+    noElements++;
   }
 
-  iterator begin() {return list_iterator(head);}
-  iterator end() {return list_iterator(0);}
-  
+  T get_head() const {return head->value;}   // the list must not be empty
+
+  void remove_head() {
+    Node* dead = head;
+    head = head->next;
+    noElements--;
+    delete dead;
+  }
+
+  iterator begin() {return iterator(head);}
+  iterator end() {return iterator(nullptr);}
 };
 
 #endif

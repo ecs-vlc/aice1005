@@ -73,21 +73,22 @@
 \begin{slide}
 \section{Defining Trees}
 
-\begin{PauseHighLight}
+\pausebuild
+\color{TwoColor}
+\begin{itemize}
+\item Mathematically a tree is a \emph{connected acyclic undirected
+    graph}\pauseh
   \begin{itemize}
-  \item Mathematically a tree is an \emph{acyclic undirected
-      graph}\pause
-    \begin{itemize}
-    \item \emph{graph}: a structure consisting of \emph{nodes} or
-      \emph{vertices} joined by \emph{edges}\pause
-    \item \emph{undirected}: the edges goes both ways\pause
-    \item \emph{acyclic}: there are no cycles in the graph\pause
-    \end{itemize}
+  \item \emph{graph}: a structure consisting of \emph{nodes} or
+    \emph{vertices} joined by \emph{edges}\pauseh
+  \item \emph{undirected}: the edges go both ways\pauseh
+  \item \emph{connected}: every node can be reached from every other;
+    \emph{acyclic}: there are no cycles\pauseh
   \end{itemize}
-  \begin{center}\pauselevel{=2}
-    \multiinclude[graphics={width=\linewidth}]{tree-def}\pause
-  \end{center}
-\end{PauseHighLight}
+\end{itemize}
+\begin{center}\pauselevel{=1}
+  \multipdf[width=0.8\linewidth]{tree-def}\pause
+\end{center}
 \end{slide}
 
 %%%%%%%%%%%%%%%%%%%%%%% Next Slide %%%%%%%%%%%%%%%%%%%%%%%
@@ -95,21 +96,19 @@
 \begin{slide}
 \section[-2]{Borrowing from Nature}
 
-\begin{PauseHighLight}
-  \begin{itemize}\squeeze
-  \item We often impose an ordering on the nodes (or a direction on the
-    edges)\pause---known as a rooted tree\pause
-  \item Borrowing from nature, we recognise one node as the
-    \emph{root} node\pause
-  \item Nodes have \emph{children} nodes living beneath them
-  \item Each child has a \emph{parent} node above them except the
-    root\pause
-  \item Nodes with no children are \emph{leaf} nodes\pause
-  \end{itemize}
-  \begin{center}\pauselevel{=2}
-    \multiinclude[graphics={height=5cm}]{tree-def2}\pause
-  \end{center}\vspace{-2cm}
-\end{PauseHighLight}
+\pausebuild
+\color{TwoColor}
+\begin{itemize}\squeeze
+\item In computing we mostly use \emph{rooted} trees\pauseh
+\item The edges are given a direction, away from one node\pauseh
+\item Borrowing from nature, that node is the \emph{root}\pauseh
+\item Nodes have \emph{children} below them; every node except the root
+  has one \emph{parent} above it\pauseh
+\item Nodes with no children are \emph{leaf} nodes\pauseh
+\end{itemize}
+\begin{center}\pauselevel{=1}
+  \multipdf[height=5cm]{tree-def2}\pause
+\end{center}
 \end{slide}
 
 %%%%%%%%%%%%%%%%%%%%%%% Next Slide %%%%%%%%%%%%%%%%%%%%%%%
@@ -119,15 +118,15 @@
 \pausebuild
 \begin{itemize}
 \item One small biological inconsistency\pause
-\item Yep!, computer scientists draw there trees upside down\pause
+\item Yep! Computer scientists draw their trees upside down\pause
   \begin{itemize}
   \item root at the top
   \item leaves at the bottom\pause
   \end{itemize}
-  \begin{center}\pauselevel{=2}
-    \multiinclude[graphics={height=8cm}]{tree-def3}\pause
-  \end{center}
 \end{itemize}
+\begin{center}\pauselevel{=2}
+  \multipdf[height=7cm]{tree-def3}\pause
+\end{center}
 \end{slide}
 
 
@@ -136,14 +135,15 @@
 \begin{slide}
 \section{Subtrees}
 
-\begin{PauseHighLight}
-  \begin{itemize}
-  \item We can think of the tree made up of \emph{subtrees}
-  \end{itemize}
-  \begin{center}
-    \multiinclude[graphics={height=5cm}]{subtree-def}\pause
-  \end{center}
-\end{PauseHighLight}
+\pausebuild
+\color{TwoColor}
+\begin{itemize}
+\item We can think of a tree as made up of \emph{subtrees}: each child
+  is the root of a smaller tree\pauseh
+\end{itemize}
+\begin{center}\pauselevel{=1}
+  \multipdf[height=6cm]{subtree-def}\pause
+\end{center}
 \end{slide}
 
 %%%%%%%%%%%%%%%%%%%%%%% Next Slide %%%%%%%%%%%%%%%%%%%%%%%
@@ -161,7 +161,7 @@
   levels\pauseh
 \end{itemize}
 \begin{center}\pauselevel{=1}
-  \multiinclude[graphics={width=\linewidth}]{tree-depth}\pause
+  \multipdf[width=\linewidth]{tree-depth}\pause
 \end{center}
 
 \end{slide}
@@ -189,7 +189,7 @@
   \end{align*}\vspace{-1cm}
 \end{itemize}
 \begin{center}\pauselevel{=1}
-  \multiinclude[graphics={width=0.9\linewidth}]{binary-tree-def}\pause    
+  \multipdf[width=0.7\linewidth]{binary-tree-def}\pause    
 \end{center}\vspace{-1cm}
 \end{slide}
 
@@ -206,7 +206,7 @@
     represent formulae
   \end{itemize}
   \begin{center}
-    \includegraphics[width=20cm]{expression-tree} \pause
+    \includegraphics[width=0.8\linewidth]{expression-tree}\pause
   \end{center}
 \end{PauseHighLight}
 
@@ -224,10 +224,10 @@
   \begin{itemize}
   \item We wish to build a generic binary tree class with each node
     housing an element\pause
-  \item Again we use a \texttt{Node<T>} class as the building block
+  \item Again we use a nested \texttt{Node} class as the building block
     for our data structure---in this case a node of the tree\pause
-  \item The \texttt{Node<T>} class will contain a pointer to left and
-    right children\pause
+  \item Each \texttt{Node} contains pointers to its left and right
+    children\pause
   \item To help navigate the tree each node will contain a pointer to
     its parent\pause
   \end{itemize}
@@ -251,10 +251,8 @@ private:$\pause$
     Node* left = nullptr;
     Node* right = nullptr;
 
-    Node(const T& value, Node* parent_node) {
-      element = value;
-      parent = parent_node;
-    }
+    Node(const T& value, Node* parent_node):
+      element(value), parent(parent_node) {}
   };$\pause$
 
   unsigned no_elements = 0;
@@ -265,9 +263,35 @@ public:
 \end{cpp}
 \end{minipage}\hspace{2cm}
 \begin{minipage}{9cm}
-\vspace{-5cm}
-\includegraphics[width=9cm]{tree-entry}
+\vspace{5cm}
+\includegraphics[width=8.5cm]{tree-entry}
 \end{minipage}
+\end{slide}
+
+%%%%%%%%%%%%%%%%%%%%%%% Next Slide %%%%%%%%%%%%%%%%%%%%%%%
+
+\begin{slide}
+\section{Destructor}
+
+\begin{PauseHighLight}
+  \begin{itemize}
+  \item Every node was made with \jl+new+, so the destructor must delete
+    them all\pause
+  \item Delete both subtrees, then the node itself: recursion on subtrees
+    \begin{cpp}
+  ~binary_tree() {destroy(root);}
+
+  void destroy(Node* node) {
+    if (node == nullptr) return;
+    destroy(node->left);
+    destroy(node->right);
+    delete node;
+  }$\pause$
+    \end{cpp}
+  \item (Deleting the node first would lose its children)\pause
+  \item As for linked lists, forbid copying\pause
+  \end{itemize}
+\end{PauseHighLight}
 \end{slide}
 
 %%%%%%%%%%%%%%%%%%%%%%% Next Slide %%%%%%%%%%%%%%%%%%%%%%%
@@ -300,13 +324,10 @@ public:
 
 \begin{slide}
 \section[-1]{Example Binary Search Tree}
-
-\begin{PauseHighLight}
-  \begin{center}
-    \multiinclude[graphics={width=\linewidth}]{bst}\pause
-  \end{center}
-\end{PauseHighLight}
-
+\pause\pb
+\begin{center}
+  \multipdf[width=\linewidth]{bst}\pause
+\end{center}
 \end{slide}
 
 %%%%%%%%%%%%%%%%%%%%%%% Next Slide %%%%%%%%%%%%%%%%%%%%%%%
@@ -327,7 +348,7 @@ public:
       \pauselevel{=1, highlight =4 :5, highlight =7 :7}\pause
     \item If greater than element go right
       \pauselevel{=1, highlight =6 :6}\pause
-    \item If equal to element found
+    \item If equal to element, found it
       \pauselevel{=1, highlight =8 :8}\pause
     \end{itemize}
   \end{itemize}
@@ -335,7 +356,7 @@ public:
 \begin{minipage}{13cm}
 \color{TextColor}
   \begin{center}\pauselevel{=1}
-    \multiinclude[graphics={width=13cm}]{bst-find}\pause
+    \multipdf[width=13cm]{bst-find}\pause
   \end{center}
 \end{minipage}
 \end{slide}
@@ -345,18 +366,18 @@ public:
 \begin{slide}
 \section[-1]{Speed of Search}
 
-\begin{PauseHighLight}
-  \begin{itemize}
-  \item The number of comparisons necessary to find an element in a
-    binary tree depends on the level of the node in the tree\pause
-  \item The worst case number of comparisons is therefore the height of
-    the tree\pause
-  \item This depends on the density of the tree\pause
-  \end{itemize}
-  \begin{center}
-    \multiinclude[graphics={width=\linewidth}]{tree_shape}\pause
-  \end{center}
-\end{PauseHighLight}
+\pausebuild
+\color{TwoColor}
+\begin{itemize}
+\item The number of comparisons needed to find an element depends on
+  its level in the tree\pauseh
+\item The worst case is the height of the tree\pauseh
+\item This depends on the shape of the tree: a chain is no better than a
+  linked list\pauseh
+\end{itemize}
+\begin{center}\pauselevel{=1}
+  \multipdf[width=0.8\linewidth]{tree_shape}\pause
+\end{center}
 \end{slide}
 
 
@@ -377,7 +398,8 @@ public:
       \{1,3,5,5,3,4\} = \{5, 3, 4, 1\} = \{1, 3, 4, 5\}\pause 
     \end{align*}
   \item This allows rapid search---a feature we care about\pause
-  \item Binary trees are one of the efficient ways of implementing a set\pause
+  \item Binary search trees are one of the efficient ways of implementing
+    a set\pause
   \end{itemize}
 \end{PauseHighLight}
 \end{slide}
@@ -390,15 +412,15 @@ public:
 
   \begin{PauseHighLight}
     \begin{itemize}
-    \item The standard template library provides a class \texttt{std:set<T>}\pause
+    \item The standard library provides a class \jl+std::set<T>+\pause
     \item This contains many functions like
       \begin{itemize}
       \item Constructors
-      \item \texttt{size()}
-      \item \texttt{insert(T\, o)}
-      \item \texttt{find(T\, o)}
-      \item \texttt{erase(T\, o)}
-      \item \texttt{begin()} and \texttt{end()}
+      \item \jl+size()+
+      \item \jl+insert(const T& x)+
+      \item \jl+find(const T& x)+
+      \item \jl+erase(const T& x)+
+      \item \jl+begin()+ and \jl+end()+
       \end{itemize}\pause
     \end{itemize}
   \end{PauseHighLight}
@@ -411,19 +433,19 @@ public:
 
 \begin{PauseHighLight}
   \begin{itemize}
-  \item To sort any objects they must be comparable\pause
+  \item To keep elements in order they must be comparable\pause
   \item In the STL the set implementation has a second template
     parameter: \jl$std::set<T, Compare = less<T>>$\pause
-  \item by default this is defined to be \jl$less<T>$ (which is a function
-    already defined for most common types) which you can define\pause
-  \item If you have a set of complex objects you will have to define
-    \texttt{Compare}
+  \item By default this is \jl$less<T>$, which compares with \jl$<$, so
+    it works for any type that has a \jl$<$\pause
+  \item For a type without \jl$<$, or to use a different order, define
+    your own \texttt{Compare}
     \begin{cpp}
-      bool MyCompare(MyObject left, MyObject right) {
-        return something
-      }
-
-      mySet = set<MyObject, MyCompare>;
+struct MyCompare {
+  bool operator()(const MyObject& a, const MyObject& b) const {
+    return /* true if a comes before b */; }
+};
+set<MyObject, MyCompare> mySet;
     \end{cpp}\pause
   \end{itemize}
 \end{PauseHighLight}
@@ -462,41 +484,28 @@ public:
 %%%%%%%%%%%%%%%%%%%%%%% Next Slide %%%%%%%%%%%%%%%%%%%%%%%
 
 \begin{slide}
-\section{Add an Element}
+\section[-2]{Add an Element}
 
 \begin{cpp}
   pair<iterator, bool> insert(const T& element) {
-    if (no_elements==0) {
-      root = new Node(element, nullptr);
-      ++no_elements;
-      return pair<iterator, bool>(iterator(root), true);
-    }$\pause$
     Node* parent = nullptr;
     Node* current = root;
     while(current != nullptr) {
-      if (current->element == element) {
-	return pair<iterator, bool>(iterator(nullptr), false);
-      }$\pause$
+      if (current->element == element)        // already there
+	return pair<iterator, bool>(iterator(current), false);$\pause$
       parent = current;
-      if (element < current->element) {
+      if (element < current->element)
 	current = current->left;
-      } else {
+      else
 	current = current->right;
-      }
     }$\pause$
-
-    
-
-
-
-
-    
     current = new Node(element, parent);
-    if (element < parent->element) {
+    if (parent == nullptr)                    // the tree was empty
+      root = current;
+    else if (element < parent->element)
       parent->left = current;
-    } else {
+    else
       parent->right = current;
-    }
     ++no_elements;
     return pair<iterator, bool>(iterator(current), true);
   }$\pause$
@@ -507,11 +516,9 @@ public:
 
 \begin{slide}
 \section[-1]{Tree in Action}
-\pb\pause
+\pause\pb\pauselevel{=1}
 \begin{center}
-  \includegraphics[width=0.9\linewidth]{binarytree-add0}\mypl{1}
-  \multido{\ia=1+1,\ib=2+1}{19}{%
-    \llap{\includegraphics[width=0.9\linewidth]{binarytree-add\ia}}\mypl{\ib}}
+  \multipdf[width=0.9\linewidth]{binarytree-add}\pause
 \end{center}
 \end{slide}
 
@@ -568,12 +575,12 @@ public:
     the tree\pause
   \item \texttt{end()} provides a ``pointer'' past the end\pause
   \item \texttt{operator*()} returns the element\pause
-  \item \texttt{opeator++()} increments the ``pointer''\pause
-  \item \texttt{operator!=(lhs, rhs)} is used to compare iterators\pause
+  \item \texttt{operator++()} increments the ``pointer''\pause
+  \item \texttt{operator!=()} is used to compare iterators\pause
     \begin{cpp}
       set<int> mySet;
       ...
-      for(auto pt=mySet.begin(), pt!=mySet.end(), ++pt) {
+      for(auto pt=mySet.begin(); pt!=mySet.end(); ++pt) {
         cout << *pt;
       }
     \end{cpp}\pause
@@ -590,25 +597,25 @@ public:
 \begin{cpp}
 class binary_tree {
 $\pause$
-private:
+public:
   class iterator {
   private:
     Node* current;$\pause$
     
   public:
-    iterator(Node* node) {current=node;}$\pause$
-    T operator*() const {return current->element;}$\pause$
-    iterator operator++() {
+    iterator(Node* node): current(node) {}$\pause$
+    const T& operator*() const {return current->element;}$\pause$
+    iterator& operator++() {
       current = successor(current);
       return *this;
     }$\pause$
-    bool operator!=(const iterator& other) {
-      return current!=other.current;
+    bool operator!=(const iterator& other) const {
+      return current != other.current;
     }
   };$\pause$
 
   iterator begin() {...}
-  iterator end() {return iterator(nullptr)}
+  iterator end() {return iterator(nullptr);}
 
 };$\pause$
 \end{cpp}
@@ -619,28 +626,31 @@ private:
 \begin{slide}
 \section[-2.5]{Successor}
 
-\begin{PauseHighLight}
-  \begin{itemize}\squeeze
-  \item To find the successor we first start in the left most branch
-    \pauselevel{=1, =6}\pause
-  \item We follow two rules\pause
-    \begin{enumerate}
-    \item \textbf{If} right child exist \textbf{then} move right once
-      and then move as far left as possible
-      \pauselevel{=3, =8, =10, =11, =14, =15, =17}\pause
-    \item \textbf{else} go \textit{up} to the left as far as possible
-      and then move up right
-      \pauselevel{=4, =7, =9, =12, =13, =16, =18}\pause
-    \end{enumerate}
-  \end{itemize}\pauselevel{=5}
-  \begin{center}
-    \multiinclude[graphics={height=7cm}]{bst-traverse}\pause\\
-    \pauselevel{=6} $\textcolor{TextColor}{\{}15\pause\ 25\pause\
-    28\pause\ 30\pause\ 32\pause\
-    36\pause\ 37\pause\ 50\pause\ 53\pause\ 59\pause\ 61\pause\
-    68\pause\ 75\textcolor{TextColor}{\}}\pause$
-  \end{center}
-\end{PauseHighLight}
+\pausebuild
+\color{TwoColor}
+\begin{itemize}\squeeze
+\item \jl+begin()+ is the leftmost node
+  \pauselevel{=1, highlight =1 :1, highlight =6 :6}\pause
+\item We follow two rules
+  \pauselevel{=1, highlight =2 :2}\pause
+  \begin{enumerate}
+  \item \textbf{If} right child exist \textbf{then} move right once
+    and then move as far left as possible
+    \pauselevel{=1, highlight =3 :3, highlight =8 :8, highlight =10 :10, highlight =11 :11, highlight =14 :14, highlight =15 :15, highlight =17 :17}\pause
+  \item \textbf{else} move \textit{up} as long as we are a right child,
+    then up once more (past the root: the end)
+    \pauselevel{=1, highlight =4 :4, highlight =7 :7, highlight =9 :9, highlight =12 :12, highlight =13 :13, highlight =16 :16, highlight =18 :18, highlight =19 :19}\pause
+  \end{enumerate}
+\end{itemize}
+\color{TextColor}
+\pauselevel{=5}
+\begin{center}
+  \multipdf[height=7cm]{bst-traverse}\pause\\
+  \pauselevel{=6} $\{15\pause\ 25\pause\
+  28\pause\ 30\pause\ 32\pause\
+  36\pause\ 37\pause\ 50\pause\ 53\pause\ 59\pause\ 61\pause\
+  68\pause\ 75\}\pause$
+\end{center}
 
 \end{slide}
 

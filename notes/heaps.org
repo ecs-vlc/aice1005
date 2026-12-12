@@ -1,0 +1,266 @@
+#+TITLE: AICE1005: Algorithms and Analysis
+#+SUBTITLE: Subsidiary Notes --- Lecture 13: Heaps
+#+SETUPFILE: setup.org
+
+* Keywords
+  * heap, min-heap, complete binary tree, priority queue, percolate up, percolate down, heap sort, priority_queue, discrete-event simulation, synfire chain, leftist heap, pairing heap
+
+* Main Points
+
+A /priority queue/ hands out its elements in order of priority, smallest
+first, whatever order they went in.  The /binary heap/ implements one with
+$O(\log n)$ insertion and removal, using nothing more than an array.  It
+is one of the most useful data structures there is: event simulations,
+greedy algorithms, the shortest-path and spanning-tree algorithms later in
+the course, and a sort algorithm all rest on it.
+
+** What a Heap Is
+   * A (min-)heap is a binary tree with two properties:
+     * it is /complete/: every level is full except perhaps the lowest,
+       which is filled from the left;
+     * every node is less than or equal to its children (the /heap
+       property/).  So the smallest element is at the root
+   * A heap is /not/ a binary search tree.  Nothing says the left child is
+     smaller than the right one; a heap is only partly ordered, which is
+     what makes it cheap to keep up to date
+
+     #+ATTR_LATEX: :width 0.5\linewidth
+     [[file:figures/aheap.pdf]]
+
+** Heaps in Arrays
+   * Because the tree is complete it fits in an array with no gaps: store
+     the nodes level by level, left to right.  With the root at index 0,
+     the node at index $i$ has
+     $$ \text{children at } 2i+1 \text{ and } 2i+2, \qquad
+        \text{parent at } \lfloor (i-1)/2 \rfloor. $$
+     So moving around the tree is arithmetic, not following pointers.
+     There are no node objects to allocate and the data sits together in
+     memory (lecture 6)
+   * The height of a complete tree of $n$ nodes is
+     $\lfloor\log_2 n\rfloor + 1$, so walking from the root to a leaf is
+     $O(\log n)$
+
+** Push and Pop
+   * *Push* puts the new element in the first free place (the end of the
+     array), which keeps the tree complete, then /percolates it up/:
+     while it is smaller than its parent, swap them
+   * *Pop* removes the root.  It moves the last element into the root's
+     place, again keeping the tree complete, then /percolates it down/:
+     while it is larger than its smaller child, swap them
+   * Each step moves one level, so both are $O(\log n)$; =top= is $O(1)$
+   * In practice push is often cheaper than that.  A new element with a
+     random priority usually stops after a level or two, because most
+     nodes are near the bottom.  Experiment 2 pushes $10^7$ random
+     integers at about 8 ns each
+
+** The STL priority\_queue
+   * =#include <queue>= gives =priority_queue<T>=: a binary heap stored in
+     a =vector=, with =push=, =top=, =pop=, =size= and =empty=.  It differs
+     from the lecture's =heapPQ= in three ways:
+     * it is a /max/-heap: =top()= is the /largest/ element.  For the
+       smallest, give it =greater=:
+       #+begin_src cpp
+         priority_queue<int, vector<int>, greater<int>> pq;
+       #+end_src
+     * there is no separate priority: the elements themselves are compared.
+       Store a =pair<P, T>= (pairs compare by their first member), or give
+       your own comparison, as the synfire code does for its spikes
+     * only the top can be seen: you cannot iterate over it or change an
+       element's priority
+   * Like =stack::pop=, =priority_queue::pop()= returns nothing: read
+     =top()= first
+   * *Changing a priority.*  Dijkstra's shortest-path algorithm (later in
+     the course) needs to lower priorities.  With =priority_queue= the
+     usual trick is to push the element again with its new priority, and
+     to ignore the stale copy when it comes off the top.  The lecture's
+     alternative, a heap plus a map from each element to its position in
+     the array, does it in place, in $O(\log n)$
+   * Python has =heapq= (functions that treat a list as a min-heap); Java
+     has =PriorityQueue= (a min-heap)
+
+** Discrete-Event Simulation
+   * In a /discrete-event/ simulation nothing happens between events.
+     Instead of advancing a clock in small steps, keep the future events on
+     a priority queue ordered by time, and repeatedly take the earliest:
+     the clock jumps straight from one event to the next, however far apart
+     they are
+   * Handling an event may create new ones (a neuron fires, and its spikes
+     arrive at other neurons later), which are pushed onto the queue.  The
+     cost is $O(\log n)$ per event, where $n$ is the number of events
+     pending, so the time depends on how much happens, not on how long the
+     simulation runs
+   * *The synfire chain* (=code/synfire=) is an example.  A ring of 6
+     groups of 100 neurons; every neuron connects to about half of the next
+     group, each connection with its own delay of $1 \pm 0.1$.  A neuron
+     loses charge steadily, and fires when 25 or so spikes reach it close
+     enough together.  Start 70 neurons of group 0 firing within 0.1 of
+     each other.  The different delays might be expected to smear the
+     pulse out.  Instead it /sharpens/: the spread of firing times falls
+     from 0.029 to 0.018, smaller than the spread of the delays themselves,
+     because each neuron fires when the /average/ of many inputs crosses
+     its threshold.  The pulse goes round the ring and carries on into a
+     second lap (the simulation stops at 8 time units)
+
+     #+ATTR_LATEX: :width 0.4\linewidth
+     #+CAPTION: The pulse in group 1 at $t \in [7, 7.5)$: every neuron of the group fires within a few hundredths of a time unit.
+     [[file:figures/synfire-14.pdf]]
+
+** Heap Sort
+   * Push everything onto a heap, then pop it all off: $O(n\log n)$
+   * Two improvements make it a serious algorithm.  A heap can be /built/
+     from $n$ elements in $O(n)$ rather than $O(n\log n)$, by percolating
+     down from the middle of the array towards the front (=std::make_heap=
+     does this).  And the sort can be done /in place/: each pop frees the
+     last slot of the array, which is where the popped element belongs
+     (with a max-heap).  =std::make_heap= followed by =std::sort_heap= is
+     heap sort, using no extra memory
+   * Heap sort is $O(n\log n)$ even in the worst case, but it is not
+     /stable/ (equal elements may change order) and its jumps around the
+     array are unfriendly to the cache.  Experiment 2 sorts $10^7$
+     integers: =sort_heap= takes about 0.8 s, =std::sort= about 0.16 s.
+     =std::sort= is usually quicksort, which switches to heap sort if it
+     notices it is going badly, to keep its $O(n\log n)$ worst case
+
+** Other Heaps
+   * Two binary heaps cannot be merged quickly: concatenating the arrays
+     and rebuilding takes $O(n)$.  /Mergeable/ heaps are pointer-based
+     trees that merge in $O(\log n)$ or better: leftist heaps, skew heaps,
+     binomial queues, pairing heaps and Fibonacci heaps.  Push is "merge
+     with a one-element heap", and pop is "remove the root and merge its
+     subtrees"
+   * How much are they used?  Not much.  Binary heaps (sometimes 4-ary,
+     for the cache) are used almost everywhere.  Pairing heaps appear in
+     some libraries (Boost has one) and do well when priorities change
+     often.  Leftist heaps are the standard priority queue in functional
+     languages, where data is never changed in place.  Fibonacci heaps
+     give the best known bounds for Dijkstra's algorithm on paper, but are
+     usually slower in practice
+   * The heap with a map, so that priorities can change, is the one you
+     are most likely to need
+
+* Further Reading
+  * R. Sedgewick and K. Wayne, /Algorithms/ (4th edition, 2011), Section
+    2.4: priority queues and heap sort, including the index priority queue
+  * T. H. Cormen, C. E. Leiserson, R. L. Rivest and C. Stein,
+    /Introduction to Algorithms/: the chapter on heap sort, and the proof
+    that a heap can be built in $O(n)$
+  * C. Okasaki, /Purely Functional Data Structures/ (1998): leftist and
+    other heaps without changing data in place
+  * M. Abeles, /Corticonics/ (1991): the neuroscience of synfire chains
+
+* Exercises
+
+** Index arithmetic
+   * In a heap stored from index 0, what are the indices of the parent and
+     children of the element at index 5?  Which index holds the last
+     element whose children exist, in a heap of 12 elements?
+
+** Pushing by hand
+   * The lecture's heap is stored as (2, 5, 12, 8, 7, 13, 17, 13, 12, 9,
+     7, 14).  Push 3.  What is the array afterwards?
+
+** Popping by hand
+   * Starting again from the same heap, pop the top.  What is the array
+     afterwards?
+
+** Is it a heap?
+   * Are these arrays min-heaps?  (a) 1, 3, 2, 6, 4, 5, 7  (b) 1, 3, 2, 6,
+     2, 5  (c) 1, 2, 3, 4, 5, 6, 7
+
+** The k largest
+   * Write a function that returns the $k$ largest numbers in a vector of
+     $n$, in $O(n\log k)$ time, using a =priority_queue= of at most $k$
+     elements.  (Hint: keep the $k$ largest seen so far in a min-heap)
+
+** Breaking the synfire chain
+   * In =synfire.cc=, increase =delaySpread= (the spread of the delays,
+     0.1 in the lecture) and run the simulation again.  At what spread does
+     the pulse die out?  Why should a larger spread kill it?  What happens
+     if you change =numStart= (the neurons that start the pulse) or
+     =threshold=?
+
+* Experiments
+  * *The synfire chain.*  Download =synfire.cc= and =neuron.h= from the
+    course web page:
+    #+begin_example
+      g++ -std=c++17 -O2 synfire.cc -o synfire
+      ./synfire
+    #+end_example
+    It prints how many neurons of each group fire in each half time unit,
+    and the size, mean time and spread of each pulse.  Then try the last
+    exercise.  Find the priority queue in =neuron.h=: why does it use
+    =greater<Spike>=?
+  * *Building and sorting.*  Time $10^7$ =push=es onto a =priority_queue=,
+    then =std::make_heap= on the same numbers, =std::sort_heap=, and
+    =std::sort=.  Which is fastest, and does it match the Big-O?
+
+* Answers
+
+** Index arithmetic
+   * Parent $\lfloor 4/2 \rfloor = 2$; children 11 and 12.  In a heap of 12
+     the last element is at index 11, whose parent is at index 5: elements
+     0 to 5 have children
+
+** Pushing by hand
+   * 3 goes to index 12; its parent (index 5) holds 13, so swap; its new
+     parent (index 2) holds 12, so swap; its parent (index 0) holds 2, so
+     stop.  Result: 2, 5, 3, 8, 7, 12, 17, 13, 12, 9, 7, 14, 13
+
+** Popping by hand
+   * Remove 2 and move the last element, 14, to the root: 14, 5, 12, 8,
+     7, 13, 17, 13, 12, 9, 7.  The smaller child is 5: swap.  At index 1
+     the children are 8 and 7: swap with 7.  At index 4 the children are 9
+     and 7: swap with 7.  Index 10 has no children: stop.  Result: 5, 7,
+     12, 8, 7, 13, 17, 13, 12, 9, 14
+
+** Is it a heap?
+   * (a) Yes.  (b) No: index 4 holds 2, but its parent (index 1) holds
+     the larger 3.  (c) Yes: a sorted array is always a min-heap
+
+** The k largest
+   #+begin_src cpp
+     vector<int> largest(const vector<int>& v, size_t k) {
+       priority_queue<int, vector<int>, greater<int>> best;  // a min-heap
+       for (int x : v) {
+         if (best.size() < k)
+           best.push(x);
+         else if (x > best.top()) {   // beats the smallest of the best
+           best.pop();
+           best.push(x);
+         }
+       }
+       vector<int> out;
+       while (!best.empty()) {
+         out.push_back(best.top());
+         best.pop();
+       }
+       return out;                    // smallest of the k first
+     }
+   #+end_src
+   * Each element costs at most one pop and one push on a heap of $k$
+     elements, so the total is $O(n\log k)$.  For $k$ much smaller than
+     $n$ that beats sorting, and it never needs more than $k$ elements in
+     memory: it works on a stream of data too large to store
+
+** Breaking the synfire chain
+   * Running it (2026): with a spread of 0.2 the pulse survives, with a
+     spread of firing times of about 0.04; with 0.3 it fades (70, 60 and
+     21 neurons firing, then none); from 0.4 up it dies in the first group
+     it reaches
+   * A neuron fires only if about 25 spikes reach it close enough together,
+     before their charge leaks away.  If the spikes are spread over too
+     long a time, the early ones have leaked before the late ones arrive,
+     fewer neurons reach threshold, the next pulse is smaller and more
+     spread out still, and it collapses.  Fewer starting neurons or a
+     higher threshold make the chain fail sooner; more make it more
+     robust
+
+** Experiments
+   * =greater<Spike>= turns the max-heap into a min-heap ordered by arrival
+     time, so =top()= is the spike that arrives /first/
+   * On the 2026 laptop: $10^7$ pushes 0.08 s, =make_heap= 0.03 s,
+     =sort_heap= 0.8 s, =std::sort= 0.16 s.  Building with =make_heap= is
+     $O(n)$ and fastest.  Heap sort and =std::sort= are both $O(n\log n)$,
+     but heap sort is five times slower, because of the cache
+
+* COMMENT [[file:set_algorithms.org][Next]]

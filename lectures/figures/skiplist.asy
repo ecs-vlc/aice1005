@@ -1,3 +1,5 @@
+// Searching a skip list (links.tex, "Skip Lists"): ships skiplist-0.pdf,
+// -1, -2 for \multipdf.  The frames are cumulative.
 import myutil;
 size(400,0);
 
@@ -48,17 +50,18 @@ label("level 0", (-1,0), W);
 label("level 1", (-1,2), W);
 label("level 2", (-1,4), W);
 
-draw(box((-3.1,-0.6),(18.6,5.9)),white);
+draw(box((-3.1,-0.6),(18.6,6.3)),white);
 
-shipout("skiplist0");
+shipout("skiplist-0");
 
 label("contains(79)",(0,5), N, red);
 
-shipout("skiplist1");
+shipout("skiplist-1");
 
 draw((0.6,3.8)..(3,3.4)..(7.3,3.8), red+linewidth(2), Arrow(HookHead,8));
 draw((8.2,3.4)..(8.4,3)..(8.2,2.6), red+linewidth(2), Arrow(HookHead,5));
 draw((8.6,1.8)..(10,1.4)..(11.3,1.8), red+linewidth(2), Arrow(HookHead,8));
 draw((12.2,1.4)..(12.4,1)..(12.2,0.6), red+linewidth(2), Arrow(HookHead,5));
 draw((12.6,-0.2)..(13,-0.3)..(13.3,-0.2), red+linewidth(2), Arrow(HookHead,5));
-shipout("skiplist2");
+shipout("skiplist-2");
+erase();   // or asy ships the picture again as skiplist.pdf

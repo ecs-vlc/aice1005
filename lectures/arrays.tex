@@ -7,7 +7,7 @@
 
 \vspace*{-2cm}
 \begin{center}
-  \includegraphics[height=11cm]{array}
+  \includegraphics[height=10cm]{pigeonholes}
 \end{center}
 \vspace*{-1cm}
 \keywords{Variable length arrays, implementing stacks}
@@ -28,7 +28,7 @@
   \vfill
 \end{minipage}\hfill
 \begin{minipage}{10cm}
-  \includegraphics[width=10cm]{array}
+  \includegraphics[width=10cm]{pigeonholes}
 \end{minipage}
 \end{slide}
 \addtocounter{outlineitem}{1}
@@ -153,11 +153,12 @@
     capacity\pause
   \item However, how big is big enough?\pause
   \item What happens when we have an array of arrays?\pause
-  \item Memory like time is resource we should care about\pause
+  \item Memory, like time, is a resource we should care about\pause
   \item In an analogy with \emph{time complexity} we also care about
     \emph{space complexity} (i.e. how much memory we need)\pause
   \item If we want to store $n$ elements it is reasonable to expect that
-    we use $c\, n$ bits of memory where we want to keep $c$ small\pause
+    we use memory proportional to $n$, say $c\, n$ bytes, where we want to
+    keep $c$ small\pause
   \end{itemize}
 \end{PauseHighLight}
 \end{slide}
@@ -200,7 +201,7 @@
   \item Adding to a full array is slow but it is \emph{amortised} by
     other quick adds\pause
     \begin{quote}
-      \emph{amortised:} effect of a single operations `deadened' by
+      \emph{amortised:} effect of a single operation `deadened' by
       other operations\pause
     \end{quote}
   \end{itemize}
@@ -235,7 +236,7 @@
 
 \begin{itemize}
 \item If we perform $N$ adds with an initial capacity of $n$\pause
-\item We must perform $m$ copies where
+\item We must resize the array $m$ times where
   \begin{center}
     \includegraphics[width=0.9\linewidth]{doubling}
   \end{center}\vspace*{-1cm}
@@ -296,12 +297,12 @@
   \item Different computer languages are designed for different roles
     and have different advantages and disadvantages\pause
   \item \emph{C++} was designed to be fast (as fast as C)\pause, it
-    pays the price of allowing bugs that hard to detect\pauseb
-  \item \emph{Java} was designed to be vary safe (avoiding lots of
-    bugs)\pause, but is not fast and a bit long winded\pauseb
+    pays the price of allowing bugs that are hard to detect\pauseb
+  \item \emph{Java} was designed to be very safe (avoiding lots of
+    bugs)\pause, but is a bit long-winded\pauseb
   \item \emph{Python} was designed so you can rapidly write powerful
-    programmes with a small amount of code\pause, but it is not fast
-    or safe\pauseb
+    programs with a small amount of code\pause, but it is slow and many
+    errors only show up when the program runs\pauseb
   \end{itemize}
 \end{PauseHighLight}
 
@@ -343,14 +344,14 @@
     \begin{description}
     \item[The Stack:] is the area of memory controlled by compiler for
       local variables, function calls, etc.\pause
-    \item[The Heap:] is area that the programmer (you) can
+    \item[The Heap:] is an area of memory that the programmer (you) can
       request\pause, which is nice\pauseb
     \end{description}
   \item In C++ you are given the \emph{right} to ask for memory
     \begin{cpp}
       int *storage = new int[n];
     \end{cpp}\pauseb
-  \item You have \emph{responsibility} to free the memory
+  \item You have the \emph{responsibility} to free the memory
     \begin{cpp}
       delete[] storage;
     \end{cpp}\pauseb
@@ -369,14 +370,14 @@
   \item If you don't release memory acquired with \texttt{new} using
     \texttt{delete} you cause a \emph{memory leak}\pause
   \item Often memory leaks are no concern, but in large programs
-    memory leaks will rapid exhaust the computer's memory, slowing
-    down the code and eventually leading to the programme
+    memory leaks will rapidly exhaust the computer's memory, slowing
+    down the code and eventually leading to the program
     crashing\pause
   \item To release a block of memory we can use: \jl$delete[] storage;$\pause
   \item Now \texttt{storage} is a \emph{dangling pointer} and must not
     be used as it is no longer valid\pause
-  \item If we accidentally delete the storage twice we get an
-    \textit{undefined behaviour}\pause, but often the programme will crash\pause
+  \item If we accidentally delete the storage twice we get
+    \textit{undefined behaviour}\pause, but often the program will crash\pause
   \end{itemize}
 \end{PauseHighLight}
 
@@ -387,16 +388,15 @@
 %%%%%%%%%%%%%%%%%%%%%%% Next Slide %%%%%%%%%%%%%%%%%%%%%%%
 
 \begin{slide}
-\section{Resource Acquistion is Initialisation (RAII)}
+\section{Resource Acquisition is Initialisation (RAII)}
 
 \begin{PauseHighLight}
   \begin{itemize}
   \item Java and Python use garbage collectors which automatically
-    checks whether memory can be accessed and if not it is
-    removed\pause
+    free memory that can no longer be reached\pause
   \item In C++ this is your responsibility\pause
-  \item But there is a standard \emph{programming pattern} to elevate
-    the problem known as \emph{Resource Acquistion is Initialisation
+  \item But there is a standard \emph{programming pattern} to alleviate
+    the problem known as \emph{Resource Acquisition is Initialisation
       (RAII)}\pause
     \begin{quote}
       \it Wrap all resources in classes.  Request the resources in the
@@ -424,11 +424,11 @@
     
     public:
       container(unsigned n) {data = new T[n];}$\pause$
-      $\(\sim\)$container(unsigned n) {delete[] data;} $\pauselevel{=3}\pauseb$
+      $\(\sim\)$container() {delete[] data;} $\pauselevel{=3}\pauseb$
   };$\pauselevel{=1}\pause$
 
     
-   main() {
+   int main() {
 
      for (int i=0; i<1000; ++i) {
         container<int> my_container(10000);
@@ -437,6 +437,28 @@
     }$\pauselevel{=2,=4}\pause$
 \end{cpp}
 
+\end{PauseHighLight}
+
+\end{slide}
+
+%%%%%%%%%%%%%%%%%%%%%%% Next Slide %%%%%%%%%%%%%%%%%%%%%%%
+
+\begin{slide}
+\section[-1]{RAII in the Standard Library}
+
+\begin{PauseHighLight}
+  \begin{itemize}
+  \item The standard library containers (\jl+vector<T>+, \jl+set<T>+,
+    \jl+map<K,V>+) use RAII: they free their own memory\pause
+  \item For a single object on the heap use a \jl+unique_ptr+ (in
+    \jl+<memory>+), which deletes the object when it goes out of scope
+    \begin{cpp}
+std::unique_ptr<Widget> wpt = std::make_unique<Widget>(args);
+wpt->func();    // $used like an ordinary pointer\pause$
+    \end{cpp}
+  \item In modern C++ you rarely need \jl+new+ and \jl+delete+, except
+    when writing your own data structures, as we do in this course\pause
+  \end{itemize}
 \end{PauseHighLight}
 
 \end{slide}
@@ -457,14 +479,14 @@
       array[4] = 4;
     \end{cpp}\pause
     \vspace*{-1cm}
-  \item However \jl$array[4]$ has not been assigned (unlike
+  \item However \jl$array[4]$ has not been allocated (unlike
     \jl$array[0]$, \jl$array[1]$, \jl$array[2]$ and \jl$array[3]$)\pause
   \item The memory on the heap corresponding to the address of
-    \jl$array[4]$ might have been assigned to \jl$a[0]$ in which case
+    \jl$array[4]$ might have been allocated to \jl$a[0]$ in which case
     you may inadvertently have set \jl$a[0]$ to 4 leading to the
     program not doing what you want\pause
   \item It might be that you have put an \texttt{int} into
-    \jl$darray[0]$ which will then crash the system when you read
+    \jl$darray[0]$, which will give a nonsense value when you read
     \jl$darray[0]$\pause
   \end{itemize}
 \end{PauseHighLight}
@@ -483,8 +505,9 @@
     that caused the error\pause
   \item Java takes the approach that it always tests whether you are
     writing in valid memory\pause
-  \item By default C++ doesn't even for data structures\pause---making
-    this check slows down random access\pause
+  \item By default C++ doesn't, even for data structures\pause---making
+    this check slows down random access\pause{} (\jl$v.at(i)$ checks,
+    \jl$v[i]$ does not)\pauseb
   \item Checks can also make pipeline optimisations harder to
     make\pause
   \item The onus is on the user to use the memory correctly\pause
@@ -512,7 +535,7 @@
     }$\pause$
 
     for(auto pt=array.begin(); pt != array.end(); ++pt){
-      *pt *= 2
+      *pt *= 2;
     }$\pause$
       
     for(int& element: array) {
@@ -536,10 +559,10 @@
 
 \begin{PauseHighLight}
   \begin{itemize}
-  \item Lets look at implementing a stack\pause
+  \item Let's look at implementing a stack\pause
   \item Remember a stack has methods
     \begin{itemize}
-    \item \jl$push(Object )$
+    \item \jl$push(item)$
     \item \jl$pop()$
     \item \jl$top()$
     \item \jl$empty()$\pause
@@ -571,7 +594,7 @@ public:
     return tmp;
   }$\pause$
 
-  T empty() {return stack.size()==0;}$\pause$
+  bool empty() const {return stack.size()==0;}$\pause$
 };
 \end{cpp}
 \end{slide}
@@ -585,18 +608,18 @@ public:
   \begin{itemize}
   \item I don't need to write a constructor as C++ generates a default
     constructor that will initialise the stack correctly\pause
-  \item I don't need to write a desctuctor because by default the
+  \item I don't need to write a destructor because by default the
     destructor for \jl$vector<T>$ will be called which releases
     memory\pause
   \item I've written the \texttt{pop} command, that I like, but if I
     run
     \begin{cpp}
-      stack<Widget> widget_stack;
+      MyStack<Widget> widget_stack;
       Widget w;
       widget_stack.push(w);
-      Widget w1(widget.pop());
+      Widget w1(widget_stack.pop());
     \end{cpp}
-    if the last command throws an exception then the last term on the
+    if the last command throws an exception then the top element of the
     stack is lost for ever\pause
   \end{itemize}
 \end{PauseHighLight}
@@ -614,7 +637,7 @@ public:
     the more powerful \jl$vector<T>$\pause
   \item I can make \jl$MyStack<T>$ as efficient as \jl$vector<T>$ by
     inlining function calls\pause
-  \item But why would I want to lose functional?\pause
+  \item But why would I want to lose functionality?\pause
   \item By using \jl$MyStack<T>$ I am \emph{declaring my intention} of using
     this data structure as a stack\pause
   \item I'm not going to do something weird like modify an element
@@ -634,18 +657,15 @@ public:
 \pb
 
   \begin{itemize}
-  \item Implementing a stack using a dynamically re-sizable array is
+  \item Implementing a stack using a resizable array is
     trivial\pause
   \item Stacks have many applications\pause
   \item E.g. suppose we want to write a program to reverse the order of
     strings in a file\pause
-\begin{center}
-  \includegraphics[width=\linewidth]{stack-rev0}\mypl{4}
-  \multido{\ia=1+1,\ib=5+1}{14}{%
-    \llap{\includegraphics[width=\linewidth]{stack-rev\ia}}\mypl{\ib}}
-\end{center}
-
   \end{itemize}
+\begin{center}
+  \multipdf[width=0.75\linewidth]{stack-rev}\pause
+\end{center}
 
 \end{slide}
 
@@ -664,15 +684,15 @@ using namespace std;
 int main(int argc, char *argv[]) {
   ifstream in(argv[1]);
 
-  stack<string> stack;
+  stack<string> words;
 
   string word;
   while (in >> word)
-    stack.push(word);
+    words.push(word);
 
-  while(!stack.empty()) {
-      cout << stack.top() << ' ';
-      stack.pop();
+  while(!words.empty()) {
+      cout << words.top() << ' ';
+      words.pop();
   }
 }
 \end{cpp}
@@ -688,10 +708,10 @@ int main(int argc, char *argv[]) {
   \item Arrays are very efficient both in space (memory) and access
     time\pause
   \item Resizing an array is not that costly\pause
-  \item insertion and deletion from the middle of an array are expensive, $O(n)$\pause
+  \item Insertion and deletion from the middle of an array are expensive, $O(n)$\pause
   \item Arrays are often the simplest way to implement many other
     data structures, e.g. stacks\pause
-  \item Use (dynamically re-sizable) arrays (\jl+vector<T>+)
+  \item Use resizable arrays (\jl+vector<T>+)
     frequently!\pause
   \item Stop using raw arrays\pauseb
   \end{itemize}

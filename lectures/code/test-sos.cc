@@ -27,7 +27,7 @@ int main(int argc, char* argv[]) {
         sos += dist(gen);
     }
 
-    std::cout << sos << endl;
+    std::cout << sos << std::endl;
 
     return 0;
 }

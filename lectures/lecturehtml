@@ -51,8 +51,9 @@ def write_code(html, lec_id, files, problems):
         if not os.path.isfile(src):
             problems.append(f"{lec_id}: {src} not found -- not linked")
             continue
-        os.makedirs(f"{SITE}/code/{lec_id}", exist_ok=True)
-        shutil.copy(src, f"{SITE}/code/{lec_id}/{name}")
+        dest = f"{SITE}/code/{lec_id}/{name}"
+        os.makedirs(os.path.dirname(dest), exist_ok=True)   # name may include a folder
+        shutil.copy(src, dest)
         html.write(f' <li>{label}: <a href="code/{lec_id}/{name}">{name}</a> </li>\n')
     html.write("</ul>\n")
 
@@ -76,7 +77,11 @@ def main():
                        f'  <a href="lecture_pdf/{lec.id}_prn.pdf">Printable PDF</a>,\n'
                        f'  <a href="lecture_pdf/{lec.id}_prn_4.pdf">(4 per page)</a>,\n'
                        f'  <a href="lecture_pdf/{lec.id}_prn_8.pdf">(8 per page)</a>\n'
-                       '</li>\n</ul>\n')
+                       '</li>\n')
+            # subsidiary notes are built separately by ../notes/build
+            if os.path.isfile(f"{SITE}/notes_pdf/{lec.id}.pdf"):
+                html.write(f'<li><a href="notes_pdf/{lec.id}.pdf">Subsidiary notes</a></li>\n')
+            html.write('</ul>\n')
             html.write('</div>\n')
 
             if code.get(lec.id):

@@ -1,0 +1,351 @@
+#+TITLE: AICE1005: Algorithms and Analysis
+#+SUBTITLE: Subsidiary Notes --- Lecture 8: Recursion
+#+SETUPFILE: setup.org
+
+* Keywords
+  * recursion, base case, recursive case, induction, stack frame, stack overflow, tail recursion, recurrence relation, integer power, Euclid's algorithm, Fibonacci, towers of Hanoi
+
+* Main Points
+
+You have met recursion before.  It is here for two reasons.  The next
+lectures are about trees, and nearly all code for trees recurses on the
+subtrees, so you need to read recursive code fluently.  And you need to
+be able to work out how long a recursive program takes, which means
+writing down and solving a /recurrence relation/.
+
+#+ATTR_LATEX: :width 0.3\linewidth
+#+CAPTION: A Sierpinski carpet: a square cut into $3\times 3$, with the middle left empty and the other eight squares carpets themselves.  The figure is drawn by a recursive function.
+[[file:figures/sierpinski.pdf]]
+
+** Recursion and Induction
+   * A recursive definition has two parts:
+     * a /base case/, small enough to answer directly ($0! = 1$);
+     * a /recursive case/, which reduces the problem to a smaller one of
+       the same kind ($n! = n\times(n-1)!$)
+   * A proof by induction has the same shape: prove the base case, then
+     show that if the claim holds for $n-1$ it holds for $n$.  The lecture
+     proves $\sum_{i=0}^n 2^i = 2^{n+1}-1$ this way
+   * This is also how to /read/ a recursive function.  Don't try to follow
+     every call.  Check the base case, then /assume/ the recursive calls
+     return the right answer for their smaller inputs, and check that the
+     function combines them correctly.  That is the inductive step, and
+     if it holds the function is correct for every input
+   * The recursion must make progress: every call must be closer to a
+     base case.  ~factorial(n)~ calling =factorial(n)= (a typo for
+     =n-1=) never stops
+
+** Recursion on Data Structures
+   * Many data structures are recursive.  A linked list is either empty
+     or a node followed by a (shorter) linked list.  A binary tree is
+     either empty or a node with two (smaller) binary trees, its left and
+     right subtrees.  Functions on them follow the same shape:
+     #+begin_src cpp
+       int length(Node* p) {
+           if (p == nullptr) return 0;          // empty list
+           return 1 + length(p->next);          // this node + the rest
+       }
+
+       int size(Node* t) {
+           if (t == nullptr) return 0;          // empty tree
+           return 1 + size(t->left) + size(t->right);
+       }
+     #+end_src
+   * Read =size= inductively: if =size(t->left)= and =size(t->right)=
+     are right, then one plus their sum is right, and the empty tree, size
+     0, is the base case.  You never need to picture the whole sequence
+     of calls
+   * For a list, a loop does the same job just as clearly.  For a tree a
+     loop is much harder, because after the left subtree you must come
+     back for the right one: you would need your own stack to remember
+     where you were.  Recursion keeps that stack for you
+
+** What a Call Costs
+   * Each call gets its own /stack frame/: room for its arguments, its
+     local variables and the address to return to.  So in =power= every
+     active call has its own =n= and its own =half=, and they cannot
+     interfere.  When a call returns, its frame is popped and the caller
+     carries on
+   * A call costs a few nanoseconds, more than a step of a loop but
+     rarely important
+   * The stack is small: typically 8 MB for the main thread on Linux and
+     macOS.  Recursion a million calls deep can run out of it, and the
+     program crashes with a /stack overflow/ (on Linux or a Mac, a
+     "segmentation fault"), see Experiment 3.  So recursing down a
+     linked list of a million nodes is a bad idea, while recursing down
+     a balanced tree of a million nodes, only about 20 levels deep, is
+     fine
+
+** Tail Recursion
+   * A call is a /tail call/ if it is the last thing the function does:
+     =return gcd(b, a%b);= is one, but =return 1 + count(n-1);= is not,
+     because the addition happens after the call returns
+   * A tail call never needs the caller's frame again, so it can reuse
+     it: assign the new arguments and jump back to the start.  That is
+     exactly the =while= loop in the lecture's last version of =gcd=
+   * Optimising compilers (=g++ -O2=, =clang++ -O2=) often do this for
+     you, and sometimes manage non-tail calls too.  The C++ standard does
+     not promise it, so don't rely on it for deep recursion
+
+** Integer Powers
+   * $x^n$ by repeated multiplication takes $n-1$ multiplications.  Using
+     $x^{2k} = (x^k)^2$ and $x^{2k+1} = x\times x^{2k}$ takes far fewer.
+     The C++ code:
+     #+begin_src cpp
+       double power_recurse(double x, long n)    // needs n >= 1
+       {
+           if (n == 1) return x;                  // base case
+           if (n%2 == 0) {                        // even power
+               double half = power_recurse(x, n/2);
+               return half*half;
+           }
+           return x*power_recurse(x, n-1);        // odd power
+       }
+     #+end_src
+   * *A C++ trap.*  An older version of this function, written in Java,
+     had ~(x = power(x, n/2)) * x~.  Java evaluates the left operand of
+     =*= first, so that works there.  C++ does not say which operand is
+     evaluated first, so reading =x= and assigning to it in the same
+     expression is undefined behaviour (clang warns "unsequenced
+     modification and access").  Use a local variable such as =half=
+   * Let $T(n)$ be the number of multiplications.  Then
+     $$ T(n) = \begin{cases} T(n/2) + 1 & n \text{ even}\\
+                             T(n-1) + 1 = T\big((n-1)/2\big) + 2 & n \text{ odd}
+               \end{cases}, \qquad T(1) = 0. $$
+   * *How many steps?*  Write $n$ in binary.  Halving an even number
+     deletes its last binary digit, a 0; for an odd number, subtracting
+     1 turns the last digit into 0, and halving deletes it.  So each
+     binary digit after the first costs one squaring, and each 1 after
+     the first costs one extra multiplication by $x$:
+     $$ T(n) = (\text{number of binary digits} - 1) +
+               (\text{number of 1s} - 1). $$
+     For $n = 25 = 11001_2$: $(5-1) + (3-1) = 6$, the six multiplications
+     of the lecture.  (Checked by program for every $n$ up to $10^5$)
+   * A number with $m$ binary digits satisfies $2^{m-1} \le n < 2^m$, so
+     $m - 1 = \lfloor \log_2 n \rfloor$.  The number of 1s is between 1
+     and $m$, so
+     $$ \lfloor \log_2 n \rfloor \le T(n) \le 2 \lfloor \log_2 n \rfloor,
+        \qquad \text{so } T(n) = \Theta(\log n). $$
+     The fewest multiplications are for powers of 2 ($x^{1024}$ takes 10),
+     the most for $n = 2^m - 1$, all 1s
+
+** Euclid's Algorithm
+   * $\gcd(a, b) = \gcd(b, a \bmod b)$ for $b > 0$, because any number
+     that divides $a$ and $b$ also divides $a - qb = a \bmod b$, and the
+     other way round.  And $\gcd(a, 0) = a$
+   * It is fast: after two steps the larger number has at least halved,
+     so it takes $O(\log \min(a, b))$ steps.  The slowest inputs are
+     consecutive Fibonacci numbers (Lamé, 1844)
+
+** When Not to Recurse: Fibonacci
+   * =fib(n)= calls =fib(n-1)= and =fib(n-2)=, which call the same
+     smaller values again and again:
+
+     #+ATTR_LATEX: :width 0.7\linewidth
+     #+CAPTION: The calls made by fib(6): 15 calls to compute 8.  fib(3) alone is computed three times.
+     [[file:figures/fibonacci-14.pdf]]
+   * The number of calls $C(n)$ satisfies $C(n) = C(n-1) + C(n-2) + 1$
+     with $C(1) = C(2) = 1$, and the answer is $C(n) = 2f_n - 1$
+     (Exercise 6).  $f_n$ grows like $\phi^n$ with $\phi = (1+\sqrt5)/2
+     \approx 1.618$, so the time is exponential.  On a 2026 laptop,
+     =fib(44)= takes about 1.4 s and makes 1.4 billion calls; each extra
+     2 in $n$ multiplies the time by about $\phi^2 \approx 2.6$
+   * A loop that keeps the last two values takes $n-2$ additions
+     (Exercise 7).  The general cure, remembering answers you have
+     already computed, is /dynamic programming/ (lecture 21)
+
+** Towers of Hanoi
+   * To move $n$ disks from A to C: move the top $n-1$ to B (using C),
+     move the largest to C, then move the $n-1$ from B to C (using A).
+     The number of moves satisfies $T(n) = 2T(n-1) + 1$, $T(0) = 0$, so
+     $T(n) = 2^n - 1$ (proved by induction in the lecture)
+   * No method can do better.  The largest disk must move at least once,
+     and when it moves, all the others must be on the third peg.  So any
+     solution moves $n-1$ disks off it, moves it, and moves the $n-1$
+     back: at least $2T(n-1) + 1$ moves
+   * For 64 disks at one move a second: $2^{64}-1$ seconds, about
+     $5.8\times10^{11}$ years
+
+** Solving Recurrences
+   The method is always: write $T(n)$ in terms of $T$ of smaller inputs,
+   then solve.  Unrolling a few steps and guessing the pattern, then
+   proving it by induction, works for all of these:
+
+   | recurrence                      | solution            | example                  |
+   |---------------------------------+---------------------+--------------------------|
+   | $T(n) = T(n-1) + 1$             | $\Theta(n)$         | factorial, list length   |
+   | $T(n) = T(n/2) + 1$             | $\Theta(\log n)$    | power, binary search     |
+   | $T(n) = 2T(n-1) + 1$            | $\Theta(2^n)$       | towers of Hanoi          |
+   | $T(n) = T(n-1) + T(n-2) + 1$    | $\Theta(\phi^n)$    | recursive Fibonacci      |
+   | $T(n) = 2T(n/2) + n$            | $\Theta(n \log n)$  | merge sort (lecture 16)  |
+
+   The size of the tree is the odd one out: =size(t)= makes one call per
+   node and one per empty subtree, so it takes $\Theta(n)$ for a tree of
+   $n$ nodes, whatever its shape
+
+** The Same Ideas in Python
+   * Python allows recursion but limits its depth: =sys.getrecursionlimit()=
+     is 1000 by default, and going deeper raises =RecursionError=
+     rather than crashing.  CPython never turns tail calls into loops
+   * Python integers have no fixed size, so =factorial(100)= is exact
+   * =functools.lru_cache= remembers the results of earlier calls, which
+     turns recursive Fibonacci into a linear-time function:
+     #+begin_src python
+       from functools import lru_cache
+
+       @lru_cache(maxsize=None)
+       def fib(n):
+           return 1 if n <= 2 else fib(n - 1) + fib(n - 2)
+     #+end_src
+
+* Further Reading
+  * R. Sedgewick and K. Wayne, /Algorithms/ (4th edition, 2011), Section
+    2.2 (merge sort) for recurrences in action
+  * T. H. Cormen, C. E. Leiserson, R. L. Rivest and C. Stein,
+    /Introduction to Algorithms/, the chapter on divide and conquer:
+    recurrences and the "master theorem" that solves many of them at
+    once
+  * D. E. Knuth, /The Art of Computer Programming/, Vol. 2, Section 4.6.3
+    (evaluation of powers) and Section 4.5.2 (Euclid's algorithm)
+
+* Exercises
+
+** Reading recursion
+   * What does this function return for a non-negative =n=?  Check your
+     answer with $n = 1234$
+     #+begin_src cpp
+       int f(int n) {
+           if (n < 10) return n;
+           return n%10 + f(n/10);
+       }
+     #+end_src
+
+** Recursion on a list
+   * Write a recursive function ~bool contains(Node* p, int x)~ that
+     returns whether the list starting at =p= holds =x=.  Is it tail
+     recursive?
+
+** Recursion on a tree
+   * The /height/ of a tree is the number of nodes on its longest path
+     from the root down; the empty tree has height 0.  Write a recursive
+     =height(Node* t)=
+
+** Counting multiplications
+   * How many multiplications does =power(x, 13)= make?  Check with the
+     formula in the notes.  Which $n \le 100$ needs the most?
+
+** Euclid by hand
+   * Compute $\gcd(1071, 462)$ with Euclid's algorithm
+
+** Counting Fibonacci calls
+   * Show that the number of calls $C(n)$ made by =fib(n)= satisfies
+     $C(n) = C(n-1) + C(n-2) + 1$ with $C(1) = C(2) = 1$, and prove by
+     induction that $C(n) = 2f_n - 1$
+
+** Fibonacci without recursion
+   * Write =fib= with a loop.  How many additions does it make?
+
+** Towers of Hanoi by hand
+   * List the moves for three disks from A to C
+
+** Induction
+   * Prove by induction that $1 + 3 + 5 + \cdots + (2n-1) = n^2$
+
+* Experiments
+  * *Counting multiplications.*  Add a global counter to =power_recurse=
+    in =recursion.cc= (from the course web page), and print the count
+    for $n = 1, \ldots, 100$ next to $\lfloor\log_2 n\rfloor$ and the
+    number of 1s in the binary form of $n$ (=__builtin_popcountl(n)= in
+    g++ and clang)
+  * *Exponential time.*  Time =fib(n)= for $n = 30, 32, \ldots, 44$
+    (compile with =-O2=).  By what factor does the time grow at each
+    step?  Compare with your loop from Exercise 7
+  * *Stack overflow.*  =depth.cc= (from the course web page) recurses
+    =n= deep.  Compile it /without/ optimisation, =g++ -O0 depth.cc -o
+    depth=, and try =./depth 100000=, then 1000000.  Then compile with
+    =-O2= and try again.  What changed?  (=ulimit -s= shows your stack
+    limit in kB)
+
+* Answers
+
+** Reading recursion
+   * The sum of the decimal digits of =n=: =n%10= is the last digit and
+     =n/10= the number without it.  $f(1234) = 4 + f(123) = 4 + 3 +
+     f(12) = 4 + 3 + 2 + f(1) = 10$
+
+** Recursion on a list
+   #+begin_src cpp
+     bool contains(Node* p, int x) {
+         if (p == nullptr) return false;
+         if (p->value == x) return true;
+         return contains(p->next, x);
+     }
+   #+end_src
+   * Yes: the recursive call is the last thing it does, so a compiler can
+     turn it into a loop
+
+** Recursion on a tree
+   #+begin_src cpp
+     int height(Node* t) {
+         if (t == nullptr) return 0;
+         return 1 + max(height(t->left), height(t->right));
+     }
+   #+end_src
+   * (=max= is in =<algorithm>=.)  Some books count edges instead of
+     nodes, giving a height one less
+
+** Counting multiplications
+   * $13 = 1101_2$: 4 binary digits and three 1s, so $(4-1) + (3-1) = 5$.
+     The steps: $x^{13} = x\cdot x^{12}$, $x^{12} = (x^6)^2$,
+     $x^6 = (x^3)^2$, $x^3 = x\cdot x^2$, $x^2 = (x)^2$
+   * The most is for $n = 95 = 1011111_2$: 7 digits and six 1s, so
+     $6 + 5 = 11$ multiplications.  (All 1s gives the most for a given
+     number of digits, but $63 = 111111_2$ needs only 10)
+
+** Euclid by hand
+   * $\gcd(1071, 462) = \gcd(462, 147) = \gcd(147, 21) = \gcd(21, 0) = 21$
+
+** Counting Fibonacci calls
+   * =fib(n)= is one call, plus the calls made by =fib(n-1)= and
+     =fib(n-2)=: $C(n) = 1 + C(n-1) + C(n-2)$.  For $n \le 2$ it makes no
+     further calls, so $C(1) = C(2) = 1 = 2f_1 - 1 = 2f_2 - 1$
+   * Assume $C(k) = 2f_k - 1$ for all $k < n$ (with $n \ge 3$).  Then
+     $$ C(n) = 1 + (2f_{n-1} - 1) + (2f_{n-2} - 1) = 2(f_{n-1} + f_{n-2}) - 1 = 2f_n - 1. $$
+     For $n = 6$: $2\times8 - 1 = 15$, the 15 calls in the figure
+
+** Fibonacci without recursion
+   #+begin_src cpp
+     long fib(long n) {
+         long a = 1, b = 1;          // f(1), f(2)
+         for (long i = 3; i <= n; ++i) {
+             long c = a + b;
+             a = b;
+             b = c;
+         }
+         return b;
+     }
+   #+end_src
+   * $n-2$ additions for $n \ge 2$.  (A =long= overflows after
+     $f_{92}$)
+
+** Towers of Hanoi by hand
+   * A→C, A→B, C→B, A→C, B→A, B→C, A→C: seven moves, $2^3 - 1$
+
+** Induction
+   * Base case: $n = 1$, $1 = 1^2$.  Step: assume $1 + 3 + \cdots +
+     (2n-1) = n^2$.  Adding the next odd number gives $n^2 + (2n+1) =
+     (n+1)^2$, which is the claim for $n+1$
+
+** Experiments
+   * The count always equals $\lfloor\log_2 n\rfloor +
+     (\text{number of 1s}) - 1$
+   * The time grows by about 2.6 for each step of 2, i.e. $\phi^2$: on
+     the 2026 laptop, from 4 ms for =fib(30)= to 1.4 s for =fib(44)=.
+     The loop is instant
+   * On a Mac with clang, =-O0=: 100000 works and 1000000 crashes with a
+     segmentation fault (stack overflow).  With =-O2= both work: the
+     compiler turned both functions into loops, even =count=, whose
+     addition comes after the call.  The C++ standard doesn't require
+     this, and another compiler, or a more complicated function, may not
+     manage it
+
+* COMMENT [[file:trees.org][Next]]
