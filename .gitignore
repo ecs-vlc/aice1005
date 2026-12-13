@@ -320,3 +320,14 @@ TSWLatexianTemp*
 # links). Add an explicit exception if a particular file really is source.
 *.csv
 *.tsv
+
+# MetaPost figures are lecture content: the feynmp (*.mp) and reledmac
+# (*.[1-9]...) rules above would drop their sources and every frame after .0.
+!lectures/figures/*.mp
+!lectures/figures/*.[1-9]
+!lectures/figures/*.[1-9][0-9]
+
+# build by-products of the lecture scripts
+__pycache__/
+lectures/build_tmp/
+notes/_build/

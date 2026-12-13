@@ -3,7 +3,7 @@
 #+SETUPFILE: setup.org
 
 * Keywords
-  * equivalence relation, equivalence class, partition, disjoint sets, union-find, union by rank, path compression, iterated logarithm, inverse Ackermann function, maze, spanning tree, sparse set
+  * equivalence relation, equivalence class, partition, disjoint sets, union-find, union by rank, path compression, iterated logarithm, percolation, inverse Ackermann function, maze, spanning tree, sparse set
 
 * Main Points
 
@@ -212,6 +212,9 @@ the number of members.
     algorithm", /Journal of the ACM/ *22*, 215--225 (1975)
   * P. Briggs and L. Torczon, "An efficient representation for sparse
     sets" (1993), cited above.  Short and readable
+  * M. E. J. Newman and R. M. Ziff, "Efficient Monte Carlo algorithm and
+    high-precision results for percolation", /Physical Review Letters/
+    *85*, 4104--4107 (2000): percolation by union-find
   * R. Cox, "Using uninitialized memory for fun and profit",
     [[https://research.swtch.com/sparse]]: a blog post on the sparse set
     and its history
@@ -265,6 +268,37 @@ the number of members.
      holds garbage.  Why must ~index[i] < size()~ be tested before
      ~member[index[i]] == i~?  Why does it help to make =index= hold
      =unsigned= values?
+
+** Percolation (for the curious)
+   * Take an $L\times L$ lattice of sites, all blocked, and open them one
+     at a time in a random order.  When does an open path first join the
+     top row to the bottom row?  This is /percolation/, a model of
+     water seeping through rock, fire spreading through a forest or
+     current flowing through a random mixture of conductor and insulator
+
+     #+ATTR_LATEX: :width 0.8\linewidth
+     #+CAPTION: One \(40\times 40\) lattice, its sites opened in a random order.  Left: at 55% open, below the threshold, the cluster joined to the top (blue) does not reach the bottom.  Right: at 60.4% open, the site that completes the first top-to-bottom path has just opened, and the spanning cluster (red) has swallowed most of the blue one.
+     [[file:figures/percolationGrid.pdf]]
+   * Union-find answers it cheaply.  When a site opens, =unite= it with
+     each open neighbour.  Add two extra nodes, /top/ and /bottom/, and
+     =unite= every opened site in the top row with /top/ and every one in
+     the bottom row with /bottom/.  The lattice percolates as soon as
+     ~find(top) == find(bottom)~
+   * =percolation.cc= does this.  It repeats the experiment many times
+     for each size and prints, for each fraction of open sites, the
+     fraction of runs that had percolated by then:
+     #+begin_example
+       g++ -std=c++17 -O2 percolation.cc -o percolation
+       ./percolation 1000 10 20 50 100 200 > percolation.dat
+     #+end_example
+     The first argument is the number of runs, the rest are lattice
+     sizes.  Plot the probability of percolating against the fraction of
+     open sites, one curve per size (=percolation_plot.py= does this in
+     Python, or use any plotting tool)
+   * How do the curves change as $L$ grows?  Estimate the /percolation
+     threshold/: the fraction of open sites at which, on a very large
+     lattice, a path suddenly appears.  How does the width of the
+     transition depend on $L$?
 
 * Experiments
   * *Mazes.*  Download =disjointSets.h= and =maze.cc= from the course web
@@ -373,6 +407,31 @@ the number of members.
      reading an uninitialised =int=, so C++ implementations either
      initialise once, as the lecture does, or take care over how the
      memory is obtained
+
+** Percolation (for the curious)
+   * With 1000 runs per size (fixed seed, about 1.5 s on the 2026 laptop):
+     | $L$ | mean fraction open at percolation | spread (s.d.) |
+     |-----+-----------------------------------+---------------|
+     |  10 | 0.590                             | 0.075         |
+     |  20 | 0.592                             | 0.050         |
+     |  50 | 0.592                             | 0.026         |
+     | 100 | 0.5925                            | 0.016         |
+     | 200 | 0.5924 $\pm$ 0.0003               | 0.009         |
+     #+ATTR_LATEX: :width 0.7\linewidth
+     #+CAPTION: Probability that the lattice percolates against the fraction of sites open.
+     [[file:figures/percolation.pdf]]
+   * The curves cross near 0.59 and become steeper as $L$ grows.  On an
+     infinite lattice the probability jumps from 0 to 1 at the threshold
+     $p_c = 0.592746$ (Newman and Ziff, /Physical Review Letters/ *85*,
+     4104 (2000), who computed it with exactly this union-find method on
+     much larger lattices).  Nobody knows a formula for it
+   * The width of the transition shrinks like $L^{-3/4}$: doubling $L$
+     from 100 to 200 divides the spread by 1.67, against
+     $2^{3/4} = 1.68$.  The exponent $3/4$ is what the physics of
+     critical phenomena predicts for two-dimensional percolation
+   * Each run costs $O(L^2)$ for the shuffle plus $L^2$ near-constant
+     union-find calls, which is why thousands of runs on a $200\times
+     200$ lattice take about a second
 
 ** Experiments
    * *Sets compared*, on the 2026 laptop (Apple M4, =-O2=), $10^6$ steps:

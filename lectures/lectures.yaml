@@ -76,6 +76,8 @@ code:
     "sparse set class": sparseSet.h
     "sparse set test": sparseSet.cc
     "sets timed": sparse_vs_set.cc
+    "percolation": percolation.cc
+    "percolation plot": percolation_plot.py
 
 
 lectures:
