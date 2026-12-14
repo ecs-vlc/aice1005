@@ -6,7 +6,7 @@
 \lesson{Think Graphically}
 \vspace{-1cm}
 \begin{center}
-  \includegraphics[height=10cm]{colour-graph}
+  \includegraphics[height=9cm]{colourGraph}
 \end{center}
 \keywords{Graph theory, applications of graphs, graph problems}
 
@@ -28,7 +28,7 @@
   \end{enumerate}
 \end{minipage}\hfill
 \begin{minipage}{10cm}
-  \includegraphics[width=10cm]{colour-graph}
+  \includegraphics[width=10cm]{colourGraph}
 \end{minipage}
 \end{slide}
 \addtocounter{outlineitem}{1}
@@ -77,9 +77,9 @@
     \end{itemize}
   \end{itemize}
   \begin{center}
-    \includegraphics[width=0.3\linewidth]{directed-graph.mps}\hfil
+    \includegraphics[width=0.3\linewidth]{directedGraph}\hfil
     \pauselevel{=4}\pause
-    \includegraphics[width=0.3\linewidth]{undirected-graph.mps}
+    \includegraphics[width=0.3\linewidth]{undirectedGraph}
     \pauselevel{=5}\pause
   \end{center}
 \end{PauseHighLight}
@@ -98,7 +98,7 @@
     along a series of edges\pause
   \item Otherwise it is \emph{disconnected}\pause
     \begin{center}
-      \multiinclude[graphics={height=10cm}]{disconnected-graph}\pause
+      \includegraphics[height=7cm]{disconnectedGraph}\pause
     \end{center}
   \end{itemize}
 \end{PauseHighLight}
@@ -112,11 +112,11 @@
 
 \begin{PauseHighLight}
   \begin{itemize}
-  \item A tree is a connected graphs with no cycles\pause
-  \item A tree will have $n-1$ edges\pause
+  \item A tree is a connected graph with no cycles\pause
+  \item A tree with $n$ nodes has $n-1$ edges\pause
   \end{itemize}
   \begin{center}\color{TextColor}
-    \includegraphics[height=10cm]{treeGraph.mps}
+    \includegraphics[height=8cm]{treeGraph}
   \end{center}
 \end{PauseHighLight}
 
@@ -131,10 +131,10 @@
 \begin{PauseHighLight}
   \begin{itemize}
   \item If the collection of edges is a \textit{multiset} then we obtain
-    a \emph{multigraphs} where more than one edge is allowed between
+    a \emph{multigraph} where more than one edge is allowed between
     pairs of vertices
   \begin{center}\color{TextColor}
-    \includegraphics[height=10cm]{multigraph.mps}\pause
+    \includegraphics[height=8cm]{multigraph}\pause
   \end{center}
   \end{itemize}
 \end{PauseHighLight}
@@ -154,7 +154,7 @@
       graph}
   \end{itemize}
   \begin{center}\color{TextColor}
-    \includegraphics[height=10cm]{weightedGraph.mps}\pause
+    \includegraphics[height=9cm]{weightedGraph}\pause
   \end{center}
 \end{PauseHighLight}
 
@@ -188,17 +188,22 @@
 \pausebuild
 Is there a tour around K\"onigsberg going over every bridge once?\pause
 \begin{center}
-  \begin{picture}(140,120)
+  \begin{picture}(150,128)(0,-8)
+    \put(0,-7){\parbox{150mm}{\tiny Map: Merian-Erben, 1652 (public
+      domain); river and bridges highlighted by Bogdan Giu\c{s}c\u{a}
+      (Wikimedia Commons, CC BY-SA 3.0)}}\pauselevel{=1}\pause
     \put(0,0){\includegraphics[height=12cm]{Konigsberg}}
       \pauselevel{=1 :2}\pause
     \put(0,0){\includegraphics[height=12cm]{Konigsberg_bridge}}
       \pauselevel{=2 :3}\pause
-    \put(0,0){\includegraphics[height=12cm]{kb3}}
+    \put(0,0){\includegraphics[height=12cm]{kbOverlay}}
       \pauselevel{=3 :4}\pause
+    \put(0,0){\includegraphics[height=12cm]{kbGraph}}
+      \pauselevel{=4}\pause
   \end{picture}
 \end{center}
-In 1736 Euler published a paper answering this question and founding
-graph theory\pause
+Euler (1736): no---only the two ends of a walk can have an odd number of
+bridges\pause
 \end{slide}
 
 %%%%%%%%%%%%%%%%%%%%%%% Next Slide %%%%%%%%%%%%%%%%%%%%%%%
@@ -238,7 +243,7 @@ graph theory\pause
   \item In a representation of a transport system the weights might
     represent the carrying capacity of the traffic on a road\pause
   \item Graphs can be used to represent other kinds of relationships\pause
-  \item E.g. We could create a digraph of links between web pages\pause
+  \item E.g.\ we could create a digraph of links between web pages\pause
   \end{itemize}
 \end{PauseHighLight}
 
@@ -259,9 +264,9 @@ graph theory\pause
 \begin{center}
   \color{TextColor}
   \begin{picture}(100,100)
-    \put(0,0){\includegraphics[height=10cm]{name-colour}}
+    \put(0,0){\includegraphics[height=9cm]{friendsNames}}
     \pauselevel{=1}\pause
-    \put(0,0){\includegraphics[height=10cm]{colour-graph}}
+    \put(0,0){\includegraphics[height=9cm]{friendsColoured}}
     \pauselevel{=4}\pause
   \end{picture}
 \end{center}
@@ -277,7 +282,7 @@ graph theory\pause
 
 \begin{PauseHighLight}
   \begin{itemize}
-  \item A food company used different colour bags for each of it
+  \item A food company used different colour bags for each of its
     products\pause
   \item To save money they reduced the stock of bags to 25\pause
   \item They wanted to know what items to put in what bags so that as
@@ -302,8 +307,11 @@ graph theory\pause
 \section{Frequency Assignment Problem}
 
 \begin{center}
-  \includegraphics[width=0.9\linewidth]{frequency_assignment}
+  \includegraphics[width=0.85\linewidth]{frequencyAssignment}
 \end{center}
+Transmitters that are close interfere, so they need different
+frequencies: a graph colouring problem (here 4 frequencies are needed,
+and enough)
 \end{slide}
 
 
@@ -331,12 +339,12 @@ graph theory\pause
 %%%%%%%%%%%%%%%%%%%%%%% Next Slide %%%%%%%%%%%%%%%%%%%%%%%
 
 \begin{slide}
-\section[-1]{Adjacency Matrices}
+\section[-2]{Adjacency Matrices}
 
 \begin{PauseHighLight}
-  \begin{itemize}
+  \begin{itemize}\squeeze
   \item One representation of a graph $G=(\mathcal{V},\mathcal{E})$ is
-    in term of an $n\times n$ \emph{adjacency matrix} $\mat{A}$ with elements
+    in terms of an $n\times n$ \emph{adjacency matrix} $\mat{A}$ with elements
     \begin{align*}
       A_{ij} = \left\{
           \begin{array}{lll}
@@ -356,6 +364,7 @@ graph theory\pause
             0 & & \mbox{if $(i,j)\not\in\mathcal{E}$}\\
           \end{array}\right.\pause
     \end{align*}
+    {\small (or $\infty$ for a missing edge, when the weights are distances)}
   \end{itemize}
 \end{PauseHighLight}
 
@@ -374,6 +383,7 @@ graph theory\pause
     the adjacency matrix has a very large number of zeros\pause
   \item A more efficient representation is in terms of the adjacency
     list where the set of outgoing edges is stored for each node\pause
+  \item The matrix takes $n^2$ memory; the lists take $O(n + |\mathcal{E}|)$\pause
   \item In some applications it is useful to store both the adjacency
     matrix and the adjacency list\pause
   \end{itemize}
@@ -388,8 +398,7 @@ graph theory\pause
 \section{Representing Undirected Graphs}
 
 \begin{center}
-  \includegraphics[width=\linewidth]{adjacency-matrix.mps}
-  Graph \hfil\hfil Adjacency Matrix \hfil Adjacency List
+  \includegraphics[width=\linewidth]{adjUndirected}
 \end{center}
 
 \end{slide}
@@ -400,8 +409,7 @@ graph theory\pause
 \section{Representing Digraphs}
 
 \begin{center}
-  \includegraphics[width=\linewidth]{adj-digraph.mps}
-  Graph \hfil\hfil Adjacency Matrix \hfil Adjacency List
+  \includegraphics[width=\linewidth]{adjDigraph}
 \end{center}
 
 \end{slide}
@@ -419,11 +427,11 @@ graph theory\pause
 \color{TwoColor}
 \begin{itemize}\squeeze
 \item The Euler path problem is to find a path through a multigraph
-  that passes through every edge once---easy to solve\pauseh
+  that passes through every edge exactly once---easy to solve\pauseh
 \item The Hamilton cycle problem is to find a cycle that goes through
   each vertex exactly once\pauseh
   \begin{center}\pauselevel{=1, :2}\color{TextColor}
-    \multiinclude[graphics={height=8.5cm}]{hamiltoncycle}\pauselevel{=3}\pause
+    \multipdf[height=8cm]{hamiltoncycle}\pauselevel{=3}\pause
   \end{center}\color{TwoColor}
 \item There is no known efficient algorithm to solve this\pauseh
 \end{itemize}
@@ -438,13 +446,14 @@ graph theory\pause
 
 \begin{PauseHighLight}
   \begin{itemize}
-  \item The shortest path problem is to find a path between two
-    nodes\pause
-  \item There is an efficient algorithm---see next lecture\pause
+  \item The shortest path problem is to find the shortest path between
+    two nodes\pause
+  \item There is an efficient algorithm---see the next but one
+    lecture\pause
   \item In the travelling salesperson problem the task is to find the
     shortest tour (Hamilton cycle)---we usually assume there is an edge
     between every pair of nodes\pause
-  \item There is no know efficient algorithm to solve all TSPs\pause
+  \item There is no known efficient algorithm to solve all TSPs\pause
   \end{itemize}
 \end{PauseHighLight}
 
@@ -462,7 +471,7 @@ graph theory\pause
   number of cities using the least amount of cable\pauseh
   \vspace*{-1cm}
   \begin{center}\pauselevel{=1, :2}\color{TextColor}
-    \multiinclude[graphics={height=12cm}]{PrimGraph}\pause
+    \multipdf[height=10cm]{PrimGraph}\pause
   \end{center}
   \vspace*{-1cm}
 \color{TwoColor}
@@ -482,8 +491,8 @@ graph theory\pause
   \begin{itemize}\squeeze
   \item The simplest version of this problem is to cut a graph into two
     equal halves so that you minimise the number of edges you cut\pause
-  \item If the edges are weighted then you want to minimise the sum of
-    edges that are cut\pause
+  \item If the edges are weighted then you want to minimise the total
+    weight of the edges that are cut\pause
   \item If the vertices are weighted you want to balance the sum of
     vertex weights in the two partitions\pause
   \item An example of this problem is in dividing up a problem to run on
@@ -501,18 +510,19 @@ graph theory\pause
 %%%%%%%%%%%%%%%%%%%%%%% Next Slide %%%%%%%%%%%%%%%%%%%%%%%
 
 \begin{slide}
-\section{Graph Isomorphism}
+\section[-1]{Graph Isomorphism}
 \toptarget{isograph}
 
 \begin{PauseHighLight}
   \begin{itemize}
   \item Do two graphs have the same structure?\pause
     \begin{center}
-      \includegraphics[height=8cm]{isomorphism}
+      \includegraphics[height=6cm]{isomorphism}
     \end{center}
-  \item There is no known efficient algorithm to solve this
-    problem\pause
-  \item Theoretically it is interesting because it is not NP-complete\pause
+  \item There is no known efficient (polynomial-time) algorithm to solve
+    this problem\pause
+  \item Nor is it known to be NP-complete; Babai (2015) found an
+    almost-polynomial algorithm\pause
   \end{itemize}
 \end{PauseHighLight}
 
@@ -530,7 +540,7 @@ graph theory\pause
   museum\pauseh
   \vspace*{-1cm}
   \begin{center}\pauselevel{=1, :2}\color{TextColor}
-    \multiinclude[graphics={height=10cm}]{VertexCover}\pause
+    \multipdf[height=9cm]{VertexCover}\pause
   \end{center}
   \vspace*{-1cm}
 \color{TwoColor}
@@ -551,8 +561,8 @@ graph theory\pause
 \item How many colours do I need to colour a graph with no conflicts\pauseh
   \begin{center}\pauselevel{=1, :2}\color{TextColor}
     \begin{picture}(100,100)
-      \put(0,0){\includegraphics[height=11cm]{noncolour-graph}}\pause
-      \put(0,0){\includegraphics[height=11cm]{colour-graph}}\pause
+      \put(0,0){\includegraphics[height=10cm]{noncolourGraph}}\pause
+      \put(0,0){\includegraphics[height=10cm]{colourGraph}}\pause
     \end{picture}
   \end{center}
 \color{TwoColor}
@@ -575,13 +585,14 @@ graph theory\pause
     \begin{minipage}{10cm}
       \begin{itemize}
       \item Max-clique (hard)\pause
-      \item Maximal independent set (hard)\pause
-      \item Maximal flow problem (easy)\pause
+      \item Maximum independent set (hard)\pause
+      \item Maximum flow problem (easy)\pause
       \item Max-cut (hard)\pause
       \end{itemize}
     \end{minipage}\hfill
     \begin{minipage}{11cm}
-      \includegraphics[width=0.9\linewidth]{maxclique}
+      \includegraphics[width=0.9\linewidth]{maxclique}\\
+      {\small a largest clique (red)}
     \end{minipage}
   \end{itemize}
 \end{PauseHighLight}
@@ -601,9 +612,9 @@ graph theory\pause
   \item There are many problems for which efficient algorithms are
     known\pause
   \item There are many problems which are believed to be
-    hard---i.e. there aren't any efficient algorithms\pause
-  \item Even for hard problems there are good algorithms for finding
-    approximated solutions\pause
+    hard---i.e.\ no efficient algorithm is known\pause
+  \item Even for hard problems there are often good algorithms for
+    finding approximate solutions\pause
   \end{itemize}
 \end{PauseHighLight}
 

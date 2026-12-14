@@ -78,6 +78,18 @@ code:
     "sets timed": sparse_vs_set.cc
     "percolation": percolation.cc
     "percolation plot": percolation_plot.py
+  analysis:
+    "simple sorts (insertion, selection, bubble)": simple_sorts.h
+    "timing the simple sorts": slow_sorts.cc
+    "binary search, tested": binary_search.cc
+  sort:
+    "merge sort, quicksort, quickselect, radix sort": fast_sorts.h
+    "tests against std::sort": fast_sorts_test.cc
+    "timing all the sorts": sort_times.cc
+  graphs:
+    "a graph as adjacency lists": graph.h
+    "Euler walks and the bridges of Koenigsberg": euler.cc
+    "greedy colouring can be bad": greedy_colour.cc
 
 
 lectures:

@@ -1,0 +1,329 @@
+#+TITLE: AICE1005: Algorithms and Analysis
+#+SUBTITLE: Subsidiary Notes --- Lecture 15: Analyse!
+#+SETUPFILE: setup.org
+
+* Keywords
+  * pseudo-code, linear search, binary search, divide and conquer, sorting, stable, in-place, insertion sort, selection sort, bubble sort, inversion, decision tree, lower bound, Stirling's approximation
+
+* Main Points
+
+The course now turns from data structures to algorithms.  This lecture
+does two things.  It analyses simple algorithms by counting: how many
+comparisons does a search or a sort make in the best, worst and average
+case?  And it proves a /lower bound/: no sort that works by comparing
+elements can use fewer than about $n\log_2 n$ comparisons in the worst
+case, however clever it is.
+
+** Pseudo-Code
+   * How a data structure is coded depends on the language (classes,
+     pointers, templates).  An algorithm is an idea that any language can
+     express, so we write it in /pseudo-code/: enough detail to be
+     unambiguous, none of the language's housekeeping
+   * Conventions in this course: $\leftarrow$ for assignment; arrays in
+     bold, $\mathbf{a}$, with elements $a_1,\ldots,a_n$ /counting from 1/
+     (C++ counts from 0, which is a frequent source of off-by-one errors
+     when translating); =for i := 1 to n= includes both ends; and you may
+     invent any operation whose meaning is obvious, such as "swap $a_i$
+     and $a_j$"
+
+** Linear Search
+   * Look at each element in turn until you find $x$ or run out.
+     The cost is the number of comparisons with $x$:
+     * best case: $x$ is first, 1 comparison, $\Theta(1)$
+     * worst case: $x$ is last or absent, $n$ comparisons, $\Theta(n)$
+     * average case, if $x$ is present and equally likely to be in each
+       place: $\frac{1}{n}(1+2+\cdots+n) = \frac{n+1}{2}$, still
+       $\Theta(n)$
+   * The average case needs a model of the inputs ("equally likely in
+     each place").  Change the model and the average changes; the worst
+     case needs no model.  This is why worst cases are quoted most often
+   * In C++, =std::find= does linear search on any container
+
+** Binary Search
+   * If the array is sorted, compare $x$ with the middle element.  If
+     they are equal we are done; if $x$ is larger it can only be in the
+     right half, and if smaller only in the left half.  Each comparison
+     halves the part of the array still to search.  This is the simplest
+     example of /divide and conquer/: solve a problem by reducing it to
+     smaller problems of the same kind
+
+     #+ATTR_LATEX: :width 0.9\linewidth
+     #+CAPTION: Binary search for 63: after three comparisons the search has narrowed to one cell.  Grey cells have been ruled out.
+     [[file:figures/binarySearch-4.pdf]]
+   * *Why it is correct.*  The loop keeps an /invariant/: if $x$ is in
+     the array at all, it is in $a_{\text{low}},\ldots,a_{\text{high}}$.
+     It holds at the start (the whole array) and each step preserves it.
+     Each step also shrinks the range by at least one, so the loop ends;
+     when $\text{low}>\text{high}$ the range is empty and $x$ is absent
+   * *How fast.*  Count one comparison per step (each =if/elseif= is one
+     three-way comparison).  After a comparison at most
+     $\lfloor n/2\rfloor$ elements remain, so
+     $$ C(n) \le C(\lfloor n/2\rfloor) + 1, \qquad C(0) = 0. $$
+     Halving $n$ repeatedly reaches 0 after $\lfloor \log_2 n\rfloor + 1$
+     steps (for $n=1$: one step; for $n=2$ or 3: two), so
+     $C(n) \le \lfloor \log_2 n\rfloor + 1$, and an unsuccessful search
+     can take exactly that many.  A million sorted elements need at most
+     20 comparisons; linear search could need a million
+   * Binary search is famously easy to get wrong.  Bentley reported that
+     most professional programmers he asked could not write a correct
+     one.  Two traps:
+     * off-by-one errors in the range, especially when translating from
+       1-based pseudo-code to 0-based C++.  Pick one convention for the
+       range and stick to it.  =binary_search.cc= uses the half-open
+       range =[low, high)=
+     * ~mid = (low + high)/2~ overflows when =low + high= exceeds the
+       largest =int=, which happens for arrays of more than about $10^9$
+       elements.  The bug sat in Java's library for nine years (Bloch,
+       2006).  Write ~mid = low + (high - low)/2~
+   * In C++, use =std::binary_search=, or =std::lower_bound=, which also
+     tells you /where/ $x$ is or would go
+
+** Properties of Sorts
+   * A sort is /stable/ if elements that compare equal keep their
+     original order.  This matters when sorting records by one field:
+     sort a class list by first name, then stably by surname, and people
+     with the same surname stay in first-name order
+   * A sort is /in-place/ if it needs only $O(1)$ memory beyond the array
+   * We care about the best, worst and average number of comparisons, and
+     also about how many elements are moved
+
+** Insertion Sort
+   * Keep $a_1,\ldots,a_{i-1}$ sorted.  Take $v=a_i$, move the larger
+     elements of the sorted part one place right, and drop $v$ into the
+     gap.  It is in-place, and stable because it moves an element only
+     past elements /strictly/ greater than it
+
+     #+ATTR_LATEX: :width 0.6\linewidth
+     #+CAPTION: Insertion sort inserting \(v = 23\): the two larger sorted elements move one place right.
+     [[file:figures/insertionSort-3.pdf]]
+   * *Worst case* (reverse order): $v=a_i$ is compared with all $i-1$
+     elements before it, so
+     $$ C_w(n) = \sum_{i=2}^n (i-1) = 1 + 2 + \cdots + (n-1)
+        = \frac{n(n-1)}{2} = \Theta(n^2). $$
+   * *Best case* (already sorted): one comparison per element,
+     $C_b(n) = n-1 = \Theta(n)$
+   * *Average case.*  An /inversion/ is a pair of elements in the wrong
+     order.  Each move fixes exactly one inversion, so insertion sort
+     moves as many elements as there are inversions.  In a random order
+     each of the $\binom{n}{2}$ pairs is inverted with probability
+     $\tfrac12$, so the average number of moves is $n(n-1)/4$.  The
+     comparisons are one more than the moves for each $i$, except when
+     $v$ goes all the way to the front:
+     $$ C_a(n) = \frac{n(n-1)}{4} + n - H_n \approx \frac{n^2}{4}, $$
+     where $H_n = 1 + \frac12 + \cdots + \frac1n \approx \ln n$.  (For
+     $n=100$ this gives 2569.8; averaging $2\times10^5$ random arrays
+     gave 2569.4.)  About half the worst case, but still $\Theta(n^2)$
+   * Because its cost is $n$ plus the number of inversions, insertion
+     sort is fast on nearly sorted data, and its loop is so simple that
+     it is the fastest sort for small arrays.  Library sorts switch to
+     insertion sort for short pieces
+
+** Selection Sort
+   * For $i=1,\ldots,n-1$, find the least of $a_i,\ldots,a_n$ and swap it
+     into position $i$.  It always makes
+     $(n-1)+(n-2)+\cdots+1 = n(n-1)/2$ comparisons: best, worst and
+     average are all $\Theta(n^2)$
+   * It makes at most $n-1$ swaps, which is its one advantage: worth it
+     if moving an element is far more expensive than comparing two
+   * It is not stable: the long-distance swap can carry an element past
+     an equal one
+
+     #+ATTR_LATEX: :width 0.4\linewidth
+     #+CAPTION: Selection sort is not stable: the first swap carries \(7_a\) past \(7_b\).
+     [[file:figures/unstable.pdf]]
+
+** Bubble Sort, and What Counting Misses
+   * Bubble sort swaps neighbours that are out of order, sweeping the
+     array until a sweep makes no swap.  It is stable and in-place, makes
+     about as many comparisons as selection sort, and makes one swap per
+     inversion (three assignments each, where insertion sort moves an
+     element with one).  Knuth: it "seems to have nothing to recommend it,
+     except a catchy name"
+   * Counting comparisons predicts the growth, $\Theta(n^2)$, but not
+     the constant.  On the 2026 laptop, sorting $20\,000$ random =int= values
+     took 0.023 s by insertion, 0.16 s by bubble and 0.27 s by selection
+     sort, although selection sort makes only twice as many comparisons
+     as insertion sort.  I have not measured why.  The likely cause is
+     how the processor runs the loops: insertion sort's inner loop walks
+     memory in order and its branch is easy to predict
+
+     #+ATTR_LATEX: :width 0.6\linewidth
+     #+CAPTION: Time per sort against \(n\), log-log.  Both slopes are 1.96, close to the 2 of \(\Theta(n^2)\).
+     [[file:figures/slowSortTimes.pdf]]
+
+** A Lower Bound for Sorting
+   * An upper bound on a problem's difficulty is easy: any algorithm that
+     solves it.  A /lower bound/ must hold for every possible algorithm,
+     including ones nobody has thought of, so it is much harder to prove
+   * Any sort that learns about its input only by comparing two elements
+     can be drawn as a /decision tree/: each internal node is a
+     comparison, its two branches are the two outcomes, and each leaf is
+     a finished sort.  The number of comparisons on an input is the depth
+     of the leaf it reaches
+
+     #+ATTR_LATEX: :width 0.8\linewidth
+     #+CAPTION: The decision tree of insertion sort on \((a,b,c)\).  Red shows the order of the array at each comparison.
+     [[file:figures/decisionTree.pdf]]
+   * The $n!$ orders of $n$ distinct elements must reach $n!$ different
+     leaves.  If two orders reached the same leaf, the sort would do the
+     same thing to both and get one of them wrong
+   * A binary tree of depth $d$ has at most $2^d$ leaves.  So
+     $2^d \ge n!$, and the worst case needs at least
+     $\lceil \log_2(n!) \rceil$ comparisons.  The average case is bounded
+     the same way: a binary tree with $N$ leaves has average leaf depth
+     at least $\log_2 N$
+   * *How big is* $\log_2(n!)$?  $n!$ has $n$ factors, each at most $n$,
+     and its largest $n/2$ factors are each at least $n/2$, so for
+     $n\ge2$
+     $$ \left(\frac n2\right)^{n/2} \le n! \le n^n
+        \quad\Rightarrow\quad
+        \frac n2 \log_2 \frac n2 \le \log_2(n!) \le n\log_2 n, $$
+     and $\log_2(n!) = \Theta(n\log n)$.  Stirling's approximation,
+     $n! \approx \sqrt{2\pi n}\,(n/e)^n$, gives the constant:
+     $\log_2(n!) \approx n\log_2 n - 1.44\,n$
+   * So every comparison sort needs $\Omega(n\log n)$ comparisons.  The
+     next lecture's merge sort achieves $O(n\log n)$, so the bound is
+     tight up to a constant factor.  Some numbers:
+     | $n$     | $\lceil\log_2 n!\rceil$ | insertion sort, worst case |
+     |---------+-------------------------+----------------------------|
+     | 3       |                       3 |                          3 |
+     | 4       |                       5 |                          6 |
+     | 10      |                      22 |                         45 |
+     | 1000    |                    8530 |                    499 500 |
+   * The bound only covers sorts that compare.  Radix sort (next lecture)
+     looks at the digits of the keys instead, and can sort integers in
+     $O(n)$ time for keys of fixed length
+
+* Further Reading
+  * D. E. Knuth, /The Art of Computer Programming, Volume 3: Sorting and
+    Searching/ (2nd edition, 1998): insertion sort, inversions, and
+    sorting with the minimum number of comparisons, in great depth
+  * R. Sedgewick and K. Wayne, /Algorithms/ (4th edition, 2011), Section
+    2.1 (elementary sorts) and the lower bound in Section 2.2
+  * J. Bentley, /Programming Pearls/ (2nd edition, 2000), Column 4:
+    writing a correct binary search
+  * J. Bloch, "Extra, extra --- read all about it: nearly all binary
+    searches and mergesorts are broken", Google Research blog (2006)
+
+* Exercises
+
+** Searching for something that may be absent
+   * In linear search, suppose $x$ is absent with probability $q$, and
+     otherwise equally likely to be in each of the $n$ places.  What is
+     the average number of comparisons?
+
+** Binary search by hand
+   * Using the lecture's array
+     $(3, 8, 12, 17, 21, 26, 30, 35, 41, 44, 50, 57, 63, 68, 74, 82)$,
+     list the elements binary search compares with when searching for 44,
+     and when searching for 45.  How many comparisons does each take?
+
+** How many comparisons?
+   * What is the most comparisons binary search can make on an array of
+     1000 elements?  Of $10^9$?  For which $n$ does the worst case need
+     exactly $k$ comparisons?
+
+** Binary search in C++
+   * Write binary search in C++ for a sorted =vector<int>=, with indices
+     counting from zero.  Test it against =std::binary_search= on many random arrays,
+     including empty arrays, arrays of one element, and arrays with
+     repeated values.  (Compare yours with =binary_search.cc=.)
+
+** Insertion sort by hand
+   * Trace insertion sort on $(5, 2, 4, 6, 1, 3)$.  How many comparisons
+     and how many moves does it make?  Count the inversions in the input
+     and check the claim that the moves equal the inversions
+
+** Breaking stability
+   * Which single character of the insertion sort pseudo-code could you
+     change to make it unstable, while it still sorts correctly?
+
+** Bubble sort's best case
+   * The lecture's =bubbleSort= stops after a sweep with no swaps.  How
+     many comparisons does it make on a sorted array?  On an array in
+     reverse order?
+
+** Sorting four elements
+   * The lower bound says sorting 4 elements needs at least 5
+     comparisons in the worst case; insertion sort can need 6.  Find a
+     way to sort any 4 elements with at most 5 comparisons.  (Hint:
+     start by comparing $a$ with $b$ and $c$ with $d$)
+
+* Experiments
+  * *Timing.*  Download =simple_sorts.h= and =slow_sorts.cc= from the
+    course web page:
+    #+begin_example
+      g++ -std=c++17 -O2 slow_sorts.cc -o slow_sorts
+      ./slow_sorts
+    #+end_example
+    It prints, for each $n$, the time per sort and the average number of
+    comparisons of insertion, selection and bubble sort on random arrays.
+    Check the comparison counts against $n^2/4$ and $n(n-1)/2$.  Then
+    change it to sort arrays that are already sorted, and arrays in
+    reverse order.  Which sort cares?
+  * *Binary search.*  =binary_search.cc= tests a binary search against
+    the library on $10^5$ random arrays and reports the most comparisons
+    it needed for $n=31$.  Change the size to 32: what happens, and why?
+
+* Answers
+
+** Searching for something that may be absent
+   * $q\,n + (1-q)\,\frac{n+1}{2}$.  With $q=\frac12$ this is about
+     $\frac{3n}{4}$
+
+** Binary search by hand
+   * 44: compares with 35 ($a_8$), 57 ($a_{12}$), 44 ($a_{10}$), found
+     after 3 comparisons
+   * 45: compares with 35, 57, 44, 50 ($a_{11}$); then low $=11 >$ high
+     $=10$, so it reports "not found" after 4 comparisons
+
+** How many comparisons?
+   * $\lfloor\log_2 1000\rfloor + 1 = 10$; for $10^9$,
+     $\lfloor\log_2 10^9\rfloor + 1 = 30$.  The worst case is exactly $k$
+     when $2^{k-1} \le n \le 2^k - 1$
+
+** Binary search in C++
+   * See =binary_search.cc=.  The usual faults are an infinite loop
+     (writing ~low = mid~ instead of ~low = mid + 1~), a missed last
+     element (mixing the closed and half-open conventions), and reading
+     =a[mid]= of an empty array
+
+** Insertion sort by hand
+   * The array after each insertion:
+     $$ (2,5,4,6,1,3),\ (2,4,5,6,1,3),\ (2,4,5,6,1,3),\ (1,2,4,5,6,3),\
+        (1,2,3,4,5,6). $$
+   * Comparisons: 1, 2, 1, 4, 4, total 12.  Moves: 1, 1, 0, 4, 3, a
+     total of 9.  The inversions are (5,2), (5,4), (5,1), (5,3), (2,1), (4,1),
+     (4,3), (6,1), (6,3): 9, as claimed.  The comparisons are moves plus
+     one per element inserted, except for the 2 and the 1, which reach
+     the front and so make no extra comparison: $9 + 5 - 2 = 12$
+
+** Breaking stability
+   * Change $a_j > v$ to $a_j \ge v$.  Then $v$ moves past elements
+     equal to it, reversing the order of equal elements, but the result
+     is still sorted
+
+** Bubble sort's best case
+   * Sorted: one sweep, $n-1$ comparisons, no swaps, then it stops.
+     (Checked: 99 comparisons for $n=100$.)  Reverse order: $n-1$ sweeps
+     of $n-1, n-2, \ldots, 1$ comparisons, $n(n-1)/2$ in all, and a swap
+     every time
+
+** Sorting four elements
+   * Compare $a$ with $b$ and $c$ with $d$ (2 comparisons); say
+     $a<b$ and $c<d$.  Compare the larger ones, $b$ with $d$ (3); say
+     $b<d$.  Now $a<b<d$ and $c<d$, so $c$ belongs somewhere below $d$:
+     binary-insert it into $a<b$ by comparing with $a$, then if needed
+     with $b$ (at most 5).  This is the start of the Ford--Johnson
+     "merge insertion" algorithm, which for small $n$ comes very close to
+     the lower bound
+
+** Experiments
+   * On sorted input insertion sort makes $n-1$ comparisons and is
+     dramatically faster; on reversed input it makes $n(n-1)/2$.
+     Selection sort makes $n(n-1)/2$ comparisons whatever the input
+   * For $n=31$ the worst case is 5 comparisons; for $n=32$ it becomes 6,
+     because $\lfloor\log_2 32\rfloor + 1 = 6$: 32 is the first size that
+     needs another halving
+
+* COMMENT [[file:sort.org][Next]]

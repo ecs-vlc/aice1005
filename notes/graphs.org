@@ -1,0 +1,318 @@
+#+TITLE: AICE1005: Algorithms and Analysis
+#+SUBTITLE: Subsidiary Notes --- Lecture 17: Think Graphically
+#+SETUPFILE: setup.org
+
+* Keywords
+  * graph, vertex, edge, directed, undirected, degree, path, cycle, connected, tree, multigraph, weighted graph, network, Euler walk, adjacency matrix, adjacency list, Hamilton cycle, travelling salesperson, spanning tree, vertex cover, graph colouring, clique, isomorphism
+
+* Main Points
+
+This lecture teaches no algorithms.  Its message is that a great many
+problems, which look nothing alike, become the same problem once you
+throw away the details that don't matter and keep only /things/ and
+/which pairs of things are related/.  That is a graph.  Once a problem is
+a graph problem, a large body of knowledge applies: whether it can be
+solved efficiently, how, and what to do if it can't.
+
+** Abstraction: the Bridges of Königsberg
+   * Königsberg (now Kaliningrad) had seven bridges joining two river
+     banks and two islands.  Could you walk round the town crossing every
+     bridge exactly once?
+   * Euler saw that the streets, the shapes of the islands and the
+     lengths of the bridges are irrelevant.  All that matters is which
+     land masses each bridge joins.  So replace each land mass by a
+     point and each bridge by a line: a /multigraph/ with 4 vertices and
+     7 edges (two pairs of bridges join the same land masses)
+
+     #+ATTR_LATEX: :width 0.45\linewidth
+     #+CAPTION: The graph drawn over the map (river and bridges highlighted by Bogdan Giu\c{s}c\u{a}, CC BY-SA 3.0, on Merian-Erben's 1652 map).
+     [[file:figures/kbOverlay.pdf]]
+
+     #+ATTR_LATEX: :width 0.5\linewidth
+     #+CAPTION: What is left after abstraction, with the number of bridges at each land mass.
+     [[file:figures/kbGraph.pdf]]
+   * *Euler's argument.*  A walk that passes /through/ a land mass uses
+     one bridge to arrive and another to leave, so it uses that land
+     mass's bridges in pairs.  Only the start and the end of the walk can
+     have an odd number of bridges.  Königsberg has 5, 3, 3 and 3:
+     four odd land masses, so no such walk exists, let alone a round trip
+   * Euler also stated the converse: in a connected multigraph there /is/
+     a walk using every edge exactly once if 0 or 2 vertices have odd
+     degree.  With 0 the walk can return to its start; with 2 it must
+     start at one odd vertex and end at the other.  Such a walk can be
+     found in time proportional to the number of edges.  Euler's paper
+     (1736) is usually taken as the start of graph theory
+
+** Vocabulary
+   * A graph $G = (\mathcal{V}, \mathcal{E})$ has /vertices/ (nodes) and
+     /edges/.  In an /undirected/ graph an edge $\{i,j\}$ has no direction;
+     in a /directed/ graph (/digraph/) an edge $(i,j)$ goes from $i$ to $j$
+   * The /degree/ of a vertex is the number of edges at it.  (In a digraph,
+     the /in-degree/ and /out-degree/ count edges arriving and leaving)
+   * /The handshake lemma./  Every edge has two ends, so the degrees add
+     up to $2|\mathcal{E}|$.  Hence every graph has an even number of
+     vertices of odd degree, which is why Euler's condition says "0 or 2"
+     and never "1"
+   * A /path/ is a sequence of vertices joined by edges; a /cycle/ is a
+     path that returns to its start.  A graph is /connected/ if there is
+     a path between every pair of vertices; otherwise it splits into
+     /connected components/ (the equivalence classes of "joined by a
+     path", as in the set algorithms lecture)
+   * A /tree/ is a connected graph with no cycles.  A tree with $n$
+     vertices has exactly $n-1$ edges, and adding any edge creates a
+     cycle.  The trees of earlier lectures (binary search trees, heaps)
+     are trees in this sense, with a root picked out
+   * A /multigraph/ allows several edges between the same pair; a
+     /weighted/ graph has a number on each edge (a distance, a time, a
+     cost, a capacity); a /network/ is a graph with more data attached to
+     its vertices and edges
+
+** Modelling with Graphs
+   * Geometric problems: places and the roads, cables or links between
+     them.  Shortest routes, cheapest networks
+   * Relational problems: the vertices are people, products, exams or
+     transmitters, and an edge says two of them /conflict/.  Then
+     "give each a label so that no conflicting pair shares a label" is
+     /graph colouring/:
+     * Christmas cards: people who know each other get different cards
+     * shopping bags: the lecture's real problem, with edges weighted by
+       how many customers bought both items, minimising the weight of
+       edges whose ends share a colour
+     * radio frequencies: transmitters close enough to interfere need
+       different frequencies
+
+       #+ATTR_LATEX: :width 0.7\linewidth
+       #+CAPTION: Frequency assignment as graph colouring.  Joined transmitters would interfere; 4 frequencies are needed.
+       [[file:figures/frequencyAssignment.pdf]]
+     * exam timetabling: exams sharing a student need different time
+       slots (see the exercises)
+   * The skill is choosing what the vertices and edges are.  Different
+     choices of vertices and edges can turn the same situation into an
+     easy or a hard graph problem
+
+** Representing Graphs
+   * Number the vertices $0,\ldots,n-1$ (or $1,\ldots,n$) and let
+     $m = |\mathcal{E}|$
+     | operation              | adjacency matrix | adjacency lists     |
+     |------------------------+------------------+---------------------|
+     | memory                 | $n^2$            | $O(n + m)$          |
+     | is $(i,j)$ an edge?    | $O(1)$           | $O(\deg i)$         |
+     | visit $i$'s neighbours | $O(n)$           | $O(\deg i)$         |
+     | add an edge            | $O(1)$           | $O(1)$              |
+
+     #+ATTR_LATEX: :width 0.9\linewidth
+     #+CAPTION: A graph, its adjacency matrix and its adjacency lists.
+     [[file:figures/adjUndirected.pdf]]
+   * An undirected graph has a symmetric matrix, and each edge appears in
+     two lists.  A weighted graph stores the weight in the matrix, using
+     0 or $\infty$ for "no edge"; the right choice depends on the problem
+     (for shortest paths a missing road is infinitely long, not free)
+   * Most large graphs are /sparse/: $m$ is a small multiple of $n$.  A
+     road network with a million junctions and about three roads at each
+     has $m \approx 1.5\times10^6$.  Its adjacency matrix would have
+     $10^{12}$ entries; its lists hold $2m = 3\times10^6$ numbers.  For
+     sparse graphs, lists are the only option; the matrix suits small
+     dense graphs, or algorithms that ask "is there an edge?" a lot
+   * In C++ the lists are simply a =vector<vector<int>>= (=graph.h=); add a
+     =struct= with the neighbour and the weight for weighted graphs
+
+** Graph Problems: Easy and Hard
+   | problem                         | status        | where                    |
+   |---------------------------------+---------------+--------------------------|
+   | Euler walk (every edge once)    | easy, $O(m)$  | this lecture             |
+   | connected components            | easy          | traversal, union-find    |
+   | shortest path                   | easy          | graph algorithms lecture |
+   | minimum spanning tree           | easy          | graph algorithms lecture |
+   | maximum flow                    | easy          |                          |
+   | 2-colouring (bipartite?)        | easy          | exercises                |
+   | Hamilton cycle (every vertex once) | hard       | NP lecture               |
+   | travelling salesperson          | hard          | NP lecture               |
+   | vertex cover                    | hard          | NP lecture               |
+   | 3-colouring and more            | hard          |                          |
+   | maximum clique / independent set | hard         |                          |
+   | graph partitioning, max-cut     | hard          |                          |
+   | graph isomorphism               | unknown       |                          |
+   * "Easy" means a polynomial-time algorithm is known.  "Hard" means
+     none is known, and the problem is NP-complete or NP-hard, so one
+     probably doesn't exist (the NP lecture makes this precise)
+   * Euler walks and Hamilton cycles look almost the same: one visits
+     every /edge/ once, the other every /vertex/.  Yet the first is easy
+     and the second hard.  Small changes to a problem can move it across
+     the line, so it pays to know which side your problem is on before
+     looking for an efficient algorithm
+
+     #+ATTR_LATEX: :width 0.35\linewidth
+     #+CAPTION: A Hamilton cycle (red) through all 10 vertices.
+     [[file:figures/hamiltoncycle-1.pdf]]
+   * Many hard problems are related.  A set of vertices $S$ is a /vertex
+     cover/ (every edge has an end in $S$) exactly when the remaining
+     vertices are an /independent set/ (no edge between any two), so a
+     minimum vertex cover and a maximum independent set are the same
+     problem.  A /clique/ (all pairs joined) in $G$ is an independent set
+     in the complement of $G$
+
+     #+ATTR_LATEX: :width 0.4\linewidth
+     #+CAPTION: A minimum vertex cover (red): every edge touches a red vertex, and no 6 vertices would do (checked by computer).
+     [[file:figures/VertexCover-1.pdf]]
+   * Graph isomorphism (are two graphs the same up to renaming the
+     vertices?) is unusual.  No polynomial algorithm is known, but it is
+     not known to be NP-complete either.  Babai (2015) found an algorithm
+     only slightly slower than polynomial, and in practice it is usually
+     easy
+
+     #+ATTR_LATEX: :width 0.5\linewidth
+     #+CAPTION: Two drawings of the same graph.
+     [[file:figures/isomorphism.pdf]]
+
+** When the Problem Is Hard
+   * Hard does not mean hopeless.  Small instances can be solved exactly
+     by search; large ones by /heuristics/ that find good, not
+     necessarily best, answers quickly; and some problems have
+     /approximation algorithms/ with a guarantee.  Two examples:
+     * /greedy colouring/: colour the vertices in some order, giving each
+       the smallest colour its neighbours haven't used.  It never uses
+       more than (largest degree + 1) colours, but it can be far from
+       the best: =greedy_colour.cc= colours a graph that needs only 2
+       colours with 6, just by taking the vertices in a bad order
+     * /vertex cover/: while some edge is uncovered, put /both/ its ends
+       in the cover.  The edges picked share no ends, and any cover must
+       contain at least one end of each, so the result is at most twice
+       the minimum
+
+* Further Reading
+  * R. Sedgewick and K. Wayne, /Algorithms/ (4th edition, 2011),
+    Chapter 4 (graphs): representations and many applications
+  * T. H. Cormen, C. E. Leiserson, R. L. Rivest and C. Stein,
+    /Introduction to Algorithms/: the chapter on elementary graph
+    algorithms (representations), and the chapter on NP-completeness
+    for vertex cover, Hamilton cycle and the travelling salesperson
+  * N. L. Biggs, E. K. Lloyd and R. J. Wilson, /Graph Theory 1736--1936/
+    (1976): the history, with Euler's paper on the bridges in English
+
+* Exercises
+
+** The handshake lemma
+   * Explain why the degrees of a graph add up to twice the number of
+     edges.  Deduce that the number of vertices of odd degree is even.
+     Can a party have exactly 7 people who each shake hands with exactly
+     3 others?
+
+** New bridges
+   * Which single new bridge would make a walk over every bridge of
+     Königsberg possible?  What is the fewest new bridges needed for a
+     /round trip/?  Check your answers by changing =euler.cc=
+
+** Trees
+   * Show that a tree with $n$ vertices has $n-1$ edges.  (Hint: a tree
+     with at least two vertices has a vertex of degree 1; remove it)
+
+** Adjacency lists by hand
+   * The digraph on the "Representing Digraphs" slide has edges
+     $1\to2$, $1\to4$, $2\to3$, $2\to4$, $2\to5$, $3\to5$, $3\to7$,
+     $4\to5$, $5\to6$, $6\to7$, $7\to3$.  Write down its adjacency lists.
+     Which vertex has the largest in-degree?  Is the matrix symmetric?
+
+** Matrix or lists?
+   * A program repeatedly asks "is there an edge between $i$ and $j$?" on
+     a graph with $10^4$ vertices and $5\times10^7$ edges.  Which
+     representation would you use, and how much memory does it need?
+     What about a graph with $10^7$ vertices and $3\times10^7$ edges?
+
+** Two colours
+   * Show that a graph can be coloured with 2 colours exactly when it has
+     no cycle of odd length.  Describe an efficient algorithm that finds a
+     2-colouring or reports that none exists
+
+** Exam timetabling
+   * Model the problem of fitting exams into as few time slots as
+     possible, so that no student has two exams at once, as a graph
+     problem.  What are the vertices, the edges and the question?
+
+** Cover and independence
+   * Show that $S$ is a vertex cover of $G$ exactly when the vertices not
+     in $S$ form an independent set.  What does this say about the size
+     of a minimum vertex cover and a maximum independent set?
+
+* Experiments
+  * *Euler.*  Download =graph.h= and =euler.cc= and run them:
+    #+begin_example
+      g++ -std=c++17 -O2 euler.cc -o euler
+      ./euler
+    #+end_example
+    It builds the Königsberg multigraph, prints the degrees and applies
+    Euler's test.  Then try the "New bridges" exercise
+  * *Greedy colouring.*  =greedy_colour.cc= colours the same 2-colourable
+    graph with greedy colouring in two orders.  Make the graph bigger
+    (change =k=).  How many colours does the bad order use?  Can you find
+    an order that is bad for some other graph?
+
+* Answers
+
+** The handshake lemma
+   * Counting edge-ends: every edge has two ends, each at one vertex, so
+     summing the degrees counts each edge twice.  The sum is even, so the
+     odd degrees must come in pairs.  Seven people each shaking 3 hands
+     would give a degree sum of 21, which is odd: impossible
+
+** New bridges
+   * The odd land masses are all four.  One new bridge between any two
+     of them makes those two even, leaving two odd: a walk then exists,
+     from one remaining odd land mass to the other.  =euler.cc= adds a
+     bridge from the north bank to the south bank; the island (5) and the
+     east (3) are left odd
+   * A round trip needs every degree even.  Each bridge changes two
+     degrees, and four are odd, so at least two new bridges are needed,
+     e.g.\ north bank--south bank and island--east
+
+** Trees
+   * A tree with $n\ge2$ vertices has a vertex of degree 1: follow a path
+     without repeating vertices for as long as possible; it ends at a
+     vertex whose only neighbour is the one it came from (another
+     neighbour would either extend the path or close a cycle).  Removing
+     that vertex and its edge leaves a tree with $n-1$ vertices.  By
+     induction it has $n-2$ edges, so the original has $n-1$
+
+** Adjacency lists by hand
+   * $1: 2, 4$; $2: 3, 4, 5$; $3: 5, 7$; $4: 5$; $5: 6$; $6: 7$; $7: 3$.
+     Vertex 5 has in-degree 3 (from 2, 3 and 4).  The matrix is not
+     symmetric: $3\to7$ and $7\to3$ are both edges, but $1\to2$ is and
+     $2\to1$ is not
+
+** Matrix or lists?
+   * $10^4$ vertices, $5\times10^7$ edges: dense (the most possible is
+     about $5\times10^7$), so use a matrix.  Stored as =bool= values, $10^8$ entries
+     take about 100 MB (12.5 MB as bits), and each query is one look-up
+   * $10^7$ vertices, $3\times10^7$ edges: sparse.  A matrix would need
+     $10^{14}$ entries, which is impossible.  Lists hold $6\times10^7$
+     numbers, about 240 MB as =int=; for fast queries, keep each list
+     sorted and binary-search it, or use a hash set of edges
+
+** Two colours
+   * Going round a cycle the colours must alternate, so an odd cycle
+     cannot be 2-coloured.  Conversely, colour any vertex red, its
+     neighbours blue, their neighbours red, and so on outwards (a
+     breadth-first traversal, next lecture).  If this ever wants to give
+     two neighbours the same colour, the two paths back to the start
+     plus that edge contain an odd cycle.  Repeat for each connected
+     component.  It takes $O(n + m)$ time.  Such graphs are called
+     /bipartite/
+
+** Exam timetabling
+   * One vertex per exam; an edge between two exams if some student
+     takes both; a time slot is a colour.  The fewest slots is the
+     fewest colours with no edge joining two exams of the same colour:
+     graph colouring.  Room sizes, or students who prefer no two exams in
+     a day, become weights or extra edges
+
+** Cover and independence
+   * $S$ fails to be a cover exactly when some edge has both ends outside
+     $S$, which is exactly when the vertices outside $S$ are not
+     independent.  So the minimum vertex cover has size $n$ minus the
+     maximum independent set: solve one and you have solved the other
+
+** Experiments
+   * Greedy colouring of the crown graph with $k$ pairs uses $k$ colours
+     in the interleaved order and 2 when one side comes first (6 and 2 for
+     $k=6$)
+
+* COMMENT [[file:traversal.org][Next]]

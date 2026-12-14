@@ -1,0 +1,397 @@
+#+TITLE: AICE1005: Algorithms and Analysis
+#+SUBTITLE: Subsidiary Notes --- Lecture 16: Sort Wisely
+#+SETUPFILE: setup.org
+
+* Keywords
+  * divide and conquer, merge sort, merge, master theorem, quicksort, partition, pivot, loop invariant, sentinel, introsort, quickselect, top k, radix sort, counting sort, bucket sort
+
+* Main Points
+
+The last lecture proved that a sort which compares elements needs about
+$n\log_2 n$ comparisons.  This one shows two sorts that achieve it,
+merge sort and quicksort, both built on /divide and conquer/: split the
+problem, solve the parts recursively, and combine.  It then side-steps
+the lower bound with radix sort, which never compares two keys.
+
+** Merge Sort
+   * Split the array into two halves, sort each half recursively, and
+     /merge/ the two sorted halves.  Merging walks along both halves,
+     each time copying the smaller front element; when one half runs out
+     the rest of the other is copied.  Merging $n$ elements takes at most
+     $n-1$ comparisons, because each comparison places one element and
+     the last element needs none
+   * Merge sort is stable if, when $b_i = c_j$, the merge takes $b_i$ (the
+     element from the left half), hence $b_i \le c_j$ in the pseudo-code.
+     It is not in-place: merging needs a second array of up to $n$
+     elements
+   * *Cost.*  There are $\log_2 n$ levels of splitting and $\log_2 n$
+     levels of merging, and each merge level touches all $n$ elements.
+     Counting comparisons, with $C(1)=0$,
+     $$ C(n) = C(\lfloor n/2\rfloor) + C(\lceil n/2\rceil) + C_{\rm merge}(n),
+        \qquad C_{\rm merge}(n) \le n-1. $$
+     For $n$ a power of 2 the worst case is $C(n) = n\log_2 n - n + 1$.
+     Check it by induction: if it holds for $n/2$, then
+     $2\left(\frac n2\log_2\frac n2 - \frac n2 + 1\right) + n - 1
+       = n\log_2 n - n + 1$.  The worst case is within a whisker of the
+     lower bound $\log_2(n!) \approx n\log_2 n - 1.44\,n$
+
+     #+ATTR_LATEX: :width 0.6\linewidth
+     #+CAPTION: Merge sort of 8 elements: \(\log_2 n\) levels of splitting, \(\log_2 n\) of merging, \(O(n)\) work per level.
+     [[file:figures/mergeTime8-2.pdf]]
+   * Merge sort takes $\Theta(n\log n)$ time in the best, average and worst
+     case.  Its weaknesses are the extra memory and the copying
+   * For small pieces it is faster to switch to insertion sort, which has
+     less overhead than recursive calls; every practical merge sort does
+
+** The Master Theorem
+   * Divide-and-conquer algorithms give recurrences of the form
+     $T(n) = a\,T(n/b) + f(n)$: $a$ subproblems, each of size $n/b$, plus
+     $f(n)$ to split and combine.  If $f(n) = \Theta(n^d)$ then
+     $$ T(n) = \begin{cases}
+          \Theta(n^d) & a < b^d \\
+          \Theta(n^d\log n) & a = b^d \\
+          \Theta(n^{\log_b a}) & a > b^d.
+        \end{cases} $$
+   * The intuition: level $\ell$ of the recursion has $a^\ell$ problems
+     of size $n/b^\ell$, so it does $a^\ell (n/b^\ell)^d =
+     n^d (a/b^d)^\ell$ work.  If $a<b^d$ the levels shrink geometrically
+     and the top level dominates; if $a=b^d$ all $\log_b n$ levels do the
+     same work; if $a>b^d$ the bottom level, with $a^{\log_b n} =
+     n^{\log_b a}$ tiny problems, dominates
+   * Merge sort: $a=b=2$, $d=1$, so $a=b^d$ and $T(n)=\Theta(n\log n)$.
+     Binary search: $a=1$, $b=2$, $d=0$, so $T(n)=\Theta(\log n)$
+
+** Quicksort
+   * Choose a /pivot/ $p$.  /Partition/ the array so that $p$ is in its
+     final position, with nothing larger to its left and nothing smaller
+     to its right.  Then quicksort the two sides.  No merging is needed:
+     the work is all in the partition
+   * Quicksort is in-place apart from the recursion, and not stable
+     (partitioning swaps elements over long distances)
+
+** Partition, and Why It Is Correct
+   * The lecture's version.  =ChoosePivot= has moved the pivot to
+     $a_{\rm right}$; $i$ scans from the left and $j$ from the right:
+     #+begin_example
+       Partition(a, left, right)
+         p := a[right]
+         i := left
+         j := right - 1
+         repeat
+           while a[i] < p:           i := i + 1
+           while j > i and a[j] > p: j := j - 1
+           if i >= j: break
+           swap a[i] and a[j]
+           i := i + 1
+           j := j - 1
+         swap a[i] and a[right]
+         return i
+     #+end_example
+
+     #+ATTR_LATEX: :width 0.7\linewidth
+     #+CAPTION: Partition part way through: \(i\) has stopped at \(49 \ge p\), \(j\) at \(10 \le p\), and they are about to swap.  Blue cells are known to be \(\le p\), orange ones \(\ge p\).
+     [[file:figures/partitionStep-3.pdf]]
+   * *The invariant.*  At the top of each =repeat=:
+     1. $a_{\rm left},\ldots,a_{i-1}$ are all $\le p$ (blue);
+     2. $a_{j+1},\ldots,a_{\rm right-1}$ are all $\ge p$ (orange);
+     3. $a_{\rm right} = p$.
+
+     It holds at the start, when both regions are empty.  The $i$ loop
+     only steps past elements $< p$, and the $j$ loop only past elements
+     $> p$, so neither breaks it.  After the loops $a_i \ge p$, and either
+     $j \le i$ or $a_j \le p$.  If $i<j$, swapping puts a $\le p$ element
+     at $i$ and a $\ge p$ element at $j$, so both regions grow by one
+     and the invariant still holds
+   * *It stops.*  Each round moves $i$ right and $j$ left by at least one,
+     so the loop must end
+   * *It stays inside the array.*  The $i$ loop needs no bounds check:
+     $a_{\rm right} = p$ is not $< p$, so it stops there at the latest.
+     The pivot is a /sentinel/.  The $j$ loop has an explicit guard,
+     =j > i=
+   * *The result is right.*  When the loop breaks, $i \ge j$.  By the
+     invariant everything left of $i$ is $\le p$, and $a_i,\ldots,
+     a_{\rm right-1}$ are $\ge p$ (they are either the orange region or
+     $a_i$ itself).  Swapping $a_i$ with $a_{\rm right}$ puts $p$ at
+     position $i$ with $\le p$ to its left and $\ge p$ to its right.  So
+     $p$ is where it belongs in the sorted array, and =QuickSort= can
+     leave it alone and recurse on $a_{\rm left..i-1}$ and
+     $a_{i+1..\rm right}$
+
+     #+ATTR_LATEX: :width 0.7\linewidth
+     #+CAPTION: After the final swap the pivot 40 is in place at position 6.
+     [[file:figures/partitionStep-8.pdf]]
+   * *Why stop on equal keys?*  Both loops stop at keys equal to $p$, so
+     equal keys get swapped from side to side and end up split evenly.
+     If the $j$ loop skipped them (~a[j] >= p~), an array of equal keys
+     would put everything on one side, every time.  Measured: sorting
+     $40\,000$ equal keys took 0.0002 s with the lecture's partition, and
+     0.2 s with recursion $39\,984$ deep when the $j$ loop skipped equal
+     keys.  That is quadratic, and for larger arrays the stack overflows
+   * *How the old slide went wrong.*  An earlier version of the slide had
+     no =j > i= guard, used ~a[j] >= p~, never moved the pivot into
+     place, and returned nothing, while =QuickSort= recursed as if it had.
+     Transcribed into C++ and run on $10^5$ small random arrays, it read
+     outside the array in 65% of them (whenever every element is $\ge p$,
+     $j$ runs off the left end) and missorted another 14%.  For example
+     $(8,1,4)$ with pivot 4 partitions to $(1,8,4)$ and returns 2, but
+     $a_2 = 8$ is not the pivot, so it is never moved again.  Partition is
+     a few lines long and famously easy to get wrong.  This is why the
+     invariant is worth writing down, and why code like this should be
+     tested against a trusted sort on many random inputs (see
+     =fast_sorts_test.cc=)
+
+** Choosing the Pivot, and the Cost of Quicksort
+   * Partitioning $m$ elements takes $\Theta(m)$ time.  If every pivot
+     halved the array there would be $\log_2 n$ levels of $O(n)$ work:
+     $\Theta(n\log n)$, the best case
+   * If every pivot is the smallest element, the parts have sizes $m-1$
+     and 0, and the work is $n + (n-1) + \cdots = \Theta(n^2)$.  With the
+     first element as pivot this happens on /sorted/ input, which is
+     common in practice
+   * Median-of-three (first, middle, last) makes sorted input a best
+     case; the "ninther" (a median of three medians of three) is used for
+     large arrays.  A random pivot gives expected $\Theta(n\log n)$ time
+     on /every/ input; averaged over random orders quicksort makes about
+     $2n\ln n \approx 1.39\,n\log_2 n$ comparisons
+   * Recursing on the smaller part first, and looping on the larger,
+     keeps the stack at most $\log_2 n$ deep, even in the worst case
+   * Library sorts guard against the worst case.  C++'s =std::sort= is
+     /introsort/ (Musser, 1997): quicksort that switches to heap sort if
+     the recursion gets too deep, and to insertion sort for small pieces,
+     so it is $O(n\log n)$ in the worst case.  =std::stable_sort= is a
+     merge sort.  Java sorts primitive types with a dual-pivot quicksort
+     (three parts, two pivots) and objects with Timsort, a merge sort that
+     takes advantage of runs already in order
+
+** Selection and the Top $k$
+   * To find the \(k\)-th smallest element (the median, say) we need not
+     sort.  /Quickselect/ (Hoare) partitions, then carries on only in the
+     part that contains position $k$; the other part is never touched
+   * If each pivot roughly halves the range, the work is
+     $n + n/2 + n/4 + \cdots < 2n$: $\Theta(n)$ on average.  The worst
+     case is still $\Theta(n^2)$.  Choosing the pivot as a "median of
+     medians" makes it $\Theta(n)$ in the worst case (Blum, Floyd, Pratt,
+     Rivest and Tarjan, 1973), but the constant is large
+   * After quickselect the $k$ smallest elements are $a_1,\ldots,a_k$, in
+     some order.  Sort them as well for $O(n + k\log k)$.  The heap method
+     in the heaps notes costs $O(n\log k)$ but works on a stream
+   * In C++: =std::nth_element= (quickselect) and =std::partial_sort=
+     (a heap)
+
+** Radix Sort
+   * Radix sort never compares two keys, so the $\Omega(n\log n)$ bound
+     does not apply.  /Least-significant-digit/ radix sort deals the keys
+     into $r$ buckets by their last digit, collects the buckets in
+     order, then repeats with the next digit, and so on
+   * Each pass must be /stable/: keys in the same bucket keep their
+     order.  Then after $d$ passes the keys are sorted on their last $d$
+     digits.  When pass $d+1$ looks at a new digit, keys that tie on it
+     stay in the order of their last $d$ digits
+
+     #+ATTR_LATEX: :width 0.55\linewidth
+     #+CAPTION: The second pass deals by the tens digit; within each bucket the keys are already in units order.
+     [[file:figures/radixSort-14.pdf]]
+   * A pass needs no linked lists.  Count how many keys have each digit;
+     prefix sums of the counts say where each bucket starts in a second
+     array; then copy each key to its bucket's next free place.  This is
+     /counting sort/, and it is how =radixSort= in =fast_sorts.h= works
+     (base 256, four passes for 32-bit keys)
+   * *Cost.*  With keys of at most $w$ digits in base $r$, there are $w$
+     passes of $O(n + r)$ each: $O(w(n+r))$.  For keys of a fixed size
+     this is $O(n)$
+   * *The catch.*  $n$ different keys need at least $\log_r n$ digits.  So
+     radix sort is linear only because the key size is fixed in advance
+     (32 or 64 bits), not because sorting has become free
+   * /Bucket sort/ splits by the leading digit, or by ranges of value,
+     and sorts each bucket separately; this is most-significant-digit
+     radix sort.  If $n$ keys are spread evenly over $n$ buckets, each
+     bucket holds $O(1)$ keys on average, and the expected time is $O(n)$
+   * Any sort must look at every key, so $\Omega(n)$ is a lower bound for
+     all sorts
+
+** Which Sort in Practice?
+   | sort      | time (worst)   | extra memory | stable | 1M random =uint32= (s) |
+   |-----------+----------------+--------------+--------+------------------------|
+   | merge     | $n\log n$      | $n$          | yes    | 0.079                  |
+   | quick     | $n^2$          | $\log n$     | no     | 0.045                  |
+   | heap      | $n\log n$      | $1$          | no     | 0.049                  |
+   | =std::sort= | $n\log n$    | $\log n$     | no     | 0.015                  |
+   | radix     | $w(n+r)$       | $n + r$      | yes    | 0.003                  |
+   The times are for the course's own code (=fast_sorts.h=) and the
+   library, on the 2026 laptop.  The library's quicksort is three times
+   faster than ours: it is tuned in exactly the ways the "Faster
+   Partitioning" slide mentions.  Radix sort is five times faster
+   still, for fixed-size integer keys.  Comparison sorts remain the
+   general-purpose choice because they work for any type with an
+   ordering
+
+   #+ATTR_LATEX: :width 0.75\linewidth
+   #+CAPTION: Time per sort against \(n\) for random 32-bit integers.
+   [[file:figures/sortTimes.pdf]]
+
+* Further Reading
+  * R. Sedgewick and K. Wayne, /Algorithms/ (4th edition, 2011): Sections
+    2.2 (merge sort), 2.3 (quicksort, including three-way partitioning),
+    2.5 (selection) and 5.1 (radix sorts of strings)
+  * T. H. Cormen, C. E. Leiserson, R. L. Rivest and C. Stein,
+    /Introduction to Algorithms/: the chapters on quicksort, sorting in
+    linear time, and medians, with the master theorem and its proof
+  * C. A. R. Hoare, "Quicksort", /The Computer Journal/ *5*, 10--16
+    (1962)
+  * J. L. Bentley and M. D. McIlroy, "Engineering a sort function",
+    /Software: Practice and Experience/ *23*, 1249--1265 (1993): how a
+    library quicksort is tuned
+  * D. R. Musser, "Introspective sorting and selection algorithms",
+    /Software: Practice and Experience/ *27*, 983--993 (1997)
+
+* Exercises
+
+** Merging
+   * How many comparisons does merging $(1,3,5,7)$ with $(2,4,6,8)$ take?
+     And $(1,2,3,4)$ with $(5,6,7,8)$?  What is the worst case for merge
+     sort on 8 elements?
+
+** The master theorem
+   * Use the master theorem to solve (a) $T(n)=4T(n/2)+n$, (b)
+     $T(n)=2T(n/2)+n^2$, (c) $T(n)=3T(n/2)+n$.  (Case (c) is Karatsuba's
+     algorithm for multiplying large numbers)
+
+** Partition by hand
+   * Partition $(5, 9, 2, 7, 4, 8, 1, 6)$ with the lecture's =Partition=
+     (pivot $p = a_{\rm right} = 6$).  Give the array after each swap,
+     and the returned position
+
+** Breaking Partition
+   * What goes wrong in each case?  (a) The $i$ loop tests ~a[i] <= p~
+     instead of ~a[i] < p~.  (b) The =j > i= guard is removed from the
+     $j$ loop, and =ChoosePivot= does /not/ leave anything $\le p$ at
+     $a_{\rm left}$.  (c) The final ~swap a[i] and a[right]~ is left out
+
+** Quicksort's worst case
+   * Suppose =ChoosePivot= simply moves $a_{\rm left}$ to $a_{\rm right}$.
+     How many comparisons does quicksort (with no insertion-sort cut-off)
+     make on an array that is already sorted?  Why does median-of-three
+     turn this into a best case?
+
+** Keeping the stack short
+   * Rewrite =QuickSort= so that it recurses only on the /smaller/ part
+     and loops on the larger.  Why is the recursion then at most
+     $\log_2 n$ deep?
+
+** Radix sort by hand
+   * Sort $(312, 47, 205, 61, 133, 9, 250)$ by least-significant-digit
+     radix sort in base 10.  Give the list after each pass
+
+** Why stable?
+   * Show with two keys that LSD radix sort gives the wrong answer if a
+     pass is not stable
+
+** Negative numbers
+   * =radixSort= in =fast_sorts.h= sorts unsigned integers.  What goes
+     wrong if you give it =int= values, some negative, reinterpreted as
+     =uint32_t=?  How could you fix it with one operation on each key?
+
+* Experiments
+  * *Testing.*  Download =fast_sorts.h= and =fast_sorts_test.cc=:
+    #+begin_example
+      g++ -std=c++17 -O2 fast_sorts_test.cc -o fast_sorts_test
+      ./fast_sorts_test
+    #+end_example
+    It checks merge sort, quicksort, quickselect and radix sort against
+    =std::sort= on $20\,000$ random arrays.  Introduce one of the bugs
+    from "Breaking Partition" and see how quickly the test catches it
+  * *Timing.*  =sort_times.cc= (which also needs =simple_sorts.h= from the
+    last lecture) times all the sorts on random arrays from 10 to $10^6$
+    elements.  Change it to time already-sorted arrays and arrays of
+    equal keys.  Which sorts care?
+  * *Equal keys.*  Change the $j$ loop in =partition= to skip keys equal
+    to the pivot (~a[j] >= p~) and time =quickSort= on $10^4$, $2\times10^4$
+    and $4\times10^4$ equal keys
+
+* Answers
+
+** Merging
+   * $(1,3,5,7)$ with $(2,4,6,8)$: 7 comparisons, the worst case for 8
+     elements.  $(1,2,3,4)$ with $(5,6,7,8)$: 4, after which the first
+     array is used up and the second is copied without comparisons.
+     Merge sort's worst case on 8 elements is $8\cdot3-8+1 = 17$
+
+** The master theorem
+   * (a) $a=4$, $b^d=2$: $a>b^d$, $\Theta(n^{\log_2 4}) = \Theta(n^2)$.
+     (b) $a=2$, $b^d=4$: $a<b^d$, $\Theta(n^2)$.  (c) $a=3$, $b^d=2$:
+     $\Theta(n^{\log_2 3}) \approx \Theta(n^{1.585})$, better than the
+     $\Theta(n^2)$ of school multiplication
+
+** Partition by hand
+   * $i$ stops at 9 (position 2), $j$ at 1 (position 7); swap:
+     $(5,1,2,7,4,8,9,6)$.  Then $i$ stops at 7 (position 4), $j$ passes 8
+     and stops at 4 (position 5); swap: $(5,1,2,4,7,8,9,6)$.  Now $i=5$
+     stops at 7, $j=4$, so $i \ge j$ and the loop breaks.  Swapping
+     $a_5$ with the pivot gives $(5,1,2,4,6,8,9,7)$; it returns 5.
+     (Checked with =fast_sorts.h=)
+
+** Breaking Partition
+   * (a) The $i$ loop no longer stops at the pivot in $a_{\rm right}$ (it
+     is $\le p$), so if everything is $\le p$ it runs off the right end
+     of the array.  (b) If everything left of $j$ is $> p$, $j$ runs off
+     the left end.  (c) The pivot stays at $a_{\rm right}$ instead of at
+     position $i$, but =QuickSort= then leaves $a_i$ out of both
+     recursive calls although it may be in the wrong place.  This is the
+     bug in the old slide
+
+** Quicksort's worst case
+   * Each partition of $m$ elements has pivot $a_{\rm left}$, the
+     smallest, so it makes about $m$ comparisons and leaves a part of
+     size $m-1$: $n + (n-1) + \cdots + 2 \approx n^2/2$ comparisons.
+     With median-of-three on sorted input, the middle element is the
+     median of the whole range, so every partition splits evenly
+
+** Keeping the stack short
+   * Recurse on the smaller part and loop on the larger:
+     #+begin_src C++
+       void quickSort(std::vector<int>& a, int left, int right) {
+         while (right - left >= threshold) {
+           choosePivot(a, left, right);
+           int part = partition(a, left, right);
+           if (part - left < right - part) {     // left part smaller
+             quickSort(a, left, part - 1);
+             left = part + 1;
+           } else {
+             quickSort(a, part + 1, right);
+             right = part - 1;
+           }
+         }
+         insertionSort(a, left, right);
+       }
+     #+end_src
+     Each recursive call gets the smaller part, at most half the current
+     range, so the range halves with every level of recursion and there
+     are at most $\log_2 n$ levels.  The larger part is handled by the
+     loop, which uses no stack
+
+** Radix sort by hand
+   * After each pass:
+     | units    | $(250, 61, 312, 133, 205, 47, 9)$ |
+     | tens     | $(205, 9, 312, 133, 47, 250, 61)$ |
+     | hundreds | $(9, 47, 61, 133, 205, 250, 312)$ |
+
+** Why stable?
+   * Sort $(21, 25)$.  The units pass gives $(21, 25)$.  The tens pass
+     puts both in bucket 2; a stable pass keeps $(21, 25)$, but an
+     unstable one may give $(25, 21)$, undoing the work of the first pass
+
+** Negative numbers
+   * Negative =int= values have their top bit set, so as =uint32_t= they are
+     larger than every positive number and sort after them.  Flip the top
+     bit of each key before sorting (~x ^ 0x80000000~) and flip it back
+     afterwards: this maps $-2^{31},\ldots,2^{31}-1$ onto
+     $0,\ldots,2^{32}-1$ in order
+
+** Experiments
+   * Equal keys, measured on the 2026 laptop: with the lecture's
+     partition, $4\times10^4$ equal keys sort in 0.0002 s.  With the $j$
+     loop skipping equal keys, $10^4$, $2\times10^4$ and $4\times10^4$
+     keys take 0.028, 0.060 and 0.20 s, and the recursion is $39\,984$
+     deep for the largest: quadratic time, and close to a stack overflow
+
+* COMMENT [[file:graphs.org][Next]]

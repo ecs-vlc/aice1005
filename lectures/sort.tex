@@ -7,10 +7,10 @@
 
 \vspace{-2cm}
 \begin{center}
-  \includegraphics[height=10cm]{sorting}
+  \includegraphics[width=0.8\linewidth]{sortingBeads}
 \end{center}
 
-\keywords{Merge sort, quick sort and radix sort}
+\keywords{Merge sort, quicksort, partition, selection, radix sort}
 
 %%%%%%%%%%%%%%%%%%%%%%% Next Slide %%%%%%%%%%%%%%%%%%%%%%%
 \renewcommand{\Outline}{%
@@ -27,7 +27,7 @@
   \vfill
 \end{minipage}\hfill
 \begin{minipage}{10cm}
-  \includegraphics[width=10cm]{sorting}
+  \includegraphics[width=10cm]{sortingBeads}
 \end{minipage}
 \vfill
 \end{slide}
@@ -62,7 +62,7 @@
 %%%%%%%%%%%%%%%%%%%%%%% Next Slide %%%%%%%%%%%%%%%%%%%%%%%
 
 \begin{slide}
-\section[2]{Algorithm}
+\section{Algorithm}
 
 \begin{minipage}{10cm}
   \begin{pseudo}
@@ -79,7 +79,7 @@
   \end{pseudo}
 \end{minipage}\hfil
 \begin{minipage}{12cm}
-  \includegraphics[width=13cm]{mergesort8.mps}
+  \includegraphics[width=12cm]{mergesort8}
 \end{minipage}
 \end{slide}
 
@@ -104,16 +104,17 @@
       j := j+1
     endif
     k := k+1
-  end
-  if i=p
+  endwhile
+  if i > p
     copy $\bm{c}[j:q]\,\,$ to $\bm{a}[k:p+q]$
   else
-    copy $\bm{c}[i:q]\,\,$ to $\bm{a}[k:p+q]$
+    copy $\bm{b}[i:p]\,\,$ to $\bm{a}[k:p+q]$
+  endif
 } #\pauseh#
   \end{pseudo}
 \end{minipage}\hfil
-\begin{minipage}{12cm}
-  \multiinclude[graphics={width=14cm}]{merge}\pause
+\begin{minipage}{13cm}
+  \multipdf[width=13cm]{mergeStep}\pause
 \end{minipage}
 \end{slide}
 
@@ -124,12 +125,12 @@
 
 \begin{PauseHighLight}
   \begin{itemize}
-  \item Merge sort is stable provided we merge carefully (i.e. it
-    preserves the order of two entries with the same value)\pause
-  \item Merge sort isn't in-place\pause---we need an array of at most
-    size $n$ to do the merging\pause
-  \item Merging is quick.\pause\  Given two arrays of size $n$ the most number
-    of comparisons we need to perform is $n-1$\pause
+  \item Merge sort is stable provided we merge carefully: when
+    $b_i = c_j$ take $b_i$ (hence $b_i \leq c_j$ in \textsc{Merge})\pause
+  \item Merge sort isn't in-place\pause---we need an extra array of up
+    to size $n$ to do the merging\pause
+  \item Merging is quick.\pause\  Merging two arrays with $n$ elements
+    between them takes at most $n-1$ comparisons\pause
   \end{itemize}
 \end{PauseHighLight}
 
@@ -139,56 +140,21 @@
 %%%%%%%%%%%%%%%%%%%%%%% Next Slide %%%%%%%%%%%%%%%%%%%%%%%
 
 \begin{slide}
-\section[1]{Time Complexity of Merge Sort}
+\section{Time Complexity of Merge Sort}
+\pause\pb\pauselevel{=1}
 
-\pausebuild
 \begin{center}
-  \begin{picture}(230,100)(10,-5)
-    \put(0,20){\includegraphics[width=10cm]{mergesort8.mps}}\pause
-    \put(0,10){\line(0,-1){10}}
-    \put(100,10){\line(0,-1){10}}
-    \put(35,5){\vector(-1,0){35}}
-    \put(65,5){\vector(1,0){35}}
-    \put(50,5){\makebox(0,0){$O(n)$}}\pause
-    \put(110,20){\line(1,0){10}}
-    \put(110,90){\line(1,0){10}}
-    \put(110,55){\line(1,0){10}}
-    \put(115,30){\vector(0,-1){10}}
-    \put(115,45){\vector(0,1){10}}
-    \put(125,37.5){\makebox(0,0){$O\left(\strut\log_2(n)\right)$}}
-    \put(115,65){\vector(0,-1){10}}
-    \put(115,80){\vector(0,1){10}}
-    \put(125,72.5){\makebox(0,0){$O\left(\strut\log_2(n)\right)$}}
-    \pause    
-  \end{picture}
-  $n=8$
+  \multipdf[height=14cm]{mergeTime8}\pause
 \end{center}
 \end{slide}
 
 %%%%%%%%%%%%%%%%%%%%%%% Next Slide %%%%%%%%%%%%%%%%%%%%%%%
 
 \begin{slide}
-\section[1]{Time Complexity of Merge Sort}
+\section{Time Complexity of Merge Sort}
 
 \begin{center}
-  \begin{picture}(230,100)(10,-5)
-    \put(0,5){\line(0,-1){10}}
-    \put(220,5){\line(0,-1){10}}
-    \put(95,0){\vector(-1,0){95}}
-    \put(125,0){\vector(1,0){95}}
-    \put(110,0){\makebox(0,0){$O(n)$}}
-    \put(225,10){\line(1,0){10}}
-    \put(225,100){\line(1,0){10}}
-    \put(225,55){\line(1,0){10}}
-    \put(230,20){\vector(0,-1){10}}
-    \put(230,45){\vector(0,1){10}}
-    \put(235,32.5){\makebox(0,0){$O\left(\strut\log_2(n)\right)$}}
-    \put(230,65){\vector(0,-1){10}}
-    \put(230,90){\vector(0,1){10}}
-    \put(235,77.5){\makebox(0,0){$O\left(\strut\log_2(n)\right)$}}
-    \put(0,9){\includegraphics[width=22cm]{mergesort16.mps}}\pause
-  \end{picture}
-  $n=16$
+  \includegraphics[width=\linewidth]{mergeTime16}
 \end{center}
 \end{slide}
 
@@ -203,11 +169,12 @@
   \item From the above argument $C(n) = O(n \times \log_2(n))$\pause
   \item We can be a bit more formal
     \begin{align*}
-      C(n) &= 2 C(\lfloor n/2 \rfloor) + C_{\mbox{merge}}(n) & \mbox{for $n>1$}\\
-      C(0) &= 1 &\pause
+      C(n) &= C(\lfloor n/2 \rfloor) + C(\lceil n/2 \rceil) + C_{\mbox{merge}}(n) & \mbox{for $n>1$}\\
+      C(1) &= 0 &\pause
     \end{align*}
   \item But in the worst case $C_{\mbox{merge}}(n)=n-1$\pause
-  \item Leads to $C_{\mbox{worst}}(n) = n \log_2(n) -n + 1$\pause
+  \item Leads to $C_{\mbox{worst}}(n) = n \log_2(n) -n + 1$ when $n$ is
+    a power of 2\pause
   \end{itemize}
 \end{PauseHighLight}
 
@@ -216,10 +183,10 @@
 %%%%%%%%%%%%%%%%%%%%%%% Next Slide %%%%%%%%%%%%%%%%%%%%%%%
 
 \begin{slide}
-\section[-1.5]{General Time Complexity}
+\section[-2]{General Time Complexity}
 
 \begin{PauseHighLight}
-  \begin{itemize}
+  \begin{itemize}\squeeze
   \item In general if we have a recursion formula
     \begin{align*}
       T(n) = a T(n/b) + f(n)\pause
@@ -231,9 +198,11 @@
         \begin{array}{lll}
           \Theta\left(n^d \right) & & \mbox{if $a<b^d$} \\
           \Theta\left(n^d \log(n)\right) & & \mbox{if $a=b^d$} \\
-          \Theta\left(n^{\log_d(a)}\right) & & \mbox{if $a>b^d$}
+          \Theta\left(n^{\log_b(a)}\right) & & \mbox{if $a>b^d$}
         \end{array}\right.\pause
     \end{align*}
+  \item Merge sort: $a=b=2$, $f(n)=\Theta(n)$ so $d=1$, $a = b^d$:
+    $\Theta(n\log(n))$\pause
   \item Analogous results hold for the family $O$ and $\Omega$\pause
   \end{itemize}
 \end{PauseHighLight}
@@ -250,7 +219,7 @@
   to pay the overhead of function calls\pause
   \end{itemize}
   \begin{center}\color{TextColor}
-    \includegraphics[width=\linewidth]{mergeinsort.mps}\pause
+    \includegraphics[width=0.9\linewidth]{mergeinsort}\pause
   \end{center}
 \end{PauseHighLight}
 
@@ -268,11 +237,11 @@
   \begin{itemize}
   \item The most commonly used fast sorting algorithm is
     \emph{quicksort}\pause 
-  \item It was invented by the British computer scientist  by
-    C.~A.~R.~Hoare in 1962\pause
+  \item It was invented by the British computer scientist
+    C.~A.~R.~(Tony) Hoare in 1959, and published in 1961--62\pause
   \item It again uses the divide-and-conquer strategy\pause
-  \item It can be performed in-place, but it is \textbf{not}
-    stable\pause
+  \item It can be performed in-place (apart from the recursion), but it
+    is \textbf{not} stable\pause
   \item It works by splitting an array into two depending on whether the
     elements are less than or greater than a \emph{pivot} value\pause
   \item This is done recursively until the full array is sorted\pause
@@ -284,59 +253,61 @@
 %%%%%%%%%%%%%%%%%%%%%%% Next Slide %%%%%%%%%%%%%%%%%%%%%%%
 
 \begin{slide}
-\section[-1]{Partition}
+\section[-2]{Partition}
 
 \pausebuild
-\begin{itemize}
-\item We need to partition the array around the pivot $p$ such that
-  \begin{center}
-    \includegraphics[height=1cm]{apartition}\pauseh
-  \end{center}
-\end{itemize}
-\begin{minipage}{6cm}
+\begin{minipage}[t]{9cm}
 \begin{pseudo}
-#\textsc{Partition}#($\bm{a}$, p, left, right)
+#\textsc{Partition}#($\bm{a}$, left, right)
 {
+  p := $a_{\rm right}$
   i := left
-  j := right
+  j := right-1
   repeat {
     while $a_i < p$
-       i++
-    while $a_j$ >= $p$
-       j--
+       i := i+1
+    while j > i and $a_j > p$
+       j := j-1
     if i >= j
        break
     #\textsc{Swap}#($a_i$,$a_j$)
+    i := i+1
+    j := j-1
   }
+  #\textsc{Swap}#($a_i$,$a_{\rm right}$)
+  return i
 }$\pauseh$
 \end{pseudo}
 \end{minipage}\hfill
-\begin{minipage}{16cm}
-\vfill
-\begin{center}
-  \multiinclude[graphics={width=16cm}]{partition}\pause
-\end{center}
-\vfill
+\begin{minipage}[t]{15cm}
+  \vspace{5mm}
+  Partition $a_{\rm left},\ldots,a_{\rm right}$ around the pivot $p$,
+  which \textsc{ChoosePivot} has put in $a_{\rm right}$:
+  \begin{center}
+    \includegraphics[width=11cm]{partitionGoal}\pauseh
+  \end{center}
+  \vspace{5mm}
+  \multipdf[width=15cm]{partitionStep}\pause
 \end{minipage}
 \end{slide}
 
 %%%%%%%%%%%%%%%%%%%%%%% Next Slide %%%%%%%%%%%%%%%%%%%%%%%
 
 \begin{slide}
-\section[-1]{Optimising Partitioning}
+\section[-1]{Faster Partitioning}
 
 \begin{PauseHighLight}
   \begin{itemize}
-  \item There are different ways of performing the partitioning\pause
-  \item We want to minimise the time taken on the inner loop\pause
-  \item This means we want to perform as few checks as possible\pause
-  \item One method of doing this is to place \textit{sentinels} at the
-  ends of the array\pause
-  \item We can also reduce work by placing the partition in its correct
-    position
-  \begin{center}
-    \includegraphics[height=1cm]{anotherpartition}\pause
-  \end{center}
+  \item Partition is the inner loop of quicksort, so fast versions
+    make every step as cheap as possible\pause
+  \item The pivot in $a_{\rm right}$ is a \textit{sentinel}: it stops
+    the $i$ loop, which therefore needs no bounds check\pause
+  \item Stopping on keys \emph{equal} to $p$ (both loops do) keeps the
+    two parts even when many keys are equal\pause
+  \item Three-way partitioning ($<p$, $=p$, $>p$) does better still with
+    many repeats; Java uses two pivots and three parts\pause
+  \item These details are easy to get wrong: a slip leaves the pivot
+    out of place or runs off the end of the array\pause
   \end{itemize}
 \end{PauseHighLight}
 
@@ -345,18 +316,21 @@
 %%%%%%%%%%%%%%%%%%%%%%% Next Slide %%%%%%%%%%%%%%%%%%%%%%%
 
 \begin{slide}
-\section{Choosing the Pivot}
+\section[-1]{Choosing the Pivot}
 
 \begin{PauseHighLight}
-  \begin{itemize}
+  \begin{itemize}\squeeze
   \item There are different strategies to choosing the pivot\pause
-  \item Choose the first element in the array\pause
+  \item Choose the first element in the array\pause---a disaster if
+    the array is already sorted\pause
   \item Choose the median of the first, middle and last element of the
     array\pause
   \item This increases the likelihood of the pivot being close to the
     median of the whole array\pause
-  \item For large arrays (above 40) the median of 3 medians is often
-    used\pause
+  \item For large arrays (above 40) the median of three medians of three
+    (the ``ninther'') is often used\pause
+  \item A random pivot gives $O(n\log(n))$ expected time for every
+    input\pause
   \end{itemize}
 \end{PauseHighLight}
 
@@ -375,8 +349,8 @@
    if (right-left < threshold)
       #\textsc{InsertionSort}#($\bm{a}$, left, right)
    else
-      pivot = #\textsc{ChoosePivot}#($\bm{a}$, left, right)
-      part = #\textsc{Partition}#($\bm{a}$, pivot, left, right)
+      #\textsc{ChoosePivot}#($\bm{a}$, left, right)   /* into $a_{\rm right}$ */
+      part := #\textsc{Partition}#($\bm{a}$, left, right)
       #\textsc{QuickSort}#($\bm{a}$, left, part-1)
       #\textsc{QuickSort}#($\bm{a}$, part+1, right)
    endif$\pause$
@@ -394,16 +368,18 @@
 %%%%%%%%%%%%%%%%%%%%%%% Next Slide %%%%%%%%%%%%%%%%%%%%%%%
 
 \begin{slide}
-\section{Time Complexity}
+\section[-1]{Time Complexity}
 
 \begin{PauseHighLight}
-  \begin{itemize}
+  \begin{itemize}\squeeze
   \item Partitioning an array of size $n$ takes $\Theta(n)$ operations\pause
-  \item If we split the array in half then number of partitions we need
-    to do is $\lceil \log_2(n) \rceil$\pause
+  \item If every pivot splits the array in half then there are about
+    $\log_2(n)$ levels of partitioning\pause
   \item This is the best case thus quicksort is $\Omega\left(\strut
       n\log(n) \right)$\pause
-  \item If the pivot is the minimum element of the array then we have to
+  \item On average (random order) it is still $\Theta(n\log(n))$, with
+    about $1.39\,n\log_2(n)$ comparisons\pause
+  \item If the pivot is the minimum element every time then we have to
     partition $n-1$ times\pause
   \item This is the worst case so quicksort is $O\left(n^2\right)$\pause
   \item This worst case will happen if the array is already sorted and
@@ -418,18 +394,6 @@
 
 %%%%%%%%%%%%%%%%%%%%%%% Next Slide %%%%%%%%%%%%%%%%%%%%%%%
 
-% \begin{slide}
-% \section[-1]{QuickSort}
-% \pb
-% \pause
-
-% \begin{center}
-%   \includegraphics[width=0.9\linewidth]{quickSort-0}\mypl{1}
-%   \multido{\ia=1+1,\ib=2+1}{75}%
-%   {\llap{\includegraphics[width=0.9\linewidth]{quickSort-\ia}\mypl{\ib}}}
-% \end{center}
-
-% \end{slide}
 
 
 %%%%%%%%%%%%%%%%%%%%%%% Next Slide %%%%%%%%%%%%%%%%%%%%%%%
@@ -441,14 +405,17 @@
   \begin{itemize}
   \item The STL in C++ offers three sorts
     \begin{itemize}
-    \item \jl$sort()$ implemented using quicksort\pause
+    \item \jl$sort()$ implemented using introsort: quicksort that
+      switches to heap sort if the recursion gets too deep, so it is
+      $O(n\log(n))$ in the worst case\pause
     \item \jl$stable_sort()$ implemented using mergesort\pause
     \item \jl$partial_sort()$ implemented using heapsort\pause
     \end{itemize}
   \item Java uses
     \begin{itemize}
-    \item Quicksort to sort arrays of primitive types\pause
-    \item Mergesort to sort Collections of objects\pause
+    \item Dual-pivot quicksort to sort arrays of primitive types\pause
+    \item Timsort (a merge sort that exploits sorted runs) to sort
+      objects\pause
     \end{itemize}
   \item Quicksort is typically fastest but has worst case quadratic time
     complexity\pause
@@ -460,18 +427,21 @@
 %%%%%%%%%%%%%%%%%%%%%%% Next Slide %%%%%%%%%%%%%%%%%%%%%%%
 
 \begin{slide}
-\section{Selection}
+\section[-1]{Selection and the Top $k$}
 
 \begin{PauseHighLight}
-  \begin{itemize}
-  \item A related problem to sorting is selection\pause
-  \item That is we want to select the $k^{th}$ largest element\pause
-  \item We could do this by first sorting the array\pause
-  \item A full sort is not however necessary\pause---we can use a
-    modified quicksort where we only continue to sort the part of the
-    array we are interested in\pause
-  \item This leads to a $\Theta(n\log(n))$ algorithm which is
-    considerably faster than sorting\pause
+  \begin{itemize}\squeeze
+  \item A related problem: find the $k^{th}$ smallest element (e.g.\ the
+    median), or the $k$ smallest\pause
+  \item We could sort first: $\Theta(n\log(n))$\pause
+  \item \emph{Quickselect} (Hoare): partition, then continue only in
+    the part that contains position $k$\pause
+  \item If each pivot roughly halves the range the work is $n + n/2 +
+    n/4 + \cdots < 2n$: $\Theta(n)$ on average\pause\ (worst case
+    $\Theta(n^2)$; a cleverer pivot choice makes it $\Theta(n)$)\pause
+  \item Afterwards $a_1,\ldots,a_k$ are the $k$ smallest: sort them too
+    for $O(n + k\log(k))$\pause
+  \item C++: \jl$nth_element()$ and \jl$partial_sort()$\pause
   \end{itemize}
 \end{PauseHighLight}
 
@@ -511,8 +481,11 @@
     into some number of buckets\pause
   \item This is done successively until the whole array is sorted\pause
   \item Consider sorting integers in decimals (base 10 or radix 10)\pause
-  \item We can successively sort on the digits\pause
-  \item The sort finishes when we have got through all the digits\pause
+  \item We sort on one digit at a time, starting from the \emph{least}
+    significant\pause
+  \item Each pass must be stable: keep the order within a bucket\pause
+  \item After $d$ passes the numbers are sorted on their last $d$
+    digits\pause
   \end{itemize}
 \end{PauseHighLight}
 
@@ -521,31 +494,35 @@
 %%%%%%%%%%%%%%%%%%%%%%% Next Slide %%%%%%%%%%%%%%%%%%%%%%%
 
 \begin{slide}
-\section{Radix Sort in Action}
+\section[-1]{Radix Sort in Action}
+\pause\pb\pauselevel{=1}
 
-\pausebuild
-\color{TextColor}
 \begin{center}
-  \multiinclude[graphics={width=\linewidth}]{radixSort}\pause
+  \multipdf[width=0.88\linewidth]{radixSort}\pause
 \end{center}
+{\small Each bucket is a queue (first in, first out), so keys with the
+  same digit keep their order}
 \end{slide}
 
 %%%%%%%%%%%%%%%%%%%%%%% Next Slide %%%%%%%%%%%%%%%%%%%%%%%
 
 \begin{slide}
-\section{Time Complexity of Radix Sort}
+\section[-1]{Time Complexity of Radix Sort}
 
 \begin{PauseHighLight}
   \begin{itemize}
   \item We need not use base 10 we could use base $r$ (the radix)\pause
-  \item If the maximum number to be sorted is $N$ then the number of
-    iterations of radix sort is $\log_r(N)$\pause
-  \item Each sort involves $n$ operations\pause
-  \item Thus the total number of operations is $O\left(\strut n \lceil \log_r(N)
-    \rceil \right)$\pause
-  \item Since $N$ does not depend on $n$ we can write this as
-  $O\left(n\right)$ \pause
+  \item If the keys have at most $w$ digits in base $r$ there are $w$
+    passes\pause
+  \item Each pass deals $n$ keys into $r$ buckets: $O(n + r)$\pause
+  \item Thus the total number of operations is $O\left(\strut
+    w\,(n+r)\right)$\pause
+  \item For keys of a fixed size (e.g.\ 32-bit integers: $w=4$ passes
+    with $r=256$) this is $O(n)$\pause
   \end{itemize}
+  {\small ($n$ different keys need at least $\log_r(n)$ digits: radix
+    sort beats $n\log(n)$ because the key size is fixed, not because
+    it is free)}
 \end{PauseHighLight}
 
 \end{slide}
@@ -558,10 +535,13 @@
 \begin{PauseHighLight}
   \begin{itemize}
   \item A closely related sort is bucket sort where we divide up the
-    inputs into buckets based on the most significant figure\pause
-  \item We then sort the buckets on less significant figures\pause
-  \item Quicksort is a bucket sort with two buckets, but where we choose
-    a pivot to determine which bucket to use\pause
+    inputs into buckets by their most significant digit (or by ranges
+    of value)\pause
+  \item We then sort each bucket on its own, and join them up\pause
+  \item If the keys are spread evenly, $n$ buckets hold $O(1)$ keys each
+    on average: $O(n)$ expected time\pause
+  \item Quicksort is like a bucket sort with two buckets, where the
+    pivot decides which bucket to use\pause
   \end{itemize}
 \end{PauseHighLight}
 
@@ -592,15 +572,15 @@
 
 \begin{PauseHighLight}
   \begin{itemize}
-  \item In practice, radix sort or bucket sort are rarely used\pause
-  \item The overhead of maintaining the buckets make them less efficient
-    than they might appear\pause
-  \item Radix sort is harder to generalise to other data types than
-    comparison based sorts\pause
-  \item In practice quick sort and merge sort are usually
-    preferred\pause
-  \item Having said that there are some very neat implementations of
-    radix sort\pause
+  \item Radix sort needs keys that split into digits (integers,
+    fixed-length strings) and an extra array\pause
+  \item Comparison sorts work for any type with an ordering\pause, so
+    they are the general-purpose choice: quicksort (introsort) and merge
+    sort\pause
+  \item But for fixed-size integer keys radix sort can be much faster:
+    on the next slide it is 5 times faster than \jl$std::sort$ for a
+    million keys\pause
+  \item It is used where that matters, e.g.\ sorting on GPUs\pause
   \end{itemize}
 \end{PauseHighLight}
 
@@ -612,8 +592,9 @@
 \section[-2]{Comparison of Sort Algorithms}
 
 \begin{center}
-  \includegraphics[height=16cm]{sort-times}
+  \includegraphics[height=13cm]{sortTimes}
 \end{center}
+{\small Random 32-bit integers, 2026 laptop (\texttt{code/sort\_times.cc})}
 
 \end{slide}
 
@@ -627,10 +608,11 @@
   \begin{itemize}
   \item Sort is important---it is one of the commonest high level
     operations\pause
-  \item Merge sort and quick sort are the most commonly used sort\pause
-  \item There are sorts that have a better time complexity that
+  \item Merge sort and quicksort are the most commonly used sorts\pause
+  \item Sorts that don't compare keys, such as radix sort, can beat
+    $n\log(n)$ for keys of fixed size\pause
+  \item For general keys it is difficult to beat a well-tuned
     quicksort\pause
-  \item In practice it is difficult to beat quicksort\pause
   \end{itemize}
 \end{PauseHighLight}
 
