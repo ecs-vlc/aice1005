@@ -1,5 +1,5 @@
 #+TITLE: AICE1005: Algorithms and Analysis
-#+SUBTITLE: Subsidiary Notes --- Lecture 21: Dynamic Programming
+#+SUBTITLE: Subsidiary Notes --- Lecture 22: Dynamic Programming
 #+SETUPFILE: setup.org
 
 * Keywords
@@ -33,8 +33,8 @@ partial solutions.
      column and each link has a cost
 
      #+ATTR_LATEX: :width 0.5\linewidth
-     #+CAPTION: The lecture's lattice with \(n=8\): link costs in red, optimal costs \(c_{(i,j)}\) in blue, and an optimal path (cost 26).
-     [[file:figures/dpLattice.pdf]]
+     #+CAPTION: The lecture's lattice with \(n=8\): link costs in red, optimal costs \(c_{(i,j)}\) in blue, the link that gives each cost in pale blue, and the optimal path (cost 26).
+     [[file:figures/dynamicprog-17.pdf]]
    * *Brute force.*  A path takes $n/2$ steps up and $n/2$ down, in any
      order, so there are $\binom{n}{n/2}$ paths.  By Stirling's formula
      this is about $\sqrt{2/(\pi n)}\,2^n$: 70 paths for $n=8$, but
@@ -355,4 +355,4 @@ partial solutions.
    * The time of =held_karp= roughly doubles (a little more) each time
      $n$ goes up by 1, as $n^2\,2^n$ predicts, and so does its memory
 
-* COMMENT [[file:file_compression.org][Next]]
+* COMMENT [[file:np.org][Next]]

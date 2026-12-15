@@ -7,7 +7,7 @@
 
 \vspace{-2cm}
 \begin{center}
-  \includegraphics[height=10cm]{2dwavelet}
+  \includegraphics[height=10cm]{castle_daub4}
 \end{center}
 \keywords{File compression, Huffman codes, wavelets}
 
@@ -23,7 +23,7 @@
   \end{enumerate}
 \end{minipage}\hfill
 \begin{minipage}{10cm}
-  \includegraphics[width=10cm]{2dwavelet}
+  \includegraphics[width=10cm]{castle_daub4}
 \end{minipage}
 \end{slide}
 \addtocounter{outlineitem}{1}
@@ -42,13 +42,14 @@
   \begin{itemize}
   \item File compression comes in two varieties
     \begin{itemize}
-    \item Exact compression (e.g. zip used on text files)
-    \item Lossy compression (e.g. jpeg used on pictures---jpeg can also
-      be loss-less or exact)\pause
+    \item Lossless (exact) compression, e.g.\ zip, used on text and
+      programs
+    \item Lossy compression, e.g.\ JPEG, used on pictures and sound\pause
     \end{itemize}
-  \item Good exact compression (also known as entropy encodings) can
-    give a compression ratio around 25\%\pause
-  \item Lossy compression can give a compression ratio from 10-1\%\pause
+  \item Good lossless compression shrinks English text to about a
+    quarter or a third of its size\pause
+  \item Lossy compression can shrink a picture to 10\% to 1\% of its
+    size\pause
   \item Important for saving space, but lossy compression can also be
     used for noise reduction\pause
   \item Even used for plagiarism detection!\pauseb
@@ -65,16 +66,17 @@
 
 \begin{PauseHighLight}
   \begin{itemize}
-  \item Exact encodings use the principle of using short words for
+  \item Lossless encodings use the principle of using short words for
     frequently occurring sequences (symbols) and longer words for
     sequences that occur less often\pause
-  \item Claude Shannon showed that for an alphabet of $n$ symbols where the
-    probability of symbol $i$ occurring is $p_i$ no code exists which
-    can transmit information in less than
+  \item Claude Shannon showed that if each symbol is drawn
+    independently, symbol $i$ with probability $p_i$, no code uses fewer
+    than
     \begin{align*}
-      -\sum_{i=1}^n p_i \log_2(p_i) \,\,\text{bits}
+      -\sum_{i=1}^n p_i \log_2(p_i) \;\;\text{bits per symbol, on average}
     \end{align*}
-    asymptotically this compression can be achieved\pause
+    and that coding long blocks of symbols gets as close to this as we
+    like\pause
   \item Different encoding schemes differ in the way they identify
     symbols of the alphabet\pause---this is rather specialist and we
     won't go into this\pauseb
@@ -92,14 +94,14 @@
 \begin{PauseHighLight}
   \begin{itemize}
   \item Given a sequence of symbols and their probabilities of
-    occurrence, Huffman code provides a way of coding up the
+    occurrence, Huffman code (David Huffman, 1952) provides a way of coding up the
     information\pause
   \item It is an example of a \emph{greedy} strategy that happens to be
     optimal\pause
   \item Like many greedy strategies it is easily implemented using a
     priority queue\pause
-  \item It is used in the UNIX compress program and in the exact part of
-    JPEG\pause
+  \item It is used in zip and gzip (after another step), and in the
+    lossless part of JPEG and MP3\pause
   \item The idea is to assign short codes to commonly used symbols\pause
   \end{itemize}
 \end{PauseHighLight}
@@ -162,17 +164,19 @@
 \begin{slide}
 \section[-2.5]{Huffman Trees}
 
-\begin{PauseHighLight}
-  \begin{itemize}\squeeze
-  \item Once again tree come to the rescue!\pause
-  \item We assign each symbol to a leaf of a binary tree\pause
-  \item We use the position of the branch as an encoding of the symbol\pause
-    \begin{center}
-      \multiinclude[graphics={width=0.9\linewidth}]{huffman}\pause
-    \end{center}
-  \item The decoding is unique\pause
-  \end{itemize}
-\end{PauseHighLight}
+\pb
+\begin{itemize}\squeeze
+\item Once again trees come to the rescue!\pauseh
+\item We assign each symbol to a leaf of a binary tree\pauseh
+\item The path to the leaf (0 = left, 1 = right) is the symbol's code\pauseh
+\end{itemize}
+\begin{center}\pauselevel{=3}
+  \multipdf[width=0.62\linewidth]{huffmanDecode}\pause
+\end{center}
+\begin{itemize}\squeeze
+\item No code is the start of another (a \emph{prefix code}), so
+  decoding is unique\pause
+\end{itemize}
 
 \end{slide}
 
@@ -189,12 +193,12 @@
 \item A greedy approach is to iteratively build a tree by\pauseh
   \begin{enumerate}
   \item combine the two most infrequent symbols into a subtree\pauseh
-  \item Add their scores and treat them as a single symbol\pauseh
+  \item add their scores and treat them as a single symbol\pauseh
   \end{enumerate}
-  \begin{center}
-    \multiinclude[graphics={width=0.8\linewidth}]{huffman-construct}\pause
-  \end{center}
 \end{itemize}
+\begin{center}\pauselevel{=4}
+  \multipdf[width=0.85\linewidth]{huffmanBuild}\pause
+\end{center}
 
 
 \end{slide}
@@ -222,8 +226,9 @@
       combinations\pause
     \end{enumerate}
   \item Priority queues are ideal for this application\pause
-  \item They allow you to find the least frequently used symbols
-    (\texttt{removeMin}) and to add new symbols (\texttt{add})\pause
+  \item In C++, a \texttt{std::priority\_queue} ordered by
+    \texttt{greater} gives the least frequent with \texttt{top()} and
+    \texttt{pop()}, and takes new subtrees with \texttt{push()}\pause
   \item To decode you follow the Huffman tree\pause
   \end{itemize}
 \end{PauseHighLight}
@@ -233,91 +238,6 @@
 
 %%%%%%%%%%%%%%%%%%%%%%% Next Slide %%%%%%%%%%%%%%%%%%%%%%%
 
-% \begin{slide}
-% \section{Code Outline}
-
-% \begin{java}
-% public abstract class HuffmanNode implements Comparable<HuffmanNode>
-% {
-%     protected int count;
-%     protected HuffmanNode parent;
-
-%     public int getCount()
-%     {
-%         return count;
-%     }
-
-%     public int compareTo(HuffmanNode rhs)
-%     {
-%         return getCount()-rhs.getCount();
-%     }
-
-%     public void setParent(HuffmanNode p)
-%     {
-%         parent = p;
-%     }
-% }
-% \end{java}
-% \end{slide}
-
-% %%%%%%%%%%%%%%%%%%%%%%% Next Slide %%%%%%%%%%%%%%%%%%%%%%%
-
-% \begin{slide}
-% \section[-2]{Nodes and Leaves}
-
-% \begin{java}
-% public class HuffmanSubTree extends HuffmanNode {
-%     private HuffmanNode left;
-%     private HuffmanNode right;
-    
-%     HuffmanSubTree(HuffmanNode l, HuffmanNode r)
-%     {   left = l;
-%         right = r;
-%         count = l.getCount() + r.getCount();
-%         l.setParent(this);
-%         r.setParent(this);
-%     }
-% } $\pause$
-
-% public class HuffmanLeaf extends HuffmanNode {
-%     private char ch;
-
-%     HuffmanLeaf(int s, int frequency)
-%     {   ch = (char)(s);
-%         count = frequency;
-%     }
-% } $\pause$
-% \end{java}
-% \end{slide}
-
-% %%%%%%%%%%%%%%%%%%%%%%% Next Slide %%%%%%%%%%%%%%%%%%%%%%%
-
-% \begin{slide}
-% \section{Constructing the Huffman Tree}
-
-% \begin{java}
-%   Map<Integer,Integer> charCount = new TreeMap<Integer,Integer>();
-%   int ch;
-%   while ( (ch=input.read()) != -1) {
-%       int cnt = 1;
-%       if (charCount.containsKey(ch))
-%           cnt += charCount.get(ch);
-%       charCount.put(ch, cnt);
-%   } $\pause$
-%   Set<Map.Entry<Integer, Integer>> setView = charCount.entrySet(); $\pause$
-
-%   PQ<HuffmanNode> pq = new HeapPQ<HuffmanNode>();
-%   for (Map.Entry<Integer, Integer> entry: setView)
-%       pq.add(new HuffmanLeaf(entry.getKey(), entry.getValue())); $\pause$
-
-%   while (pq.size()>1) {
-%       HuffmanNode ht1 = pq.removeMin();
-%       HuffmanNode ht2 = pq.removeMin();
-%       pq.add(new HuffmanSubTree(ht1,ht2));
-%   }
-%   HuffmanNode ht = pq.removeMin(); $\pause$
-% \end{java}
-% \end{slide}
 
 
 
@@ -332,10 +252,11 @@
       pattern}\pause
   \item That is we look for local optimality (i.e. we combine the two
     least frequently used symbols)\pause
-  \item In this case, we obtain global optimality (i.e. the Huffman tree
-    obtained gives an optimal Huffman code)\pause
+  \item In this case, we obtain global optimality: no prefix code has a
+    shorter average length\pause
   \item There are a number of important problems where greedy algorithms
-    lead to global optimality (we saw this earlier)\pause
+    lead to global optimality (minimum spanning trees and Dijkstra's
+    algorithm, last lecture)\pause
   \item For these algorithms priority queues commonly are used for
     implementing the algorithm\pause
   \end{itemize}
@@ -350,15 +271,14 @@
 
 \begin{PauseHighLight}
   \begin{itemize}
-  \item Huffman code is optimal given the frequency of symbols\pause
+  \item Huffman code is optimal given the frequency of symbols, among
+    codes that give each symbol its own codeword\pause
   \item However, there is considerable art in identifying which
     'symbols' to use\pause
-  \item Advanced compression algorithms (LZ78, LZW Lempel-Ziv-Welch) build
-    dictionaries of sequences seen in the files---they tend to be rather
-    specialised\pause
-  \item Some recent algorithms (e.g. Burrows-Wheeler) transform the file
-    in such a way that similar symbols are mapped to adjacent
-    sites---depends on the generating mechanism of the language\pause
+  \item Lempel--Ziv algorithms (LZ77 in zip and gzip; LZ78, LZW) replace
+    repeated sequences by references to earlier copies\pause
+  \item The Burrows--Wheeler transform (1994, used in bzip2) reorders the
+    file so that equal characters tend to come together\pause
   \end{itemize}
 \end{PauseHighLight}
 
@@ -419,13 +339,13 @@
     \begin{center}
       \includegraphics[width=0.7\linewidth]{signal_example}
     \end{center}
-  \item We can define the ``energy'' as the squared deviations
+  \item We can define the ``energy'' as the sum of squares
     \begin{align*}
-      E = \sum_{i=1}^n x_i^2\pause
+      E = \sum_{i=0}^{n-1} x_i^2\pause
     \end{align*}
   \item Our strategy in lossy compression is to transmit as much
     ``energy'' in as few bits as possible\pause
-  \item There are different strategies to achieve good compress\pause
+  \item There are different strategies to achieve good compression\pause
   \end{itemize}
 \end{PauseHighLight}
 \end{slide}
@@ -461,9 +381,9 @@
 
 \begin{PauseHighLight}
   \begin{itemize}
-  \item The terms $a_i = (x_{2i} + x_{2i+1})/\sqrt{2}$ takes the
-    ``average'' of the signal, but compresses it in half the space\pause
-  \item The terms $d_i = (x_{2i} - x_{2i+1})/\sqrt{2}$ takes the
+  \item The terms $a_i = (x_{2i} + x_{2i+1})/\sqrt{2}$ take the
+    ``average'' of the signal, in half the number of values\pause
+  \item The terms $d_i = (x_{2i} - x_{2i+1})/\sqrt{2}$ take the
     difference and is small if the signal does not change much\pause
   \item The energy is conserved since 
     {\small
@@ -499,8 +419,9 @@
     \begin{align*}
       a_i &= \bm{V_i} \cdot \bm{x} & d_i &= \bm{W_i}\cdot \bm{x}\pause
     \end{align*}
-  \item These vectors are orthogonal to each other ($\bm{V_i} \cdot
-    \bm{V_j}=0$, $\bm{V_i} \cdot \bm{W_j}=0$, etc.)\pause
+  \item These vectors have length 1 and are orthogonal to each other
+    ($\bm{V_i} \cdot \bm{V_j}=0$ for $i\ne j$, $\bm{V_i} \cdot
+    \bm{W_j}=0$, etc.)\pause
   \end{itemize}
 \end{PauseHighLight}
 
@@ -516,7 +437,7 @@
   \begin{itemize}
   \item We can repeat the process again to concentrate the energy
     further\pause
-  \item We apply the Haar transform just to the carry part $\bm{a} =
+  \item We apply the Haar transform just to the carrier part $\bm{a} =
     (a_0,a_1,\ldots, a_{n/2-1})$
   \end{itemize}
   \begin{center}
@@ -548,9 +469,10 @@
         c_3 &= \frac{1-\sqrt{3}}{4\sqrt{2}}\pause
       \end{align*}
     }
-  \item Again conserves energy
+  \item Indices past the end wrap round to the start; again this
+    conserves energy
     \begin{align*}
-      \sum_{i=1}^{n/2} a_i^2 + b_i^2 = \sum_{i=1}^{n} x_i^2\pause
+      \sum_{i=0}^{n/2-1} \left(a_i^2 + d_i^2\right) = \sum_{i=0}^{n-1} x_i^2\pause
     \end{align*}
   \end{itemize}
 \end{PauseHighLight}
@@ -569,8 +491,8 @@
       c_0 + c_1 + c_2 + c_3 &= \sqrt{2}, &
       c_3 - c_2 + c_1 - c_0 &= 0
     \end{align*}
-    so the carrier signal ($a_i$) is approximately $\sqrt{2}$ times the
-    original and the difference part ($d_i$) is equal to 0 for a flat
+    so for a smooth signal the carrier ($a_i$) is about $\sqrt{2}$
+    times the original and the difference part ($d_i$) is equal to 0 for a flat
     signal, $\bm{x}$\pause
   \item However in addition
     \begin{align*}
@@ -602,13 +524,13 @@
   \begin{itemize}
   \item To compress the signal we can set all components of the
     transformed signal whose magnitude lies below a threshold to 0\pause
-  \item We transmit the non-zero magnitude together with a binary mask
-    showing the position of the non-zero magnitude\pause
-  \item We can reduce the accuracy (number of decimal places) of the
-    non-zero magnitudes (quantisation)---this is repaired on inverting
-    transform\pause
-  \item We can compress the binary mask using Huffman encoding or other
-    scheme\pause
+  \item We transmit the non-zero values together with a binary mask
+    showing their positions\pause
+  \item We can round the non-zero values (quantisation): because the
+    transform conserves energy, the error after inverting it is no
+    bigger than the rounding error\pause
+  \item We can compress the mask and the values using Huffman encoding
+    or another scheme\pause
   \end{itemize}
 \end{PauseHighLight}
 
@@ -632,7 +554,7 @@
 
 \pb\pause\pauselevel{=1}
 \begin{itemize}
-\item Can also be used in noise reduction\pause
+\item Can also reduce noise (grey: the signal without noise)\pause
 \end{itemize}
 \begin{center}
   \multipdf[width=0.9\linewidth]{noiseReduction}\pause
@@ -647,15 +569,16 @@
 
 \begin{PauseHighLight}
   \begin{itemize}
-  \item Can use high-order wavelets which captures more energy in the
+  \item Can use higher-order wavelets, which capture more energy in the
     carrier signal, e.g. Daub10 or Daub20\pause
   \item Many other wavelets capture other properties (e.g. Coiflets
     capture properties of a continuous signal sampled at discrete
     points)\pause
-  \item Efficiency of wavelets depend on how well they capture underlying
+  \item The efficiency of wavelets depends on how well they capture underlying
     properties of signals\pause
   \item Can also construct 2-d wavelets for image compression
-    (jpeg-2000)\pause
+    (JPEG 2000); JPEG uses the discrete cosine transform, the same idea
+    with a different basis\pause
   \end{itemize}
 \end{PauseHighLight}
 
@@ -664,11 +587,19 @@
 %%%%%%%%%%%%%%%%%%%%%%% Next Slide %%%%%%%%%%%%%%%%%%%%%%%
 
 \begin{slide}
-\section[-2]{2-D Wavelets}
+\section[-1]{2-D Wavelets}
 
 \begin{center}
-  \includegraphics[width=0.6\linewidth]{2dwavelet}
+  \includegraphics[width=\linewidth]{wavelet2d}
 \end{center}
+\begin{PauseHighLight}
+  \begin{itemize}\squeeze
+  \item Transform every row, then every column; repeat on the top-left
+    (carrier) block\pause
+  \item Sky and walls give tiny differences; leaves give large ones\pause
+  \item Rebuilt from the carrier block and the largest differences\pause
+  \end{itemize}
+\end{PauseHighLight}
 \end{slide}
 
 

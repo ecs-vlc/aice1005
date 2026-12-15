@@ -55,8 +55,9 @@
     \item Spending a very long time (e.g. using branch and bound)\pause
     \item Accepting good solutions which aren't necessarily optimal\pause
     \end{itemize}
-  \item Algorithms for finding good solutions are often called
-  \emph{approximation algorithms} or \emph{heuristic algorithms}\pause
+  \item Algorithms for finding good solutions are called
+    \emph{heuristic algorithms}; those with a proven bound on how far
+    from optimal they can be are \emph{approximation algorithms}\pause
   \end{itemize}
 \end{PauseHighLight}
 
@@ -70,7 +71,7 @@
 \begin{PauseHighLight}
   \begin{itemize}
   \item The idea behind heuristic algorithms is to use a rough guide or
-    \emph{heuristic} pointing you in reasonable direction\pause
+    \emph{heuristic} pointing you in a reasonable direction\pause
   \item If this heuristic is good you should find good solutions much
     faster than exhaustive search\pause
   \item Two commonly used heuristics are
@@ -92,7 +93,7 @@
 \pb
 \begin{minipage}{0.67\linewidth}
   \begin{itemize}
-  \item Constructive algorithms build-up a solution\pauseh
+  \item Constructive algorithms build up a solution\pauseh
   \item They usually rely on a greedy heuristic\pauseh
   \item They are very fast\pauseh
   \item Once you have got a solution that's it\pauseh
@@ -121,7 +122,7 @@
     \item Start from some solution\pause
     \item Examine the neighbouring solutions \label{examine}\pause
     \item Move to a neighbour if it is better or, at least, not worse\pause
-    \item Repeat \ref{examine} until some stopping criteria\pause
+    \item Repeat \ref{examine} until some stopping criterion\pause
     \end{enumerate}
   \item If we are maximising this is often called a
     \emph{hill-climber}\pause
@@ -141,7 +142,8 @@
   \item There are times when a neighbourhood algorithm will find the
     optimal solution\pause
   \item The classic example of this is in \emph{linear programming}
-    where the simplex method leads to the optimal solution\pause
+    where the simplex method leads to the optimal solution: every local
+    optimum is global\pause
   \item Other examples include
     \begin{itemize}
     \item Maximum Flow
@@ -185,8 +187,8 @@
   \item Or perturb the current solution and restart\pause
   \item These give improvements over doing nothing, but aren't
     necessarily great strategies\pause
-  \item You can also increase the size of the neighbour to decrease the
-    chance of getting stuck (e.g. in TSP swap more cites)\pause
+  \item You can also increase the size of the neighbourhood to decrease
+    the chance of getting stuck (e.g. in TSP swap more cities)\pause
   \end{itemize}
 \end{PauseHighLight}
 
@@ -205,8 +207,8 @@
     hill-climber\pause 
   \item Sometimes you go in the wrong direction (down-hill)\pause
   \item Historically it is an idea from physics\pause---where you tend
-    to minimise energy\pause
-  \item Idea is to obtain a (low energy) crystalline material you very
+    to minimise energy\pause{} (Kirkpatrick, Gelatt and Vecchi, 1983)
+  \item To obtain a (low energy) crystalline material you very
     slowly let the material cool from a liquid state (opposite of
     quenching)\pause
   \end{itemize}
@@ -221,13 +223,11 @@
 
 \pb
 \begin{itemize}
-\item It is easier to fall down hill than to go back up\pause\pauselevel{=1}
-  \begin{center}
-    \includegraphics[width=\linewidth]{simulated_annealing-0}\mypl{1}
-    \multido{\ia=1+1,\ib=2+1}{39}{%
-      \llap{\includegraphics[width=\linewidth]{simulated_annealing-\ia}\mypl{\ib}}}
-  \end{center}
+\item It is easier to fall down hill than to go back up\pauseh
 \end{itemize}
+\begin{center}\pauselevel{=1}
+  \multipdf[width=\linewidth]{simulated_annealing}\pause
+\end{center}
 
 \end{slide}
 
@@ -243,9 +243,10 @@
   \item Starting from a random configuration $\bm{X}$\pause
   \item Choose a neighbour $\bm{X}'$\pause
   \item If the neighbour is better (lower energy) move to it\pause
-  \item Otherwise move to the neighbour with some probability\pause
+  \item Otherwise move to it with probability
+    $\mathrm{e}^{-\beta\,(E(\bm{X}')-E(\bm{X}))}$\pause
   \item The parameter $\beta$ controls the probability of moving to a
-    neighbour\pause
+    worse neighbour\pause
   \item We increase $\beta$ to reduce the probability of going uphill
     over time\pause
   \end{itemize}
@@ -280,9 +281,10 @@
 \begin{PauseHighLight}
   \begin{itemize}
   \item There is a theorem that says if you choose a slow enough cooling
-    schedule you will end up in the global minimum eventually\pause
+    schedule ($\beta$ growing like $\log t$) you will end up in the
+    global minimum eventually\pause
   \item Unfortunately eventually is a very long time\pause
-  \item It is quicker to search all possible states\pause
+  \item It can take longer than searching all possible states\pause
   \item Still people get very excited about convergence proofs\pause
   \end{itemize}
 \end{PauseHighLight}
@@ -307,7 +309,7 @@
     evolutionary algorithms, GAs are a subspecies of EAs\pause
   \item They can be viewed as an engineering approach to solving hard
     problems\pause
-  \item I'm going to present my, highly prejudiced view of what's
+  \item I'm going to present my highly prejudiced view of what's
     important in making a GA work\pause
   \end{itemize}
 \end{PauseHighLight}
@@ -342,8 +344,8 @@
 
 \begin{PauseHighLight}
   \begin{center}
-    \includegraphics[width=14cm]{ColourConflicts.0}\pause
-    \llap{\includegraphics[width=14cm]{ColourConflicts.1}}\pauselevel{=3}\pauseb
+    \includegraphics[width=14cm]{ColourConflicts-0}\pause
+    \llap{\includegraphics[width=14cm]{ColourConflicts-1}}\pauselevel{=3}\pauseb
   \end{center}
   \vspace*{-2cm}
   \begin{itemize}\pauselevel{=1}
@@ -382,7 +384,8 @@ Generate random colourings\pause. E.g.
   \item Select a new population of $P$ members preferentially choosing the
   fitter members\pause
 \item Let $w_\alpha$ be a measure of the fitness of member $\alpha$\pause
-\item E.g. choose members $\alpha$ with a probability
+\item E.g. choose members $\alpha$ with a probability (roulette-wheel
+  selection)
   \begin{displaymath}
     p_\alpha = \frac{w_\alpha}{\displaystyle \sum_{\alpha'=1}^P
       w_{\alpha'}}\pause
@@ -395,9 +398,6 @@ Generate random colourings\pause. E.g.
 \end{slide}
 
 %%%%%%%%%%%%%%%%%%%%%%% Next Slide %%%%%%%%%%%%%%%%%%%%%%%
-\makeatletter
-\renewcommand{\@mpm@format}[1]{#1.\the\@mpm@count}
-\makeatother
 
 \begin{slide}
 \section[-2]{Mutation}
@@ -406,7 +406,7 @@ Generate random colourings\pause. E.g.
 Change the colour of one or more of the vertices\pause. E.g.
 \color{TextColor}
 \begin{center}
-  \multiinclude[graphics={width=0.9\linewidth}]{GraphMutation}\pause
+  \multipdf[width=0.9\linewidth]{GraphMutation}\pause
 \end{center}
 
 \end{slide}
@@ -467,12 +467,12 @@ Take two solutions and combine them to form a new solution\pause. E.g.
           (RRBRGBRGRBBGB)
         \end{array} \bigg\}\, \longrightarrow \, \bigg\{
         \begin{array}{c}
-          (GRBRGBRGRGGGB)\\
+          (GRBRGBRGRBGGB)\\
           (RRBGBRBGGBBBG)
         \end{array}
         \pause\]}
     \end{itemize}
-  \item Any of these crossover can be biased towards one parent\pause
+  \item Any of these crossovers can be biased towards one parent\pause
   \end{itemize}
 \end{PauseHighLight}
 
@@ -481,12 +481,11 @@ Take two solutions and combine them to form a new solution\pause. E.g.
 %%%%%%%%%%%%%%%%%%%%%%% Next Slide %%%%%%%%%%%%%%%%%%%%%%%
 
 \begin{slide}
-\pb
 \section[-2]{Cost of Crossover}
+\pb\pause\pauselevel{=1}
 \color{TextColor}
 \begin{center}
-  \multiinclude[graphics={width=0.8\linewidth}]{Crossover}
-  \pause
+  \multipdf[width=0.8\linewidth]{Crossover}\pause
 \end{center}
 
 \end{slide}
@@ -561,7 +560,7 @@ Take two solutions and combine them to form a new solution\pause. E.g.
         & Parent 1 & Parent 2  \\ \hline
         B & \{1,3,4,8,\ldots\} & \{3,5,7,10, \ldots \} \\
         G & \{2,6,7,10,\ldots\} & \{1,11,12,13, \ldots \} \\
-        R & \{5,9,11,12,\ldots\} & \{2,3,6,8, \ldots \} \\
+        R & \{5,9,11,12,\ldots\} & \{2,4,6,8, \ldots \} \\
         \vdots & \vdots & \vdots \\
         \hline
       \end{tabular}\pause
@@ -578,12 +577,10 @@ Take two solutions and combine them to form a new solution\pause. E.g.
 
 \begin{slide}
 \section[-2]{Cost of Crossover}
-
-\pb
+\pb\pause\pauselevel{=1}
 \color{TextColor}
 \begin{center}
-  \multiinclude[graphics={width=0.8\linewidth}]{GalinierHao}
-  \pause
+  \multipdf[width=0.8\linewidth]{GalinierHao}\pause
 \end{center}
 
 \end{slide}
@@ -601,14 +598,14 @@ Take two solutions and combine them to form a new solution\pause. E.g.
     annealing and genetic algorithms\pause
   \item There are other techniques such as Tabu search
     \begin{itemize}
-    \item Construct a list of place you cannot go to (usually the last
+    \item Construct a list of places you cannot go to (usually the last
       few configurations)\pause
     \item Make the best move you are allowed to make\pause
     \item Rather a large number of \textit{ad hoc} rules to make it
       work\pause
     \item Often very fast but runs out of steam\pause
     \end{itemize}
-  \item Many other EAs including particle swarm optimisations (PSO), ant
+  \item Many other EAs including particle swarm optimisation (PSO), ant
     colony optimisation (ACO), evolutionary strategies, \ldots\pause
   \end{itemize}
 \end{PauseHighLight}
@@ -646,7 +643,7 @@ Take two solutions and combine them to form a new solution\pause. E.g.
   \begin{itemize}
   \item For many problems the best strategy is to find a good solution,
     but not the best\pause
-  \item Iterative search usually give good quality solutions\pause
+  \item Iterative search usually gives good quality solutions\pause
   \item There are many variants of heuristic search\pause
   \item Heuristic search algorithms aren't fast (don't use these
     techniques in an interactive program if you want to keep

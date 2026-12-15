@@ -173,7 +173,7 @@ they are fast and /right/, and the interesting question is why.
    * For spanning trees it is always optimal.  The general reason is a
      structure called a /matroid/, which is beyond this course; the cut
      property is the special case we need.  Dijkstra's algorithm and
-     Huffman coding (a later lecture) are optimal for reasons of their
+     Huffman coding (the next lecture) are optimal for reasons of their
      own
 
 * Further Reading
@@ -281,4 +281,4 @@ they are fast and /right/, and the interesting question is why.
      later found closer.  There are at most $|\mathcal{E}|$ of them, and
      usually far fewer
 
-* COMMENT [[file:dynamic_programming.org][Next]]
+* COMMENT [[file:file_compression.org][Next]]

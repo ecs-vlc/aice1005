@@ -100,6 +100,10 @@ code:
     "line breaking, greedy and dynamic programming": line_break.cc
     "edit distance": edit_distance.cc
     "TSP by dynamic programming (Held-Karp)": held_karp.cc
+  np:
+    "random 3-SAT: easy, hard and easy again": sat_phase.cc
+  optimisation:
+    "TSP: nearest neighbour, 2-opt and simulated annealing": tsp_heuristics.cc
   search:
     "n-queens by backtracking": nqueens.cc
 
@@ -125,8 +129,8 @@ lectures:
   - traversal
   - search
   - graph_algorithms
-  - dynamic_programming
   - file_compression
+  - dynamic_programming
   - np
   - optimisation
   - linearprog

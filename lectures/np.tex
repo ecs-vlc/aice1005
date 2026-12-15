@@ -138,7 +138,7 @@
   \begin{itemize}
   \item In the set of discrete optimisation problems an important class
     are those that involve \textit{combinatorial objects} such as
-    permutations, binary string, etc.\pause
+    permutations, binary strings, etc.\pause
   \item Optimisation problems involving such objects are termed
     \emph{combinatorial optimisation problems}\pause
   \item Classical examples of such problems include
@@ -194,8 +194,8 @@
   \item However, no one has discovered such an algorithm\pause\ and if they do
     it will have huge implications\pause
   \item TSP is an example of a class of problems called \class{NP-Hard}\pause
-  \item If you can solve one of these problems then you can solve a whole
-    class of problems\pause
+  \item If you can solve one of these problems in polynomial time then
+    you can solve a whole class of problems in polynomial time\pause
   \item To understand what \class{NP-Hard} means we must backtrack\pause 
   \end{itemize}
 \end{PauseHighLight}
@@ -215,9 +215,9 @@
     that have some characteristic size, $n$\pause
   \item E.g. $n$ is the number of cities in a TSP\pause
   \item Any decision problem that can be answered with an algorithm that
-    runs in polynomial time ($n^a$) on a normal computer (Turing
+    runs in polynomial time ($O(n^a)$) on a normal computer (Turing
     machine) is said to be in class \class{P}\pause
-  \item E.g. The decision problem ``Is there a path of length less that
+  \item E.g. The decision problem ``Is there a path of length less than
     450 miles between Southampton and Glasgow?'' is in class
     \class{P}\pause
   \end{itemize}
@@ -235,7 +235,7 @@
     computes by having a number of states and reading and writing to a
     tape\pause
     \begin{center}
-      \includegraphics[width=0.5\linewidth]{turingMachine.png}
+      \includegraphics[width=0.6\linewidth]{turingMachine}
     \end{center}
   \item Although dumb, it can do anything that any other computer can do
     (although it may take polynomially more time)\pause
@@ -255,7 +255,7 @@
   \item A non-deterministic Turing machine is a magic machine that can
     guess the answer and then use a normal Turing machine to verify the
     answer\pause
-  \item We assume that it guesses right in the first go\pause
+  \item If there is a right answer, it guesses it first time\pause
   \item No one knows how to simulate a non-deterministic Turing machine
     in polynomial time\pause
   \item We can simulate it in exponential time by trying all possible
@@ -275,10 +275,13 @@
   \item Any decision problem that can be answered with an algorithm that
     runs in polynomial time on a non-deterministic Turing machine is
     said to be in class \class{NP}\pause
-  \item A whole lot of decision problems belong to class~\class{NP}\pause
+  \item NP stands for \emph{non-deterministic polynomial}, not
+    ``non-polynomial''\pause
   \item All decision problems with polynomial algorithms are also in class
-    \class{NP}  (\class{P}$\subset$\class{NP})\pause
-  \item ``\textit{Is the game of chess winnable by white?}'' is \emph{not} in class~\class{NP}\pause
+    \class{NP}  (\class{P}$\subseteq$\class{NP})\pause
+  \item ``\textit{Can white force a win?}'' in chess on an $n\times n$
+    board is believed \emph{not} to be in class~\class{NP}: there is no
+    known short witness\pause
   \end{itemize}
 \end{PauseHighLight}
 
@@ -293,7 +296,7 @@
   \begin{itemize}
   \item For a problem to belong to class \class{NP} it must
     \begin{itemize}
-    \item be a decision problem (true of false)\pause
+    \item be a decision problem (true or false)\pause
     \item describable by some polynomial sized string in the length of
       the input $n$\pause
     \item be verifiable if true in polynomial time on a normal Turing
@@ -322,7 +325,7 @@
     and then proceed to check the witness is true in polynomial
     time\pause
   \item Thus TSP is also in NP\pause
-  \item As are graph-colouring, SAT, Max-Clique, Hamilton cycle and
+  \item As are graph-colouring, SAT, clique, Hamilton cycle and
     countless others\pause
   \end{itemize}
 \end{PauseHighLight}
@@ -337,9 +340,9 @@
 
 \begin{PauseHighLight}
   \begin{itemize}\squeeze
-  \item In 1971 Cook showed that you could represent any \class{NP}
-    problem on a non-deterministic Turing machine by a polynomially
-    sized SAT (Satisfaction) problem\pause
+  \item In 1971 Cook (and independently Levin) showed that you could
+    represent any \class{NP} problem on a non-deterministic Turing
+    machine by a polynomially sized SAT (satisfiability) problem\pause
   \item Thus if you could solve SAT in polynomial time you can use
     that to simulate a non-deterministic Turing machine in polynomial
     time\pause
@@ -347,7 +350,7 @@
     problems in \class{NP} since if you can solve SAT in
     polynomial time you can solve all problems in \class{NP} in
     polynomial time\pause
-  \item These hardest problems in \class{NP} are said to be in
+  \item These hardest problems in \class{NP} are called
     \class{NP-complete}\pause
   \item If there existed a polynomial time algorithm for SAT then all
     problems in \class{NP} could be performed in polynomial time so that
@@ -373,7 +376,7 @@
   \item The structure of the clauses reflect the rules the
     Turing machine operates\pause
   \item If the clauses are simultaneously satisfiable then there exists
-    an input that satisfies the conditions\pause
+    a guess that makes the machine answer ``yes''\pause
   \end{itemize}
 \end{PauseHighLight}
 
@@ -392,7 +395,8 @@
   \item Given two decision problems A and B we say there is a
       \emph{polynomial reduction} from A to B if\pause
     \begin{itemize}
-    \item Every instance of A can be mapped to an instance of B:\pause
+    \item Every instance of A can be mapped to an instance of B in
+      polynomial time\pause
     \item The truth of the instance A is the same as the
       corresponding instance B\pause
     \end{itemize}
@@ -410,24 +414,26 @@
 %%%%%%%%%%%%%%%%%%%%%%% Next Slide %%%%%%%%%%%%%%%%%%%%%%%
 
 \begin{slide}
-\section[-1]{SAT to 3-SAT}
+\section[-2]{SAT to 3-SAT}
 
 \begin{PauseHighLight}
-  \begin{itemize}
-  \item We can reduce a clause with 4 variable to a clause with 3
+  \begin{itemize}\squeeze
+  \item We can replace a clause with 4 literals by two with 3, using a
+    new variable $Z$
     \begin{align*}
       X_1 \vee \neg X_3 \vee  X_6 \vee \neg X_{10}
-      \equiv (X_1 \vee \neg X_3 \vee Z) \wedge (\neg Z \vee  X_6 \vee
+      \;\to\; (X_1 \vee \neg X_3 \vee Z) \wedge (\neg Z \vee  X_6 \vee
       \neg X_{10})\pause
     \end{align*}
-  \item In doing so we increase the number of variables and the number
-    of clauses to satisfy\pause
+    {\small (not equivalent, but satisfiable exactly when the original
+    is)}\pause
+  \item This adds variables and clauses\pause
   \item We can similarly reduce a clause with more variables
     {\small
       \begin{align*}
         X_1 \vee \neg X_3 \vee  X_6 \vee \neg X_{10} \vee \neg X_{11} 
         \vee X_{15} 
-        \equiv \hspace{8cm} \\
+        \;\to\; \hspace{8cm} \\
         (X_1 \vee \neg X_3 \vee Z_1) \wedge (\neg Z_1 \vee  X_6
         \vee Z_2) \wedge (\neg Z_2 \vee \neg X_{10} \vee Z_3) 
         \wedge (\neg Z_3 \vee \neg X_{11} \vee X_{15})\pause
@@ -445,17 +451,16 @@
 
 \begin{slide}
 \section[-2]{Vertex Cover}
-\pausebuild
-\color{TwoColor}
+\pb
 \begin{itemize}
-\item The vertex cover problem is: ``can we choose $K$ (9) vertices of a
+\item The vertex cover problem is: ``can we choose $K$ vertices of a
     graph such that every edge is connected to a chosen vertex?''\pauseh
-  \vspace*{-1cm}
-  \begin{center}\pauselevel{=1, :2}\color{TextColor}
-    \multiinclude[graphics={height=12cm}]{VertexCover}\pause
-  \end{center}
-  \vspace*{-1cm}
-\color{TwoColor}
+\end{itemize}
+\begin{center}\pauselevel{=1}
+  \multipdf[height=10cm]{VertexCover}\pause
+\end{center}
+\begin{itemize}
+\item Here $K=9$ vertices will do; no 8 vertices will\pause
 \end{itemize}
 
 \end{slide}
@@ -469,8 +474,8 @@
   \begin{itemize}
   \item Vertex cover is obviously in \class{NP} as a set of $K$ vertices
     acts as a witness, i.e. it can be checked that it covers all edges\pause
-  \item To show vertex cover is \class{NP-complete} we show that every
-    instance of 3-SAT is reducible to vertex cover\pause
+  \item To show vertex cover is \class{NP-complete} we show that 3-SAT
+    reduces to vertex cover in polynomial time\pause
   \item The idea is to show that any 3-SAT problem with variables
     $\{X_1,X_2, \ldots,X_n\}$ and clauses $\{c_1,c_2,\ldots, c_m\}$ can
     be encoded as a vertex cover problem\pause
@@ -484,12 +489,9 @@
 \begin{slide}
 \section{3-SAT to Vertex Cover}
 
-\pb
-\pause
+\pb\pause\pauselevel{=1}
 \begin{center}
-  \includegraphics[width=\linewidth]{vcsat0}\mypl{1}
-  \multido{\ia=1+1,\ib=2+1}{13}{%
-    \llap{\includegraphics[width=\linewidth]{vcsat\ia}\mypl{\ib}}}
+  \multipdf[width=\linewidth]{vcsat}\pause
 \end{center}
 
 
@@ -503,10 +505,10 @@
 
 \begin{PauseHighLight}
   \begin{itemize}
-  \item As we can polynomial reduce any instance of SAT to vertex cover
-    then vertex cover is also \class{NP-complete}\pause
+  \item As we can reduce any instance of 3-SAT to vertex cover in
+    polynomial time, vertex cover is also \class{NP-complete}\pause
   \item Lots of problems have been shown to be in class
-    \class{NP-complete}\pause---some $10\,000$, or so, to date\pause
+    \class{NP-complete}\pause---thousands of them\pause
   \item These include
     \begin{itemize}
     \item TSP\pause
@@ -542,7 +544,7 @@
   \item No one has proved that any problem in \class{NP} is not solvable in
     polynomial time\pause
   \item If any \class{NP-complete} problem was solved in
-    polynomial time all problems in NP would be solve and
+    polynomial time all problems in NP would be too and
     \class{NP}=\class{P}
     \begin{center}
       \includegraphics[width=0.5\linewidth]{npneqp}\pause
@@ -561,13 +563,13 @@
 \begin{PauseHighLight}
   \begin{itemize}
   \item TSP is not a decision problem---although we can make it into
-    one---Is there a tour shorter that $L$?\pause
+    one---Is there a tour shorter than $L$?\pause
   \item However, if we can find the shortest tour in polynomial time we
     could solve the TSP decision problem\pause
   \item Thus finding the shortest tour is at least as hard as solving the
     decision problems\pause
   \item Problems that are at least as hard as \class{NP-complete} decision
-    problems are said to be in \emph{\class{NP-hard}}\pause
+    problems are called \emph{\class{NP-hard}}\pause
   \item Graph colouring (finding a colouring with the least number of
     conflicts), job scheduling, etc.\ are all examples of \class{NP-hard}
     problems\pause
@@ -584,16 +586,14 @@
 \begin{PauseHighLight}
   \begin{itemize}
   \item Graph isomorphism, GI, (are two graphs identical up to a relabelling
-    of the vertices?) has not been proved to be NP-complete---it is
-    postulated that 
-    \begin{align*}
-      GI \in \class{NP} \,\wedge\, GI \not\in\class{P} \,\wedge\, GI
-      \not\in\class{NP-complete}\pause
-    \end{align*}
+    of the vertices?) is in \class{NP}, but is not known to be in
+    \class{P} or to be \class{NP-complete}\pause
+  \item Babai (2015) found an algorithm taking
+    $n^{O((\log n)^c)}$ time: not polynomial, but far from
+    exponential\pause
   \item Factoring is \textit{not} believed to be \class{NP-hard}, but it
-    is believed to be sufficiently hard that most banks use an
-    encryption technique based on people not being able to factor large
-    numbers easily\pause
+    is believed to be hard enough that RSA encryption relies on
+    people not being able to factor large numbers\pause
   \item For large problems polynomial algorithms can take too
     long\pause
   \end{itemize}
@@ -606,18 +606,18 @@
 \begin{slide}
 \section[-2]{Not All \class{NP-Hard} Problem Instances are Hard}
 
-\begin{PauseHighLight}
-  \begin{itemize}\squeeze
-  \item \class{NP-hard}ness is a worst case analysis\pause
-  \item It means there exist some instance of the problem that we don't
-    know how to solve in polynomial time\pause
-  \item Many instance of the problem might be rather easy to solve\pause
-  \item What is the optimal TSP tour for the problem below?
-    \begin{center}
-      \multiinclude[graphics={height=8cm}]{trivialtsp}\pauseb
-    \end{center}
-  \end{itemize}
-\end{PauseHighLight}
+\pb
+\begin{itemize}\squeeze
+\item \class{NP-hard}ness is a worst case analysis\pauseh
+\item It means that (unless \class{P}=\class{NP}) no polynomial
+  algorithm solves \emph{every} instance: any fast algorithm fails on
+  some\pauseh
+\item Many instances of the problem might be rather easy to solve\pauseh
+\item What is the optimal TSP tour for the problem below?\pauseh
+\end{itemize}
+\begin{center}\pauselevel{=4}
+  \multipdf[height=7cm]{trivialtsp}\pause
+\end{center}
 
 \end{slide}
 
@@ -631,11 +631,11 @@
   \item For some problems almost all instances appear easy\pause
   \item E.g. The subset-sum problem\pause
     \begin{itemize}
-    \item Given a set of numbers find a subset whose sums is as close as
-      possible to some constant\pause
-    \item Subset-sum is in \class{NP-hard} but there exist a
-      ``pseudo-polynomial time'' algorithm which solves almost every
-      instance in polynomial time\pause
+    \item Given a set of numbers find a subset whose sum is as close as
+      possible to some constant $T$\pause
+    \item Subset-sum is \class{NP-hard}, but dynamic programming solves
+      it in $O(nT)$ time: fast unless the numbers are huge
+      (``pseudo-polynomial'')\pause
     \end{itemize}
   \item Many problems including subset-sum are known to be easy to
     approximate\pause
@@ -656,7 +656,7 @@
   \begin{itemize}
   \item There exist efficient algorithms for many problems\ldots\pause
   \item \ldots but probably not for all\pause
-  \item There are no known polynomial algorithm for any NP-complete
+  \item There are no known polynomial algorithms for any NP-complete
     problem\pause
   \item These include many famous problems: TSP, graph-colouring,
     scheduling, \ldots\pause

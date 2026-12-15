@@ -1,270 +1,111 @@
-size(300,0);
-settings.outformat="pdf";
+// Wavelet figures for file_compression.tex.  All the numbers come from
+// waveletData.py via wavelet_data.asy; this file only draws them.
+//   signal_example, haar, haar2   a short signal and its Haar transforms
+//   daub4                         two levels of Daub4
+//   daub6-N                       compression: transform, threshold, invert
+//   noiseReduction-N              the same on a noisy signal
+// The animations' frames are opaque and all the same size.
+import myutil;
+include "wavelet_data.asy";
+settings.outformat = "pdf";
 
-include stats;
+pen aPen = heavygreen, dPen = red, a2Pen = blue;
 
-int n = 64;
-
-
-real signal(int i) {
-  return 5*sin(0.3*i)*exp(-0.02*(i-10)^2)+4*sin(0.5*i)*exp(-0.005*(i-50)^2);
-}
-
-void drawsignal(real[] x, pair s=(0,0), pen col=black, real w = 1
-		, bool tick=true) {
-  draw(s+(0,0)--s+(x.length-1,0));
-  for(int i=0; i<x.length; ++i) {
-    if (tick)
-      draw(s+(i,0)--s+(i,-1));
-    dot(s+(i, x[i]), col+linewidth(w));
+// the samples x[lo..hi-1] as dots at (lo, ...) along an axis at s
+void drawsignal(real[] x, pair s=(0,0), pen col=black, real w=1,
+                bool tick=true, int lo=0, int hi=x.length, bool axis=true) {
+  if (axis) draw(s--(s + (x.length - 1, 0)));
+  for (int i = lo; i < hi; ++i) {
+    if (tick) draw(s + (i, 0)--s + (i, -1));
+    dot(s + (i, x[i]), col + linewidth(w));
   }
 }
 
-real[] x = new real[n];
-for(int i=0; i<n; ++i) {
-  x[i] = signal(i);
-}
-
-drawsignal(x, (0,0), black, 2);
-
+// ---- Haar --------------------------------------------------------------------
+size(300, 0);
+drawsignal(haarX, (0, 0), black, 2);
 shipout("signal_example");
 
-real norm = 1.0/sqrt(2.0);
-
-real[] haar(real[] x, int n) {
-  int m = floor(n/2);
-  real[] y = copy(x);
-  for(int i=0; i<m; ++i) {
-    y[i] = norm*(x[2*i] + x[2*i+1]);
-    y[i+m] = norm*(x[2*i] - x[2*i+1]);
-  }
-  return y;
-}
-
-real[] h1 = haar(x,n);
-
-drawsignal(h1, (0,-10), red, 2);
-drawsignal(h1[0:32], (0,-10), heavygreen, 2);
-
-label("$\bf{a}$", (16,-14), heavygreen);
-label("$\bf{d}$", (48,-14), red);
+int h = 32;
+drawsignal(haar1, (0, -10), aPen, 2, 0, h);
+drawsignal(haar1, (0, -10), dPen, 2, h, 2h, false);
+label("$\mathbf{a}$", (16, -14), aPen);
+label("$\mathbf{d}$", (48, -14), dPen);
 shipout("haar");
 
-real[] h2 = haar(h1,floor(n/2));
-drawsignal(h2, (0,-25), red, 2);
-drawsignal(h2[0:32], (0,-25), heavygreen, 2);
-drawsignal(h2[0:16], (0,-25), blue, 2);
-label("$\bf{a}^2$", (8,-29), blue);
-label("$\bf{d}^2$", (24,-29), heavygreen);
-label("$\bf{d}^1$", (48,-29), red);
+drawsignal(haar2, (0, -25), a2Pen, 2, 0, 16);
+drawsignal(haar2, (0, -25), aPen, 2, 16, 32, false);
+drawsignal(haar2, (0, -25), dPen, 2, 32, 64, false);
+label("$\mathbf{a}^2$", (8, -29), a2Pen);
+label("$\mathbf{d}^2$", (24, -29), aPen);
+label("$\mathbf{d}^1$", (48, -29), dPen);
 shipout("haar2");
-
-real c0 = (1+sqrt(3))/(4*sqrt(2));
-real c1 = (3+sqrt(3))/(4*sqrt(2));
-real c2 = (3-sqrt(3))/(4*sqrt(2));
-real c3 = (1-sqrt(3))/(4*sqrt(2));
-
-real[] daub4(real[] x, int n) {
-  int m = floor(n/2);
-  real[] y = copy(x);
-  for(int i=0; i<m-1; ++i) {
-    y[i] = c0*x[2*i] + c1*x[2*i+1] + c2*x[2*i+2] + c3*x[2i+3];
-    y[i+m] = c3*x[2*i] - c2*x[2*i+1] + c1*x[2*i+2] - c0*x[2i+3];
-  }
-  y[m-1] = c0*x[2*m-2] + c1*x[2*m-1] + c2*x[0] + c3*x[1];
-  y[2*m-1] = c3*x[2*m-2] - c2*x[2*m-1] + c1*x[0] - c0*x[1];
-  return y;
-}
-
 erase();
 
-n = 640;
-real signal(int i) {
-  if (i<551)
-    return 50*sin(0.03*i)*exp(-0.0002*(i-100)^2)+40*sin(0.05*i)*exp(-0.00005*(i-500)^2);
-  else
-    return 50*sin(0.03*i)*exp(-0.0002*(i-100)^2)+40*sin(0.05*i+1)*exp(-0.00005*(i-500)^2);
-}
-x = new real[n];
-for(int i=0; i<n; ++i) {
-  x[i] = signal(i);
-}
-
-drawsignal(x, (0,0), black, 0.8, false);
-
-real[] d1 = daub4(x,n);
-
-pair s = (0,-150);
-
-drawsignal(d1, s, red, 0.8, false);
-drawsignal(d1[0:320], s, heavygreen, 0.8, false);
-
-label("$\bf{a}^1$", s+(160,-40), heavygreen);
-label("$\bf{d}^1$", s+(480,-40), red);
-
-s=(0,-300);
-real[] d2 = daub4(d1,floor(n/2));
-drawsignal(d2, s, red, 0.8, false);
-drawsignal(d2[0:320], s, heavygreen, 0.8, false);
-drawsignal(d2[0:160], s, blue, 0.8, false);
-label("$\bf{a}^2$", s+(80,-40), blue);
-label("$\bf{d}^2$", s+(240,-40), heavygreen);
-label("$\bf{d}^1$", s+(480,-40), red);
-
+// ---- Daub4 -------------------------------------------------------------------
+size(300, 0);
+drawsignal(d4X, (0, 0), black, 0.8, false);
+pair s = (0, -150);
+drawsignal(d4Y1, s, aPen, 0.8, false, 0, 320);
+drawsignal(d4Y1, s, dPen, 0.8, false, 320, 640, false);
+label("$\mathbf{a}^1$", s + (160, -40), aPen);
+label("$\mathbf{d}^1$", s + (480, -40), dPen);
+s = (0, -300);
+drawsignal(d4Y2, s, a2Pen, 0.8, false, 0, 160);
+drawsignal(d4Y2, s, aPen, 0.8, false, 160, 320, false);
+drawsignal(d4Y2, s, dPen, 0.8, false, 320, 640, false);
+label("$\mathbf{a}^2$", s + (80, -40), a2Pen);
+label("$\mathbf{d}^2$", s + (240, -40), aPen);
+label("$\mathbf{d}^1$", s + (480, -40), dPen);
 shipout("daub4");
-
-real n1 = 1.0/(16.0*sqrt(2.0));
-real r10 = sqrt(10);
-real rc = sqrt(5+2*r10);
-real[] c = {n1*(1+r10+rc), n1*(5+r10+3*rc), n1*(10-2*r10+2*rc),
-	    n1*(10-2*r10-2*rc),  n1*(5+r10-3*rc), n1*(1+r10-rc)};
-
-real[] daub6(real[] x, int n) {
-  int m = floor(n/2);
-  real[] y = copy(x);
-  for(int i=0; i<m; ++i) {
-    y[i] = y[i+m] = 0.0;
-    real sn = 1.0;
-    for(int j=0;j<6;++j) {
-      y[i] += c[j]*x[(2*i+j) % n];
-      y[i+m] += sn*c[5-j]*x[(2*i+j) % n];
-      sn *= -1.0;
-    }
-  }
-  return y;
-}
-
-real[] idaub6(real[] x, int n) {
-  int m = floor(n/2);
-  real[] y = copy(x);
-  for(int i=0; i<n; ++i) {
-    y[i] = 0.0;
-  }
-  for(int i=0; i<m; ++i) {
-    real sn = 1.0;
-    int offset = 0;
-    for(int j=0;j<6;++j) {
-      y[(2i+j) % n] += c[j]*x[i + offset];
-      y[(2i+j) % n] += sn*c[5-j]*x[i+offset+m];
-      sn *= -1.0;
-    }
-  }
-  return y;
-}
-
 erase();
 
-int picno=0;
-void ship() {
-  string fn = "daub6-" + string(picno);
-  ++picno;
-  shipout(fn);
+// ---- Daub6: compression and noise reduction ------------------------------------
+// fixed units and an opaque box, so that every frame is the same size
+real u = 300/1100;
+unitsize(u);
+int frameNo;
+string stem;
+void shipb() {
+  picture bg;
+  unitsize(bg, u);
+  fill(bg, box((-40, 70), (1060, -520)), white);
+  add(bg, currentpicture);
+  shipout(stem + "-" + string(frameNo), bg);
+  ++frameNo;
 }
 
-real signal(int i) {
-  return 50*sin(0.03*i)*exp(-0.0001*(i-100)^2)+40*sin(16*pi*i/1023)*exp(-0.00002*(i-700)^2);
-}
-n=1024;
-x = new real[n];
-for(int i=0; i<n; ++i) {
-  x[i] = signal(i);
-}
-
-drawsignal(x, (0,0), black, 0.8, false);
-draw(box((0,60),(1024,-490)), white);
-ship();
-
-int nT = 4;
-int m = n;
-for(int i=0; i<nT; ++i) {
-  x = daub6(x,m);
-  m = floor(m/2);
-}
-
-drawsignal(x, (0,-220), black, 0.9, false);
-ship();
-int cnt = 0;
-real thresh = 10;
-for(int i=0; i<x.length; ++i) {
-  if (fabs(x[i])<thresh) {
-    x[i] = 0;
-  } else
-    ++cnt;
-}
-write(cnt);
-draw((0,thresh-220)--(n,thresh-220), blue);
-draw((0,-thresh-220)--(n,-thresh-220), blue);
-label("Keep $<6\%$ of signal values", (400,-180));
-ship();
-
-for(int i=0; i<nT; ++i) {
-  m = 2*m;
-  x = idaub6(x,m);
+void sequence(string name, real[] x0, real[] x, real[] y, real[] r, real kept,
+              real[] clean = new real[]) {
+  stem = name;
+  frameNo = 0;
+  if (x0.length > 0) {                     // the clean signal first
+    drawsignal(x0, (0, 0), black, 0.8, false);
+    shipb();
+    erase();
+    unitsize(u);
+  }
+  drawsignal(x, (0, 0), black, 0.8, false);
+  shipb();
+  pair t = (0, -230);          // the coefficients reach about +-170
+  drawsignal(y, t, black, 0.9, false);
+  label("transformed (4 levels of Daub6)", t + (1024, -45), W, fontsize(9pt));
+  shipb();
+  draw(t + (0, thresh)--t + (1024, thresh), blue);
+  draw(t + (0, -thresh)--t + (1024, -thresh), blue);
+  label("keep the " + format("%#.1f", kept) + "\% of values outside the blue lines",
+        t + (1024, 45), W, blue + fontsize(9pt));
+  shipb();
+  pair b = (0, -460);
+  if (clean.length > 0)
+    for (int i = 0; i + 1 < clean.length; ++i)
+      draw(b + (i, clean[i])--b + (i + 1, clean[i + 1]), gray(0.7) + linewidth(1.5));
+  drawsignal(r, b, black, 0.8, false);
+  label("inverse transform", b + (1024, 60), W, fontsize(9pt));
+  shipb();
+  erase();
+  unitsize(u);
 }
 
-drawsignal(x, (0,-440), black, 0.8, false);
-
-ship();
-
-erase();
-
-
-picno=0;
-void ship() {
-  string fn = "noiseReduction-" + string(picno);
-  ++picno;
-  shipout(fn);
-}
-
-
-for(int i=0; i<n; ++i) {
-  x[i] = signal(i);
-}
-
-drawsignal(x, (0,0), black, 0.8, false);
-draw(box((0,60),(1024,-490)), white);
-
-ship();
-
-erase();
-
-
-for(int i=0; i<n; ++i) {
-  x[i] = signal(i) + 3*Gaussrand();
-}
-
-drawsignal(x, (0,0), black, 0.8, false);
-draw(box((0,60),(1024,-490)), white);
-ship();
-
-int nT = 4;
-int m = n;
-for(int i=0; i<nT; ++i) {
-  x = daub6(x,m);
-  m = floor(m/2);
-}
-
-drawsignal(x, (0,-220), black, 0.9, false);
-ship();
-int cnt = 0;
-real thresh = 10;
-for(int i=0; i<x.length; ++i) {
-  if (fabs(x[i])<thresh) {
-    x[i] = 0;
-  } else
-    ++cnt;
-}
-write(cnt);
-draw((0,thresh-220)--(n,thresh-220), blue);
-draw((0,-thresh-220)--(n,-thresh-220), blue);
-label("Keep $<6\%$ of signal values", (400,-180));
-ship();
-
-for(int i=0; i<nT; ++i) {
-  m = 2*m;
-  x = idaub6(x,m);
-}
-
-drawsignal(x, (0,-440), black, 0.8, false);
-
-ship();
+sequence("daub6", new real[], compX, compY, compR, compKept);
+sequence("noiseReduction", compX, noiseX, noiseY, noiseR, noiseKept, compX);

@@ -1,0 +1,252 @@
+#+TITLE: AICE1005: Algorithms and Analysis
+#+SUBTITLE: Subsidiary Notes --- Lecture 24: Settle For Good Solutions
+#+SETUPFILE: setup.org
+
+* Keywords
+  * heuristic, approximation algorithm, constructive algorithm, nearest neighbour, neighbourhood search, 2-opt, local optimum, restarts, simulated annealing, Metropolis rule, cooling schedule, genetic algorithm, selection, mutation, crossover, tabu search, no free lunch
+
+* Main Points
+
+The last lecture showed that many important optimisation problems are
+NP-hard: unless $\mathrm{P}=\mathrm{NP}$, no fast algorithm solves every
+instance.  That is not the end of the story.  For most instances met in
+practice, /heuristic/ algorithms find good solutions, often optimal ones,
+quickly.  They come with no guarantee, but they work.
+
+** Heuristics and Approximation Algorithms
+   * Faced with an NP-hard problem we can
+     - search exhaustively but cleverly (branch and bound, the search
+       lecture), which finds the optimum but may take a very long time;
+       or
+     - accept a good solution that may not be optimal
+   * A /heuristic/ is a rule of thumb that usually points in a good
+     direction: "take the cheapest step now" (greedy), or "good solutions
+     are near other good solutions" (neighbourhood search)
+   * An /approximation algorithm/ is a heuristic with a proof: its answer
+     is never worse than some factor times the optimum.  Christofides'
+     algorithm for TSP with distances obeying the triangle inequality is
+     an example (at most 1.5 times optimal).  The methods in this lecture
+     have no such guarantee
+
+** Constructive Algorithms
+   * Build a solution one piece at a time, usually greedily, and stop.
+     For TSP, /nearest neighbour/ starts at a city and always goes to the
+     nearest unvisited one
+   * Very fast, but the solution is usually not very good, and once it is
+     built nothing improves it.  In the lecture's example nearest
+     neighbour is 14% longer than the shortest tour.  In the worst case it
+     can be about $\log n$ times longer (Rosenkrantz, Stearns and
+     Lewis, 1977)
+
+     #+ATTR_LATEX: :width 0.25\linewidth
+     #+CAPTION: The nearest-neighbour tour of 15 cities: length 6.32, against 5.52 for the shortest tour (found by Held--Karp).
+     [[file:figures/greedy_tsp-15.pdf]]
+
+** Neighbourhood Search
+   * Define the /neighbours/ of a solution: the solutions one small change
+     away.  Start somewhere, and repeatedly move to a better (or at least
+     no worse) neighbour until there is none.  Maximising, this is
+     /hill climbing/; minimising, /descent/
+   * The neighbourhood is a design choice.  For TSP the classic one is
+     /2-opt/: remove two edges of the tour and reconnect the two pieces the
+     other way, which reverses a stretch of the tour.  For graph colouring:
+     change the colour of one vertex.  For SAT: flip one variable
+   * Sometimes the first local optimum is the global one.  For linear
+     programming every local optimum is global (the problem is convex),
+     which is why the simplex method, a neighbourhood search, is exact.
+     Maximum flow and maximum bipartite matching work the same way, by
+     improving along augmenting paths
+   * In general the search stops at a /local optimum/: better than all its
+     neighbours, but not the best
+
+     #+ATTR_LATEX: :width 0.55\linewidth
+     #+CAPTION: Steepest ascent from the front left climbs the low peak and stops: every neighbour is lower.
+     [[file:figures/twopeaks.pdf]]
+   * Simple fixes: restart from many random starting points and keep the
+     best; perturb the local optimum and search again; or use a larger
+     neighbourhood (3-opt for TSP), which has fewer local optima but costs
+     more per step
+
+** Simulated Annealing
+   * Allow some moves that make things worse.  To minimise an energy
+     $E(\mathbf{X})$: pick a random neighbour $\mathbf{X}'$; if it is
+     better, move; if it is worse by $\Delta E = E(\mathbf{X}') - E(\mathbf{X}) > 0$,
+     move anyway with probability $\mathrm{e}^{-\beta\Delta E}$ (the
+     /Metropolis rule/).  Small steps uphill are often accepted, big ones
+     rarely
+   * $\beta$ is the inverse temperature.  At $\beta = 0$ every move is
+     accepted (a random walk); as $\beta\to\infty$ no uphill move is (plain
+     descent).  Annealing starts hot and slowly cools, so it first
+     wanders over the landscape and finally settles into a deep valley.
+     The name comes from metallurgy: cooling a metal slowly lets it reach
+     a low-energy crystal (Kirkpatrick, Gelatt and Vecchi, 1983)
+
+     #+ATTR_LATEX: :width 0.7\linewidth
+     #+CAPTION: The end of the lecture's annealing run: starting in the left valley, it accepted several uphill moves and ended in the deepest valley.
+     [[file:figures/simulated_annealing-39.pdf]]
+   * *Why $\mathrm{e}^{-\beta\Delta E}$?*  At a fixed $\beta$, the Metropolis
+     rule makes the search visit each state $\mathbf{X}$ with probability
+     proportional to $\mathrm{e}^{-\beta E(\mathbf{X})}$ in the long run (the
+     Boltzmann distribution of physics).  The larger $\beta$, the more this
+     concentrates on the lowest states
+   * *The cooling schedule* (how $\beta$ grows) matters a great deal, and
+     choosing it is something of a black art.  There is a theorem: if
+     $\beta$ grows no faster than $(\log t)/c$, where $c$ is at least the
+     depth of the deepest valley that is not the global minimum, the
+     search ends in a global minimum with probability tending to 1
+     (Hajek, 1988).  But such slow cooling can take
+     longer than trying every state, so in practice $\beta$ is increased
+     much faster, typically geometrically, and the theorem says nothing
+
+** Genetic Algorithms
+   * Keep a /population/ of solutions.  Each generation: evaluate the
+     fitness of each member; /select/ a new population, favouring the
+     fitter; /mutate/ (make small random changes); and /cross over/
+     (combine parts of two parents into a child).  Genetic algorithms are
+     one family of /evolutionary algorithms/
+   * *Selection.*  Roulette-wheel selection picks member $\alpha$ with
+     probability $w_\alpha/\sum_{\alpha'} w_{\alpha'}$, where $w_\alpha > 0$
+     is its fitness (for minimising a cost, use for example
+     $w = 1/(1 + \text{cost})$).  Tournament selection (pick a few at random,
+     keep the best) is simpler and less sensitive to how fitness is scaled
+   * *Mutation* is a neighbourhood move.  *Crossover* is what makes a GA
+     different, and it only helps if the parts of good solutions combine
+     into good solutions
+
+     #+ATTR_LATEX: :width 0.55\linewidth
+     #+CAPTION: Graph colouring: two parents with one colour conflict each, and the children of single-point crossover, with 6 and 10 conflicts.
+     [[file:figures/Crossover-4.pdf]]
+   * For graph colouring, crossing over the colour strings directly works
+     badly: the colours are only labels, so two good colourings may use
+     the same names for quite different groups of vertices.  Galinier and
+     Hao's crossover (1999) passes on whole /colour groups/ instead: take
+     the largest group of one parent, remove those vertices from the other
+     parent, take the largest remaining group of the other parent, and so
+     on, alternating; vertices left over get random colours.  Good groups
+     (sets of vertices with no edges between them) survive
+
+     #+ATTR_LATEX: :width 0.55\linewidth
+     #+CAPTION: Galinier and Hao's crossover on the same parents: the child has only 2 conflicts.
+     [[file:figures/GalinierHao-7.pdf]]
+   * /Bit-simulated crossover/ forgets the parents: each variable of a child
+     takes the value \(v\) with probability equal to the fraction of the
+     population that has \(v\) there.  It leads to /estimation of
+     distribution algorithms/, which build a probability model of good
+     solutions and sample from it
+
+** Other Heuristics and Which to Use
+   * /Tabu search/ (Glover, 1986) always makes the best allowed move, even
+     uphill, but forbids moves back to recently visited solutions.  Also:
+     ant colony optimisation, particle swarm optimisation (mainly for
+     continuous problems), evolution strategies, and many more
+   * Which is best depends on the problem.  Descent is fast and a good
+     start; tabu search is often fast but can stall; annealing and GAs are
+     slower but often find better solutions.  The best results usually
+     come from algorithms designed for the problem, using what is known
+     about it (as Galinier and Hao's crossover does)
+   * The /no free lunch/ theorems (Wolpert and Macready, 1997) make this
+     precise: averaged over /all/ possible problems, every search algorithm
+     does equally well.  A heuristic beats random search only by exploiting
+     structure in the problems it is used on
+   * Heuristic search is slow compared with a single greedy pass, so it
+     suits planning and design more than interactive programs
+
+* Further Reading
+  * S. Kirkpatrick, C. D. Gelatt and M. P. Vecchi, "Optimization by
+    simulated annealing", /Science/ *220*, 671--680 (1983)
+  * D. E. Goldberg, /Genetic Algorithms in Search, Optimization, and
+    Machine Learning/ (1989): the classic introduction to GAs
+  * P. Galinier and J.-K. Hao, "Hybrid evolutionary algorithms for graph
+    coloring", /Journal of Combinatorial Optimization/ *3*, 379--397
+    (1999)
+  * D. S. Johnson and L. A. McGeoch, "The traveling salesman problem: a
+    case study in local optimization", in /Local Search in Combinatorial
+    Optimization/ (1997): how the TSP heuristics compare in practice
+
+* Exercises
+
+** Neighbourhood size
+   * How many different 2-opt moves does a tour of $n$ cities have?
+     (Choose two edges to remove; which pairs give no new tour?)
+
+** The Metropolis rule
+   * A move would raise the energy by $\Delta E = 2$.  With what
+     probability is it accepted at $\beta = 0.5$, 1 and 2?  What happens at
+     $\beta = 0$ and as $\beta\to\infty$?
+
+** Roulette wheel
+   * Three colourings have 8, 4 and 2 conflicts.  With fitness
+     $w = 1/(1 + \text{cost})$, what is the probability that roulette-wheel
+     selection picks each?  Why must fitness be positive?
+
+** Crossover and labels
+   * A triangle has vertices 1, 2, 3, all joined.  Two parents colour them
+     $(R, G, B)$ and $(G, B, R)$: both have no conflicts.  Single-point
+     crossover after the first vertex gives which children, and how many
+     conflicts do they have?  What does this say about crossing over
+     colourings?
+
+** No crossings
+   * Explain why a TSP tour that is a local optimum for 2-opt (with
+     straight-line distances) never crosses itself
+
+* Experiments
+  * *TSP heuristics.*  Download =tsp_heuristics.cc= (and =held_karp.cc=
+    from the dynamic programming lecture):
+    #+begin_example
+      g++ -std=c++17 -O2 tsp_heuristics.cc -o tsp_heuristics
+      ./tsp_heuristics 12
+      ./tsp_heuristics 50
+      ./tsp_heuristics 200
+    #+end_example
+    It runs nearest neighbour, nearest neighbour followed by 2-opt, 2-opt
+    from 100 random starts, and simulated annealing with 2-opt moves.  It
+    uses the same cities as =held_karp.cc= does.  For small $n$, compare with
+    the exact answer from =held_karp=.  How much does 2-opt improve
+    nearest neighbour?  For large $n$, try changing the cooling schedule
+    (=betaStart=, =betaEnd= and the number of steps) in =anneal=
+
+* Answers
+
+** Neighbourhood size
+   * There are $n(n-1)/2$ pairs of edges.  Removing two edges that share a
+     city and reconnecting gives the same tour back, and there are $n$
+     such pairs, so there are $n(n-1)/2 - n = n(n-3)/2$ moves: $O(n^2)$, so
+     one full sweep of 2-opt costs $O(n^2)$
+
+** The Metropolis rule
+   * $\mathrm{e}^{-1} \approx 0.37$, $\mathrm{e}^{-2} \approx 0.14$ and
+     $\mathrm{e}^{-4} \approx 0.018$.  At $\beta = 0$ every move is accepted
+     (a random walk); as $\beta\to\infty$ no uphill move is (descent)
+
+** Roulette wheel
+   * $w = 1/9, 1/5, 1/3$, which sum to about 0.644, so the probabilities are
+     about 0.17, 0.31 and 0.52.  Probabilities must be positive and add up
+     to 1, so a negative or zero fitness makes no sense; a raw cost cannot
+     be used, as lower cost must mean higher fitness
+
+** Crossover and labels
+   * Children $(R, B, R)$ and $(G, G, B)$, with one conflict each, although
+     both parents were perfect.  In fact the parents are the /same/
+     colouring with the colour names permuted.  Crossing over colour
+     strings mixes up the labels; crossovers that pass on colour groups
+     (Galinier and Hao) avoid this
+
+** No crossings
+   * If edges $AB$ and $CD$ cross, they are the diagonals of a
+     quadrilateral, and replacing them with the opposite sides $AC$ and
+     $BD$ is a 2-opt move that shortens the tour (the diagonals of a
+     convex quadrilateral add up to more than either pair of opposite
+     sides).  So a 2-opt local optimum has no crossings
+
+** Experiments
+   * Results from this program: with 12 and 18 cities, 2-opt (from
+     nearest neighbour, or from the best of 100 random starts) and
+     annealing all find the optimum that =held_karp= confirms (3.412 and
+     3.598); nearest neighbour alone is 6% and 25% longer.  With 50 cities
+     nearest neighbour gives 7.59, 2-opt from it 6.10, the best of 100
+     random 2-opt runs 5.86, and annealing 5.85.  With 200 cities this
+     cooling schedule does worse than 2-opt (11.99 against 11.38): the
+     schedule needs tuning, which is the "black art" of the lecture
+
+* COMMENT [[file:linearprog.org][Next]]

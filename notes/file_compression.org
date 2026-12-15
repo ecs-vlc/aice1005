@@ -1,0 +1,431 @@
+#+TITLE: AICE1005: Algorithms and Analysis
+#+SUBTITLE: Subsidiary Notes --- Lecture 21: Use Smart Encoding!
+#+SETUPFILE: setup.org
+
+* Keywords
+  * lossless and lossy compression, entropy, prefix code, Huffman code, greedy algorithm, priority queue, compression distance, quantisation, wavelet, Haar, Daubechies, energy, thresholding, noise reduction
+
+* Main Points
+
+Compression comes in two kinds.  /Lossless/ compression gives back
+exactly the original file: essential for text and programs.  /Lossy/
+compression gives back something close to it: good enough for pictures
+and sound, and far smaller.  The lecture takes one example of each:
+Huffman coding, a greedy algorithm that is optimal, and wavelets, which
+change the representation of a signal so that most of it can be thrown
+away.
+
+** Lossless and Lossy
+   * Lossless: zip, gzip, PNG.  Good lossless compressors shrink English
+     text to roughly a quarter or a third of its size (try it in the
+     experiments)
+   * Lossy: JPEG for pictures, MP3 and AAC for sound, most video.  A
+     picture can often be shrunk to a tenth or a hundredth of its size
+     before the loss is noticeable
+   * Lossy compressors usually finish with a lossless stage: the
+     transformed and rounded numbers are themselves compressed, often
+     with Huffman coding
+
+** Entropy
+   * Lossless compression gives frequent symbols short codes and rare
+     symbols long ones.  How short can the codes be?
+   * Shannon (1948): if each symbol is chosen independently, symbol $i$
+     with probability $p_i$, then no code uses fewer than
+     \[
+       H = -\sum_{i=1}^n p_i \log_2 p_i \quad\text{bits per symbol, on average}
+     \]
+     $H$ is the /entropy/.  A symbol of probability $p$ "deserves"
+     $-\log_2 p$ bits: one bit for $p=\frac12$, three bits for
+     $p=\frac18$
+   * Shannon also showed that coding long blocks of symbols together
+     gets as close to $H$ as we like
+   * Real files are not independent symbols: in English "q" is nearly
+     always followed by "u".  So the entropy of single letters
+     overestimates what a compressor that uses context can achieve
+
+** Prefix Codes and Trees
+   * If one code is the start of another (=0= and =01=), a string of
+     bits can be read in more than one way.  In a /prefix code/ no code
+     is the start of another, so decoding is unique: read bits until
+     they spell a code, output its symbol, and start again
+   * A prefix code is the same thing as a binary tree with the symbols
+     at its leaves: 0 means go left, 1 go right, and a symbol's code is
+     the path to its leaf.  Decoding walks down the tree from the root,
+     and restarts at the root at each leaf
+   * The code lengths $\ell_i$ of a prefix code satisfy
+     $\sum_i 2^{-\ell_i} \le 1$ (the Kraft inequality): a leaf at depth
+     $\ell$ uses up a fraction $2^{-\ell}$ of the tree
+
+** Huffman's Algorithm
+   * Start with one single-leaf tree per symbol, weighted by its count.
+     Repeatedly take the two lightest trees and join them under a new
+     root whose weight is their sum.  Stop when one tree is left
+   * Taking "the two lightest" is a job for a priority queue (a min-heap,
+     as in the heaps lecture).  With $n$ symbols there are $n-1$ joins,
+     each a few $O(\log n)$ heap operations: $O(n\log n)$ in all
+
+     #+ATTR_LATEX: :width 0.7\linewidth
+     #+CAPTION: The lecture's example: counts a 8, d 5, e 4, w 3, q 2, r 1.  The codes cost 55 bits for the 23 letters, against 69 with 3 bits each.
+     [[file:figures/huffmanBuild-7.pdf]]
+   * *Why the greedy choice is right.*  In an optimal tree the two least
+     frequent symbols can be taken to be siblings at the deepest level:
+     if a more frequent symbol were deeper, swapping it with a rarer one
+     would shorten the average (an exchange argument, as for minimum
+     spanning trees).  Joining them into one symbol leaves a smaller
+     problem of the same kind, whose optimal tree gives an optimal tree
+     for the original.  So no prefix code has a shorter average length
+   * Huffman's average length $L$ satisfies $H \le L < H+1$: never more
+     than one bit per symbol above the entropy
+
+     #+ATTR_LATEX: :width 0.8\linewidth
+     #+CAPTION: A Huffman code built from the frequencies of letters (and spaces) in English.  The sample sentence takes 211 bits against 344 with 8-bit characters.
+     [[file:figures/huffmanEnglish.pdf]]
+   * For the English frequencies in the figure the Huffman code averages
+     4.14 bits per character against an entropy of 4.10: very close.  The
+     extra bit can matter when one symbol is very common.  With two
+     symbols of probabilities 0.9 and 0.1 the entropy is 0.47 bits, but
+     a Huffman code for single symbols must use a whole bit for each.
+     Coding pairs of symbols helps (see the exercises); /arithmetic
+     coding/ removes the problem
+   * Huffman (1952) is used in DEFLATE (the compression in zip, gzip and
+     PNG), and in the lossless stage of JPEG and MP3
+
+** Beyond Single Symbols
+   * Huffman is optimal for the symbols you give it.  Choosing the
+     symbols is where the art lies.  Lempel--Ziv methods (LZ77, used in
+     zip and gzip before the Huffman stage; LZ78; LZW, used in GIF and
+     in UNIX =compress=) replace a repeated piece of text with a pointer
+     to an earlier copy.  The Burrows--Wheeler transform (1994, used in
+     bzip2) reorders the text so that equal characters tend to come
+     together
+   * *Compression distance.*  If $C(x)$ is the compressed size of $x$,
+     then $C(xy) - C(x)$ is small when $y$ has much in common with $x$:
+     the compressor finds $y$'s material already in $x$.  The
+     /normalised compression distance/
+     \[
+       d(x,y) = \frac{C(xy) - \min(C(x),C(y))}{\max(C(x),C(y))}
+     \]
+     is near 0 for very similar files and near 1 for unrelated ones.  It
+     has been used to spot plagiarism and to build family trees of
+     languages and species, without any knowledge of what the files
+     contain
+
+** Coding Numbers
+   * A real number needs infinitely many bits, so it must be rounded to
+     some accuracy $\Delta x$ first.  If the numbers come from a normal
+     distribution, a value $x$ rounded to $\Delta x$ has probability
+     about $\mathcal{N}(x|\mu,\sigma)\,\Delta x$, so it deserves about
+     $-\log_2\left(\mathcal{N}(x|\mu,\sigma)\,\Delta x\right)$ bits.
+     Huffman codes follow this curve closely
+   * Values near the mean get short codes, values in the tails long
+     ones.  Each factor of 10 in accuracy costs $\log_2 10 \approx 3.3$
+     more bits
+
+     #+ATTR_LATEX: :width 0.6\linewidth
+     #+CAPTION: Huffman code lengths (red) and \(-\log_2\) of the probability (blue) for normal values rounded to three accuracies.
+     [[file:figures/huffman_normal2-2.pdf]]
+
+** Signals and Energy
+   * A signal is a list of numbers $x_0, x_1, \ldots, x_{n-1}$: sound
+     samples, or one row of pixels.  Its /energy/ is
+     $E = \sum_{i=0}^{n-1} x_i^2$
+   * Lossy compression aims to describe most of the energy with few
+     numbers.  Throwing away small numbers changes the signal only a
+     little, as long as the way we represent it is /orthonormal/ (see
+     below)
+
+** Haar Wavelets
+   * Replace each pair of neighbours by their scaled sum and difference:
+     \[
+       a_i = \frac{x_{2i} + x_{2i+1}}{\sqrt2}, \qquad
+       d_i = \frac{x_{2i} - x_{2i+1}}{\sqrt2}
+     \]
+     The /carrier/ $a_0,\ldots,a_{n/2-1}$ is a half-length copy of the
+     signal (each $a_i$ is $\sqrt2$ times the average of its pair); the
+     /differences/ $d_i$ are small where the signal changes slowly
+   * Energy is conserved: $a_i^2 + d_i^2 = x_{2i}^2 + x_{2i+1}^2$.  The
+     inverse is $x_{2i} = (a_i + d_i)/\sqrt2$,
+     $x_{2i+1} = (a_i - d_i)/\sqrt2$
+   * In vector terms each $a_i$ and $d_i$ is a dot product of $\mathbf{x}$
+     with a vector, and these $n$ vectors are /orthonormal/: each has
+     length 1 and they are at right angles.  The transform is a
+     rotation, which is why it keeps lengths (energy) and why its
+     inverse is just as easy
+   * Repeat the transform on the carrier to squeeze the energy into
+     fewer and fewer numbers.  After $k$ levels the carrier has
+     $n/2^k$ values
+
+     #+ATTR_LATEX: :width 0.6\linewidth
+     #+CAPTION: A signal, one level of the Haar transform (carrier green, differences red) and two levels.
+     [[file:figures/haar2.pdf]]
+
+** Daubechies Wavelets
+   * Daub4 uses four neighbours:
+     \begin{align*}
+       a_i &= c_0 x_{2i} + c_1 x_{2i+1} + c_2 x_{2i+2} + c_3 x_{2i+3}\\
+       d_i &= c_3 x_{2i} - c_2 x_{2i+1} + c_1 x_{2i+2} - c_0 x_{2i+3}
+     \end{align*}
+     with $c_0 = (1+\sqrt3)/(4\sqrt2)$, $c_1 = (3+\sqrt3)/(4\sqrt2)$,
+     $c_2 = (3-\sqrt3)/(4\sqrt2)$, $c_3 = (1-\sqrt3)/(4\sqrt2)$.  Indices
+     past the end wrap round to the start, and the transform is again
+     orthonormal
+   * The coefficients are chosen so that $d_i = 0$ for a constant
+     signal ($c_3 - c_2 + c_1 - c_0 = 0$) /and/ for a straight line
+     ($0c_3 - 1c_2 + 2c_1 - 3c_0 = 0$).  Haar only manages constants.  A
+     smooth signal is close to a straight line over four samples, so
+     Daub4 leaves even smaller differences.  Daub6, with six
+     coefficients, also gives $d_i = 0$ for quadratics, and so on
+     (Daubechies, 1988)
+
+** Compression and Noise Reduction
+   * To compress: transform, set every value smaller than a threshold to
+     zero, and send the remaining values with a mask showing where they
+     go.  In the lecture's example, four levels of Daub6 on 1024 samples
+     keep 5.6% of the values and lose 0.09% of the energy
+
+     #+ATTR_LATEX: :width 0.6\linewidth
+     #+CAPTION: Daub6 compression: the signal, its transform with the threshold (blue), and the signal rebuilt from the 5.6% of values outside the threshold.
+     [[file:figures/daub6-3.pdf]]
+   * /Quantisation/ rounds the kept values to fewer bits.  The error is
+     not repaired by the inverse transform, but because the transform is
+     orthonormal the error after inverting has exactly the same energy
+     as the rounding error: it does not grow.  The rounded values and
+     the mask are then compressed losslessly, for example with Huffman
+     coding
+   * *Noise reduction.*  Random noise spreads its energy evenly over all
+     the transformed values, while a smooth signal puts its energy into
+     a few large ones.  Thresholding keeps the large values and removes
+     most of the noise.  In the lecture's example the rms error against
+     the clean signal falls from 3.09 to 1.24
+
+     #+ATTR_LATEX: :width 0.6\linewidth
+     #+CAPTION: Noise reduction: the noisy signal, its transform, and the rebuilt signal with the noise-free signal in grey.
+     [[file:figures/noiseReduction-4.pdf]]
+
+** Images
+   * A 2-D transform applies the 1-D transform to every row, then to
+     every column.  The carrier is the top-left quarter; repeat on it for
+     more levels
+   * In the photograph the sky and the walls are smooth and give almost
+     no detail; the leaves change from pixel to pixel and give large
+     details at every level.  That is where the bits go.  Keeping the
+     carrier and the largest details, 10% of the values in all, rebuilds
+     a picture that is hard to tell from the original (a peak signal to
+     noise ratio of 30.5 dB)
+
+     #+ATTR_LATEX: :width \linewidth
+     #+CAPTION: Two levels of Daub4 on a photograph of Bran Castle (by the lecturer).  Middle: the carrier (top left) and the absolute values of the details, brightened.
+     [[file:figures/wavelet2d.pdf]]
+   * JPEG 2000 uses wavelets.  The older JPEG does the same kind of
+     thing with a different orthonormal transform, the discrete cosine
+     transform, on blocks of $8\times8$ pixels; that is the source of
+     its "blocky" artefacts at high compression
+
+* Further Reading
+  * T. H. Cormen, C. E. Leiserson, R. L. Rivest and C. Stein,
+    /Introduction to Algorithms/: the section on Huffman codes in the
+    chapter on greedy algorithms, with the proof of optimality
+  * D. A. Huffman, "A method for the construction of
+    minimum-redundancy codes", /Proceedings of the IRE/ *40*,
+    1098--1101 (1952)
+  * C. E. Shannon, "A mathematical theory of communication", /Bell
+    System Technical Journal/ *27* (1948): the paper that started
+    information theory, and still readable
+  * W. H. Press, S. A. Teukolsky, W. T. Vetterling and B. P. Flannery,
+    /Numerical Recipes/ (3rd edition, 2007): the section on wavelet
+    transforms, with Daubechies wavelets in code
+  * R. Cilibrasi and P. M. B. Vitányi, "Clustering by compression",
+    /IEEE Transactions on Information Theory/ *51*, 1523--1545 (2005):
+    compression distance
+
+* Exercises
+
+** Huffman by hand
+   * A file has 100 characters: A 45 times, B 13, C 12, D 16, E 9 and
+     F 5.  Build a Huffman tree.  How many bits does the file take, and
+     how many with a fixed 3 bits per character?  What is the entropy
+     bound?
+
+** Prefix codes
+   * Which of these are prefix codes?  (a) 0, 10, 110, 111;
+     (b) 0, 01, 11; (c) 00, 01, 10, 110.  Decode =0101100= with code (a),
+     taking the symbols to be A, B, C, D in that order
+
+** Coding pairs
+   * A biased coin lands heads with probability 0.9.  What is the
+     entropy per toss?  How many bits per toss does a Huffman code for
+     single tosses use?  Build a Huffman code for /pairs/ of tosses (HH,
+     HT, TH, TT) and find its average bits per toss
+
+** Haar by hand
+   * Apply one level of the Haar transform to
+     $\mathbf{x} = (4, 6, 10, 12, 8, 8, 0, 2)$.  Check that the energy is
+     unchanged.  Then apply a second level to the carrier
+
+** Straight lines
+   * Show that Daub4 gives $d_i = 0$ when $x_k = \alpha + \beta k$ (use
+     the two conditions on the $c_j$).  What does the Haar transform give
+     for the same signal?
+
+** Rounding errors
+   * The transformed values are rounded, changing each by at most
+     $\delta/2$.  Why is the total squared error in the rebuilt signal at
+     most $n\delta^2/4$?
+
+* Experiments
+  * *Entropy and real compressors.*  Python's standard library has
+    three compressors.  Save this as =compress.py= and run it on a text
+    file (Project Gutenberg has many: try /Pride and Prejudice/):
+    #+begin_src python
+      import bz2, collections, lzma, math, sys, zlib
+
+      data = open(sys.argv[1], "rb").read()
+      n = len(data)
+      count = collections.Counter(data)
+      H = -sum(c / n * math.log2(c / n) for c in count.values())
+      print(f"{n} bytes; entropy of single bytes {H:.2f} bits each,"
+            f" so at best {H * n / 8:.0f} bytes as independent symbols")
+      for name, f in (("zlib", zlib.compress), ("bz2", bz2.compress),
+                      ("lzma", lzma.compress)):
+          size = len(f(data))
+          print(f"{name}: {size} bytes ({size / n:.0%}),"
+                f" {8 * size / n:.2f} bits per byte")
+    #+end_src
+    Why can the compressors beat the entropy of single bytes?  Try a
+    file of random bytes (=head -c 100000 /dev/urandom > random.bin=)
+    and a file that is one word repeated many times
+  * *Compression distance.*  Add a function
+    #+begin_src python
+      def ncd(x, y):
+          cx, cy = len(lzma.compress(x)), len(lzma.compress(y))
+          return (len(lzma.compress(x + y)) - min(cx, cy)) / max(cx, cy)
+    #+end_src
+    and compare chapters of the same book with chapters of different
+    books
+  * *Wavelet compression.*  A Daub4 transform in numpy (save as
+    =wavelets.py=):
+    #+begin_src python
+      import numpy as np
+
+      s3 = np.sqrt(3)
+      c = np.array([1 + s3, 3 + s3, 3 - s3, 1 - s3]) / (4 * np.sqrt(2))
+      k = len(c)                # Daub4; for Haar: c = [1, 1] / sqrt(2)
+      g = np.array([(-1) ** j * c[k - 1 - j] for j in range(k)])
+
+      def step(x):              # one level: carrier then differences
+          n = len(x)
+          idx = (2 * np.arange(n // 2)[:, None] + np.arange(k)) % n
+          return np.concatenate([x[idx] @ c, x[idx] @ g])
+
+      def istep(y):             # its inverse (the transpose)
+          n = len(y)
+          idx = (2 * np.arange(n // 2)[:, None] + np.arange(k)) % n
+          x = np.zeros(n)
+          np.add.at(x, idx, y[:n // 2, None] * c + y[n // 2:, None] * g)
+          return x
+
+      def transform(x, levels):
+          y, m = x.copy(), len(x)
+          for _ in range(levels):
+              y[:m] = step(y[:m])
+              m //= 2
+          return y
+
+      def inverse(y, levels):
+          x, m = y.copy(), len(y) >> (levels - 1)
+          for _ in range(levels):
+              x[:m] = istep(x[:m])
+              m *= 2
+          return x
+
+      i = np.arange(1024)
+      x = 50 * np.sin(0.03 * i) * np.exp(-0.0001 * (i - 100) ** 2)
+      y = transform(x, 4)
+      for thresh in (0.1, 1, 10):
+          keep = np.abs(y) >= thresh
+          r = inverse(np.where(keep, y, 0), 4)
+          lost = ((x - r) ** 2).sum() / (x ** 2).sum()
+          print(f"threshold {thresh}: keep {keep.mean():.1%},"
+                f" energy lost {lost:.2e}")
+    #+end_src
+    Check that the inverse undoes the transform:
+    #+begin_example
+      print(np.allclose(inverse(transform(x, 4), 4), x))
+    #+end_example
+    Add noise to =x= and see how well thresholding removes it:
+    #+begin_example
+      x = x + 3 * np.random.default_rng(1).normal(size=1024)
+    #+end_example
+    Then replace the coefficients with Haar's (two neighbours instead of
+    four) and compare how many values each needs:
+    #+begin_example
+      c = np.array([1, 1]) / np.sqrt(2)
+    #+end_example
+
+* Answers
+
+** Huffman by hand
+   * Join F 5 + E 9 = 14, then C 12 + B 13 = 25, then 14 + D 16 = 30,
+     then 25 + 30 = 55, then A 45 + 55 = 100.  Code lengths: A 1 bit;
+     B, C, D 3 bits; E, F 4 bits.  Total
+     $45 + 3(13+12+16) + 4(9+5) = 224$ bits, against $3\times100 = 300$.
+     The entropy bound is 222 bits ($H \approx 2.22$ bits per character)
+
+** Prefix codes
+   * (a) yes; (b) no: 0 is the start of 01; (c) yes (it is wasteful: 11
+     is unused, so 110 could be shortened to 11).  =0101100= reads 0, 10,
+     110, 0: A, B, C, A
+
+** Coding pairs
+   * $H = -0.9\log_2 0.9 - 0.1\log_2 0.1 \approx 0.469$ bits per toss.  A
+     code for single tosses needs 1 bit per toss.  Pairs have
+     probabilities 0.81, 0.09, 0.09, 0.01; Huffman gives HH 1 bit, one of
+     HT and TH 2 bits, the others 3 bits.  The average is
+     $0.81 + 2(0.09) + 3(0.09 + 0.01) = 1.29$ bits per pair, or 0.645 per
+     toss.  Longer blocks get closer to 0.469
+
+** Haar by hand
+   * One level gives
+     \begin{align*}
+       \mathbf{a} &= (10, 22, 16, 2)/\sqrt2 = (5\sqrt2, 11\sqrt2, 8\sqrt2, \sqrt2)\\
+       \mathbf{d} &= (-2, -2, 0, -2)/\sqrt2 = (-\sqrt2, -\sqrt2, 0, -\sqrt2)
+     \end{align*}
+     Energy: $16+36+100+144+64+64+0+4 = 428$, and
+     $2(25+121+64+1) + 2(1+1+0+1) = 422 + 6 = 428$
+   * Second level on $\mathbf{a}$: carrier $(16, 9)$, differences $(-6, 7)$.
+     The transformed signal is
+     \[
+       (16,\; 9,\; -6,\; 7,\; -\sqrt2,\; -\sqrt2,\; 0,\; -\sqrt2)
+     \]
+
+** Straight lines
+   * $d_i = c_3 x_{2i} - c_2 x_{2i+1} + c_1 x_{2i+2} - c_0 x_{2i+3}$.  With
+     $x_{2i+j} = (\alpha + 2i\beta) + j\beta$ this is
+     $(\alpha + 2i\beta)(c_3 - c_2 + c_1 - c_0) + \beta(0c_3 - 1c_2 + 2c_1 - 3c_0) = 0$.
+     (Except where the indices wrap round at the end of the signal,
+     where the line jumps back to its start)
+   * Haar gives $d_i = (x_{2i} - x_{2i+1})/\sqrt2 = -\beta/\sqrt2$: a
+     constant, not zero, so a sloping signal costs Haar a difference for
+     every pair
+
+** Rounding errors
+   * The error vector in the transformed values has at most $n$
+     components, each at most $\delta/2$, so its squared length is at most
+     $n\delta^2/4$.  The inverse transform is orthonormal, a rotation, so
+     it does not change the length of the error vector
+
+** Experiments
+   * On these notes joined into one file (English, with some markup) the
+     single-byte entropy is 4.74 bits, but the compressors reach 2.2 to
+     2.8 bits per byte (28--35% of the size): they exploit context (whole
+     words and phrases recur), which the single-byte entropy ignores.
+     Random bytes do not compress at all (the output is slightly
+     bigger), and a repeated word compresses almost to nothing
+   * The wavelet experiment keeps 9.6%, 3.4% and 1.6% of the values with
+     Daub4, against 25.4%, 10.8% and 2.3% with Haar, and Haar loses more
+     energy at each threshold.  Daub4 needs fewer values because the
+     signal is smooth: over four samples it is nearly a straight line
+   * The compression distance of a piece of text from itself is about
+     0.01; from unrelated data it is close to 1
+
+* COMMENT [[file:dynamic_programming.org][Next]]

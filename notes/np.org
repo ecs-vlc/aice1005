@@ -1,0 +1,349 @@
+#+TITLE: AICE1005: Algorithms and Analysis
+#+SUBTITLE: Subsidiary Notes --- Lecture 23: Know What's Possible
+#+SETUPFILE: setup.org
+
+* Keywords
+  * decision problem, Turing machine, class P, class NP, witness, non-deterministic, Cook--Levin theorem, SAT, 3-SAT, polynomial reduction, NP-complete, NP-hard, vertex cover, worst case, pseudo-polynomial, approximation, exponential time hypothesis
+
+* Main Points
+
+For many problems in this course we found fast algorithms; for others
+(the travelling salesperson, graph colouring) only search.  The theory of
+NP-completeness explains why: thousands of important problems are, in a
+precise sense, equally hard, and no one knows a fast algorithm for any of
+them.  It is also widely misunderstood.  NP-hardness is a statement about
+the /worst/ instances of a problem; many instances are easy, and many hard
+problems are not NP-hard.
+
+** Decision Problems and the Class P
+   * A /decision problem/ has a yes/no answer: "is there a TSP tour
+     shorter than 200 miles?", "can this formula be made true?".  An
+     optimisation problem ("find the shortest tour") can be turned into
+     one by asking whether a solution better than some bound exists
+   * The size $n$ of an instance is the length of its description: the
+     number of cities (and the bits in their distances), or the length of
+     the formula
+   * A decision problem is in *P* if some algorithm answers every
+     instance in time $O(n^a)$ for a fixed $a$.  Examples: shortest paths,
+     minimum spanning trees, linear programming, sorting
+   * The definition is about a /Turing machine/: a tape of symbols, a head
+     that reads and writes one cell at a time and moves left or right, and
+     a finite set of states and rules.  Anything a real computer can do a
+     Turing machine can do, at worst polynomially slower, so the class P
+     is the same whichever reasonable computer we use
+
+     #+ATTR_LATEX: :width 0.6\linewidth
+     #+CAPTION: A Turing machine that adds one to a binary number: in state \textsf{carry} it turns 1s into 0s, moving left, until it can write a 1.
+     [[file:figures/turingMachine.pdf]]
+
+** SAT
+   * Given Boolean variables $X_1,\ldots,X_n$ and clauses, each an "or" of
+     /literals/ ($X_i$ or $\neg X_i$), is there an assignment that makes
+     every clause true?  3-SAT is the same with exactly three literals per
+     clause
+   * Trying every assignment takes $2^n$ steps.  The best known algorithms
+     for 3-SAT are still exponential, about $1.3^n$
+
+** The Class NP
+   * NP stands for /non-deterministic polynomial/, not "non-polynomial".
+     A decision problem is in *NP* if, whenever the answer is "yes", there
+     is a /witness/ (a certificate) of polynomial size that convinces a
+     polynomial-time checker.  For TSP the witness is a tour shorter than
+     the bound; for SAT a satisfying assignment; for graph colouring a
+     colouring
+   * Equivalently, a /non-deterministic/ Turing machine (one that guesses
+     the witness, always correctly if one exists) answers it in polynomial
+     time
+   * Every problem in P is in NP (the checker can ignore the witness and
+     solve the problem): $\mathrm{P}\subseteq\mathrm{NP}$.  Whether
+     $\mathrm{P}=\mathrm{NP}$ is the most famous open question in computer
+     science
+   * Not everything is in NP, as far as anyone knows.  "Is this formula
+     /un/-satisfiable?" has no known short witness: to convince someone,
+     you seem to need to rule out every assignment.  "Can white force a
+     win in chess on an $n\times n$ board?" is provably harder than any
+     problem in P (it is EXPTIME-complete), and is believed not to be in NP
+
+** Cook's Theorem and NP-Completeness
+   * Cook (1971) and, independently, Levin showed that SAT is at least as
+     hard as every problem in NP.  Given any problem in NP and an
+     instance, write down a SAT formula that says "this
+     non-deterministic machine, given this instance, accepts".  Its
+     variables describe the tape and state at each step (a table with
+     polynomially many rows and columns); its clauses say that each row
+     follows from the last by the machine's rules.  The formula is
+     satisfiable exactly when some guess makes the machine say yes, and
+     it has polynomial size
+   * So a polynomial algorithm for SAT would give one for every problem in
+     NP.  A problem in NP with this property is *NP-complete*
+
+** Polynomial Reductions
+   * A /polynomial reduction/ from A to B is an algorithm that turns any
+     instance of A into an instance of B with the same answer, in
+     polynomial time.  Then a fast algorithm for B gives one for A: if
+     $\mathrm{B}\in\mathrm{P}$ then $\mathrm{A}\in\mathrm{P}$.
+     Equivalently, if A is not in P neither is B: B is at least as hard
+     as A
+   * Reductions compose: a polynomial applied to a polynomial is a
+     polynomial.  So to show that a problem B is NP-complete, show that B
+     is in NP and that some known NP-complete problem reduces to it.  Karp
+     (1972) did this for 21 problems; there are now thousands
+   * *SAT to 3-SAT.*  Split a long clause with a chain of new variables:
+     \[
+       X_1 \vee \neg X_3 \vee X_6 \vee \neg X_{10}
+       \;\to\; (X_1 \vee \neg X_3 \vee Z) \wedge (\neg Z \vee X_6 \vee \neg X_{10})
+     \]
+     The two are not equivalent (one has an extra variable), but the new
+     pair can be satisfied exactly when the original clause can: if
+     $X_1$ or $\neg X_3$ is true, set $Z$ false; otherwise set it true.
+     A clause with $k$ literals needs $k-3$ new variables and becomes
+     $k-2$ clauses, so the formula grows only linearly
+
+** Vertex Cover is NP-Complete
+   * A /vertex cover/ of a graph is a set of vertices touching every edge.
+     The decision problem: is there a cover with at most $K$ vertices?
+     It is in NP (the cover is the witness)
+
+     #+ATTR_LATEX: :width 0.5\linewidth
+     #+CAPTION: A minimum vertex cover (red) of the lecture's graph: 9 vertices, and no 8 will do (checked by trying every set).
+     [[file:figures/VertexCover-1.pdf]]
+   * *The reduction.*  Given a 3-SAT formula with $n$ variables and $m$
+     clauses, build a graph:
+     - for each variable, two vertices $x_i$ and $\neg x_i$ joined by an
+       edge;
+     - for each clause, a triangle, with each corner joined to the vertex
+       of the literal it stands for;
+     - and set $K = n + 2m$.
+
+     This takes polynomial time: $2n + 3m$ vertices, $n + 6m$ edges
+   * *Every cover needs at least $K$ vertices.*  Each variable edge needs
+     one of its two ends, and each triangle needs two of its three
+     corners; these $n + m$ groups share no vertices, so at least
+     $n + 2m$ vertices are needed
+   * *Satisfiable $\Rightarrow$ a cover of size $K$.*  Take the vertex of
+     each true literal.  In each clause some literal is true; leave out
+     the triangle corner joined to it (its link is covered by the literal
+     vertex) and take the other two corners.  Every edge is covered
+   * *A cover of size $K$ $\Rightarrow$ satisfiable.*  A cover of size
+     exactly $n + 2m$ takes exactly one end of each variable edge (make
+     that literal true) and exactly two corners of each triangle.  The
+     third corner's link to its literal must be covered from the literal's
+     end, so that literal is true and the clause is satisfied
+   * So the formula is satisfiable exactly when the graph has a cover of
+     size $K$, and vertex cover is NP-complete
+
+     #+ATTR_LATEX: :width 0.9\linewidth
+     #+CAPTION: The lecture's formula.  Making \(x_2\) false leaves clause 2 false, and the cover it suggests misses an edge (red).
+     [[file:figures/vcsat-8.pdf]]
+
+     #+ATTR_LATEX: :width 0.9\linewidth
+     #+CAPTION: Making \(x_2\) true satisfies every clause, and gives a cover of \(n+2m=10\) vertices.
+     [[file:figures/vcsat-10.pdf]]
+
+** NP-Hard
+   * A problem is *NP-hard* if every problem in NP reduces to it: it is at
+     least as hard as the NP-complete problems.  NP-complete problems are
+     the NP-hard problems that are themselves in NP
+   * NP-hard problems need not be decision problems, or in NP at all.
+     Finding the shortest TSP tour is NP-hard (it answers the decision
+     version).  So is the halting problem, which no algorithm solves at
+     all
+
+     #+ATTR_LATEX: :width 0.6\linewidth
+     #+CAPTION: The classes, assuming \(\mathrm{P}\ne\mathrm{NP}\).  Problems such as graph isomorphism and factoring are in NP but are believed to be neither in P nor NP-complete.
+     [[file:figures/npClasses.pdf]]
+
+** What NP-Hardness Means in Practice
+   * *It is about the worst case.*  "TSP is NP-hard" means: unless
+     $\mathrm{P}=\mathrm{NP}$, no polynomial algorithm solves /every/
+     instance.  Any fast algorithm fails, or takes too long, on some
+     instances.  It says nothing about the instances you actually have.
+     Points on a circle are a TSP instance whose answer is obvious
+   * *Typical instances can be easy.*  Random 3-SAT formulas with few
+     clauses per variable are almost always satisfiable and easy; with many
+     they are almost always contradictory, and a solver finds the
+     contradiction quickly.  The hard ones sit near 4.3 clauses per
+     variable, where about half are satisfiable (see the experiment).
+     Modern SAT solvers routinely handle industrial problems with millions
+     of variables
+   * *Large numbers can be the only problem.*  Subset sum (is there a
+     subset of these numbers adding up to $T$?) is NP-complete, yet dynamic
+     programming solves it in $O(nT)$ time.  That is not polynomial,
+     because $T$ is written with only $\log_2 T$ bits, but it is fast
+     unless the numbers are huge: a /pseudo-polynomial/ algorithm
+   * *Approximations.*  Some NP-hard optimisation problems can be
+     approximated as closely as we like in polynomial time (subset sum,
+     knapsack).  For TSP with distances that obey the triangle inequality,
+     Christofides' algorithm (1976) finds a tour at most 1.5 times the
+     optimum.  For others even a rough approximation is NP-hard: for
+     example, general TSP (without the triangle inequality) and finding a
+     largest clique
+   * *Search still works.*  Backtracking, branch and bound and local search
+     (the search lecture) solve many real instances
+
+** Hard Problems that are not NP-Hard
+   * NP-hardness is not the only kind of hardness
+     - *Graph isomorphism* (are two graphs the same up to relabelling?)
+       is in NP, but is not known to be in P or to be NP-complete.  Babai
+       (2015) found an algorithm taking $2^{O((\log n)^c)}$ time:
+       super-polynomial, but far below exponential
+     - *Factoring* ("does $N$ have a factor below $k$?") is believed hard
+       enough for RSA encryption to depend on it, but not to be NP-hard.
+       A factorisation is a witness for both "yes" and "no", so the
+       problem is in NP and co-NP; if it were NP-hard, NP would equal
+       co-NP, which few believe.  A quantum computer could factor in
+       polynomial time (Shor, 1994)
+     - *Polynomial is not always fast.*  An $O(n^3)$ algorithm on a
+       million items takes $10^{18}$ steps
+     - *Harder than NP.*  Generalised chess and Go are provably not in
+       P; the halting problem cannot be solved at all
+
+** How Exponential?
+   * NP-completeness only says "probably not polynomial".  It does not say
+     how much worse.  The /exponential time hypothesis/ (Impagliazzo and
+     Paturi, 2001) says more: that 3-SAT with $n$ variables needs
+     $2^{\delta n}$ time for some $\delta > 0$, so no algorithm runs in
+     /sub-exponential/ time $2^{o(n)}$
+   * In October 2026 OpenAI and Anthropic each released AI-found proofs,
+     formalised in Lean, of a deterministic algorithm for 3-SAT taking
+     about $2^{n\log\log n/\sqrt{\log n}}$ time.  If correct, this refutes
+     the exponential time hypothesis.  It does not touch P versus NP: the
+     time is still super-polynomial, and the reported crossover point,
+     where it beats existing algorithms, is astronomically large
+   * Would it make every problem in NP sub-exponential?  Not by itself.
+     Cook's theorem turns an instance of size $N$ of a problem in NP into a
+     SAT formula with polynomially many variables, say $N^k$.  An algorithm
+     taking $2^{o(n)}$ time on $n = N^k$ variables takes $2^{o(N^k)}$ time,
+     which for $k \ge 2$ need not be sub-exponential in $N$.  Only problems
+     whose reductions to 3-SAT keep the size linear (vertex cover,
+     3-colouring and Hamilton cycle on sparse graphs, among others) would
+     inherit a sub-exponential algorithm.  How the reduction stretches the
+     input matters as much as the algorithm
+
+* Further Reading
+  * M. R. Garey and D. S. Johnson, /Computers and Intractability: A
+    Guide to the Theory of NP-Completeness/ (1979): the classic, with a
+    catalogue of NP-complete problems
+  * M. Sipser, /Introduction to the Theory of Computation/: Turing
+    machines, P, NP and the Cook--Levin theorem, rigorously but readably
+  * S. A. Cook, "The complexity of theorem-proving procedures",
+    /Proceedings of the 3rd ACM Symposium on Theory of Computing/,
+    151--158 (1971); R. M. Karp, "Reducibility among combinatorial
+    problems", in /Complexity of Computer Computations/ (1972)
+  * The Wikipedia article "Exponential time hypothesis": the hypothesis,
+    what follows from it, and the 2026 claims
+
+* Exercises
+
+** In NP or not?
+   * For each problem give a witness that shows it is in NP, or explain
+     why there seems to be none.  (a) Is there a path from $s$ to $t$ of
+     length at most $L$?  (b) Is the number $N$ composite?  (c) Is this
+     formula unsatisfiable?  (d) Does this graph have a Hamilton cycle?
+
+** SAT to 3-SAT
+   * Convert $X_1 \vee X_2 \vee \neg X_3 \vee X_4 \vee \neg X_5$ into
+     clauses of three literals.  How many new variables and clauses does a
+     clause of $k$ literals need?
+
+** Building the graph
+   * For $(x_0 \vee x_1 \vee \neg x_2) \wedge (\neg x_0 \vee \neg x_1 \vee x_2)$,
+     how many vertices and edges does the vertex cover graph have, and what
+     is $K$?  Find a satisfying assignment and the cover it gives
+
+** Composing reductions
+   * A reduction turns an instance of A of size $n$ into an instance of B
+     of size $n^2$ in time $O(n^2)$.  (a) If B can be solved in $O(m^3)$
+     time for size $m$, how fast can A be solved?  (b) If B can be solved
+     in $2^{\sqrt m}$ time, what does that give for A?
+
+** Subset sum
+   * Is there a subset of $\{3, 34, 4, 12, 5, 2\}$ that adds up to 9?
+     Describe the dynamic programming table for subset sum.  Why is
+     $O(nT)$ time not polynomial in the size of the input?
+
+** The easy TSP
+   * Points lie at the corners of a convex polygon.  Explain why going
+     round the polygon is the shortest tour.  (Hint: what can you do with
+     two edges of a tour that cross?)
+
+* Experiments
+  * *Random 3-SAT.*  Download =sat_phase.cc=:
+    #+begin_example
+      g++ -std=c++17 -O2 sat_phase.cc -o sat_phase
+      ./sat_phase 40 100
+      ./sat_phase 60 50
+    #+end_example
+    It builds random formulas with $n$ variables and $m$ clauses and
+    solves them by backtracking with unit propagation (if a clause has one
+    unset literal and the rest are false, that literal must be true).  It
+    prints the fraction satisfiable and the average number of branches
+    for $m/n$ from 2 to 7.  Where are the hardest instances?  How does the
+    peak change as $n$ grows?  Then change the clauses to have 2 literals
+    (2-SAT, which is in P) and the ratios to run from 0.25 to 2, and
+    compare
+
+* Answers
+
+** In NP or not?
+   * (a) The path is a witness; the problem is also in P (shortest
+     paths).  (b) A factor of $N$ is a witness (the problem is in fact in
+     P: Agrawal, Kayal and Saxena, 2002).  (c) No known witness: a
+     satisfying assignment proves satisfiability, but nothing short is
+     known to prove that none exists.  This is the class co-NP.  (d) The
+     cycle is a witness
+
+** SAT to 3-SAT
+   * $(X_1 \vee X_2 \vee Z_1) \wedge (\neg Z_1 \vee \neg X_3 \vee Z_2)
+     \wedge (\neg Z_2 \vee X_4 \vee \neg X_5)$: 2 new variables and 3
+     clauses.  In general $k-3$ new variables and $k-2$ clauses
+
+** Building the graph
+   * $n = 3$, $m = 2$: $2n + 3m = 12$ vertices, $n + 3m + 3m = 15$ edges
+     (variable edges, triangle sides, links), $K = n + 2m = 7$
+   * $x_0$ true and $x_1$ false satisfies both clauses (whatever $x_2$
+     is).  With $x_2$ false, take $x_0$, $\neg x_1$, $\neg x_2$; in the
+     first triangle leave out the corner joined to $x_0$, and in the
+     second the corner joined to $\neg x_1$; take the other two corners
+     of each.  That is $3 + 4 = 7$ vertices
+
+** Composing reductions
+   * (a) $O(n^2 + (n^2)^3) = O(n^6)$: polynomial
+   * (b) $2^{\sqrt{n^2}} = 2^n$: exponential.  B is sub-exponential, but
+     the reduction squares the size, so A gains nothing.  This is why a
+     sub-exponential algorithm for 3-SAT does not automatically help every
+     problem in NP
+
+** Subset sum
+   * Yes: $4 + 5 = 9$ (or $3 + 4 + 2$).  Let $s[i][t]$ be true if some
+     subset of the first $i$ numbers adds up to $t$; then
+     $s[i][t] = s[i-1][t] \vee s[i-1][t - a_i]$.  The table has
+     $(n+1)(T+1)$ entries, each found in constant time
+   * The input describes $T$ with about $\log_2 T$ bits, so $T$ itself is
+     exponential in the size of the input: doubling the number of digits
+     squares $T$
+
+** The easy TSP
+   * If two edges $AB$ and $CD$ of a tour cross, replace them with $AC$
+     and $BD$ (reversing the part of the tour in between).  The two new
+     edges are opposite sides of a quadrilateral whose diagonals were
+     $AB$ and $CD$, and the diagonals are longer, so the tour gets
+     shorter.  An optimal tour therefore has no crossings, and for points
+     in convex position the only tour without crossings goes round the
+     polygon
+
+** Experiments
+   * With 40 variables the satisfiable fraction falls from 0.80 at
+     $m/n = 4$ to 0.44 at 4.5, and the branches peak there (about 240,
+     against 23 at $m/n = 2$ and 72 at 7).  With 60 variables the peak is
+     higher (about 1560) and sharper
+   * For 2-SAT the satisfiable fraction falls around $m/n = 1$ to 1.5
+     (the threshold tends to exactly 1 as $n$ grows), and the solver
+     usually needs few branches.  But not always: with 120 variables at
+     $m/n = 1.25$ a few formulas took thousands of branches.  2-SAT is in
+     P (Aspvall, Plass and Tarjan, 1979, solve it in linear time using
+     strongly connected components), but this simple backtracking solver
+     is not that algorithm.  A problem being easy does not make every
+     algorithm for it fast
+
+* COMMENT [[file:optimisation.org][Next]]
