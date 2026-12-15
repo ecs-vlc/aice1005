@@ -50,7 +50,7 @@
     of the states as nodes of a graph which are linked if there exists
     an action taking us from one state to another\pause
   \item This provides a \emph{state space representation} of the problem
-    (we saw this before when we derived a low bound on sorting)\pause
+    (we saw this before when we derived a lower bound on sorting)\pause
   \end{itemize}
 \end{PauseHighLight}
 
@@ -59,11 +59,13 @@
 %%%%%%%%%%%%%%%%%%%%%%% Next Slide %%%%%%%%%%%%%%%%%%%%%%%
 
 \begin{slide}
-\section{8-Puzzle Example}
+\section[-2]{8-Puzzle Example}
 
 \begin{center}
-  \includegraphics[width=\linewidth]{8puzzle}
+  \includegraphics[width=0.75\linewidth]{eightPuzzleBFS}
 \end{center}
+{\small Breadth first search, positions numbered in the order they are
+  expanded; the goal is 5 moves away}
 \end{slide}
 
 %%%%%%%%%%%%%%%%%%%%%%% Next Slide %%%%%%%%%%%%%%%%%%%%%%%
@@ -73,11 +75,11 @@
 
 \begin{PauseHighLight}
   \begin{itemize}
-  \item The search space typically increase exponentially with the
+  \item The search space typically increases exponentially with the
     problem size\pause
-  \item We can find the quickest solution to the 8-puzzle (and the 15
-    puzzle) using breadth first search, but larger puzzles soon become
-    intractable\pause
+  \item We can find the quickest solution to the 8-puzzle (181\,440
+    reachable positions) using breadth first search, but the 15-puzzle
+    has about $10^{13}$ and needs cleverer search\pause
   \item Nevertheless, a lot of important problems involve very large
     state spaces and we have to find algorithms to explore them\pause
   \end{itemize}
@@ -143,11 +145,10 @@
   \item Implementing backtracking is easily done using recursion\pause
   \item Recall depth-first search is easily implemented using
     recursion\pause
-  \item We just need a recursive function \texttt{next(n, row, sol)}
-    which for a $n$-Queens problem searches new solutions in
-    \texttt{row} given queens in previous rows given in
-    \texttt{sol}\pause
-  \item Run: \texttt{List sol = nextRow(6, 0, new List());}\pause
+  \item We just need a recursive function \texttt{nextRow(n, row, queens)}
+    which for an $n$-Queens problem places a queen in \texttt{row},
+    given the queens already in the earlier rows\pause
+  \item Run: \texttt{vector<int> sol = nextRow(6, 0, \{\});}\pause
   \end{itemize}
 \end{PauseHighLight}
 
@@ -158,7 +159,14 @@
 \begin{slide}
 \section[-1]{Code}
 
-\begin{java}
+\begin{cpp}
+bool legalQueen(int col, int row, const vector<int>& sol) {
+  for (int r=0; r<row; ++r)
+    if (sol[r]==col || sol[r]-row+r==col || sol[r]+row-r==col)
+      return false;           // same column or diagonal
+  return true;
+}$\pause$
+
 vector<int> nextRow(int noRows, int row, vector<int> queens) {
   if (row==noRows) {return queens;}$\pause$
   for (int col=0; col<noRows; ++col) {
@@ -166,21 +174,13 @@ vector<int> nextRow(int noRows, int row, vector<int> queens) {
       queens.push_back(col);
       vector<int> solution = nextRow(noRows, row+1, queens);
       if (!solution.empty())
-	return solution;
+        return solution;
       queens.pop_back();      // backtrack
     }$\pause$
   }
   return {};                  // no solution
 }$\pause$
-bool legalQueen(int col, int row, const vector<int>& sol) {
-  for(int r=0; r<row; ++r) {
-    if (sol[r]==col || sol[r]-row+r==col || sol[r]+row-r==col) {
-      return false;
-    }
-  }
-  return true;
-}$\pause$
-\end{java}
+\end{cpp}
 
 \end{slide}
 
@@ -198,7 +198,7 @@ bool legalQueen(int col, int row, const vector<int>& sol) {
   \item For many graphs it is not too hard
   \end{itemize}
   \begin{center}
-    \includegraphics[width=0.2\linewidth]{hamiltonCircuit}\pause
+    \includegraphics[width=0.25\linewidth]{hamiltonCircuit}\pause
   \end{center}
 \end{PauseHighLight}
 
@@ -250,8 +250,8 @@ bool legalQueen(int col, int row, const vector<int>& sol) {
   \item If we are interested in finding the optimal then we can use the
     cost as a constraint
     \begin{quote}
-      any partial solution has to have a lower cost than the best
-      solution we have found so far\pause
+      a partial solution is worth extending only if a lower bound on the
+      cost of finishing it is below the best solution found so far\pause
     \end{quote}
   \item This allows us to develop a backtracking strategy known as
     branch and bound\pause
@@ -270,7 +270,7 @@ bool legalQueen(int col, int row, const vector<int>& sol) {
   \begin{itemize}
   \item Branch and bound is used on optimisation problems where
     efficient strategies just don't work\pause
-  \item It beats exhaustive enumeration by eliminate many possible
+  \item It beats exhaustive enumeration by eliminating many possible
     solutions without having to enumerate them all\pause
   \item Branch and bound can be slow as the constraints aren't
     necessarily very strong\pause
@@ -418,7 +418,7 @@ bool legalQueen(int col, int row, const vector<int>& sol) {
 \begin{PauseHighLight}
   \begin{itemize}
   \item Branch and bound works for many optimisation problems\pause
-  \item It's drawback is that you often end up still searching an
+  \item Its drawback is that you often end up still searching an
     exponentially large search space even though it might be massively
     faster than exhaustive enumeration\pause
   \item To make it work well requires considerable work\pause
@@ -432,7 +432,7 @@ bool legalQueen(int col, int row, const vector<int>& sol) {
 \end{slide}
 
 %%%%%%%%%%%%%%%%%%%%%%% Next Slide %%%%%%%%%%%%%%%%%%%%%%%
-\Outline % Backtracking
+\Outline % Search in AI
 %%%%%%%%%%%%%%%%%%%%%%% Next Slide %%%%%%%%%%%%%%%%%%%%%%%
 
 \begin{slide}
@@ -441,12 +441,12 @@ bool legalQueen(int col, int row, const vector<int>& sol) {
 \begin{PauseHighLight}
   \begin{itemize}
   \item Search is a big topic in AI\pause
-  \item The algorithms used depends on the information available\pause
+  \item The algorithms used depend on the information available\pause
   \item A classic search scenario is when there is ``heuristic''
     information which provides a hint as to where an optimal solution
     lies\pause
-  \item Algorithms such as $A^*$ exist which will finds the best route
-    given an (admissible) heuristic as efficiently as possible\pause
+  \item Algorithms such as $A^*$ find the best route if the heuristic
+    never overestimates the remaining cost (is \emph{admissible})\pause
   \item You should learn about this next year in AI\pause
   \end{itemize}
 \end{PauseHighLight}
@@ -456,7 +456,7 @@ bool legalQueen(int col, int row, const vector<int>& sol) {
 %%%%%%%%%%%%%%%%%%%%%%% Next Slide %%%%%%%%%%%%%%%%%%%%%%%
 
 \begin{slide}
-\section{Planning and Game Paying}
+\section{Planning and Game Playing}
 
 \begin{PauseHighLight}
   \begin{itemize}
@@ -478,8 +478,76 @@ bool legalQueen(int col, int row, const vector<int>& sol) {
 \section[-2]{Minimax with Alpha-Beta Pruning}
 
 \begin{center}
-  \includegraphics[width=0.8\linewidth]{minimax-illustration}
+  \includegraphics[width=0.75\linewidth]{minimaxAlphaBeta}
 \end{center}
+{\small 1: $\times$ wins, 0: draw.  In the third branch $\circ$'s first
+  reply already holds $\times$ to 1, no better than the 1 $\times$ has
+  in the second branch, so the rest of the branch is pruned}
+\end{slide}
+
+%%%%%%%%%%%%%%%%%%%%%%% Next Slide %%%%%%%%%%%%%%%%%%%%%%%
+
+\begin{slide}
+\section[-1]{Monte Carlo Tree Search}
+
+\begin{PauseHighLight}
+  \begin{itemize}\squeeze
+  \item In games such as Go there are too many moves for minimax, and no
+    good way to score a position\pause
+  \item Monte Carlo tree search scores a position by playing
+    \emph{random} games from it to the end and counting the wins\pause
+  \item It grows the search tree where it looks promising; each
+    iteration
+    \begin{enumerate}\squeeze
+    \item \textbf{select}: walk down the tree, choosing a child at each
+      step
+    \item \textbf{expand}: add one new move
+    \item \textbf{simulate}: play a random game to the end
+    \item \textbf{back-propagate}: update the counts on the path\pause
+    \end{enumerate}
+  \item Finally, play the move that was tried most often\pause
+  \item With neural networks to guide it, MCTS beat the world's best Go
+    players (AlphaGo, 2016)\pause
+  \end{itemize}
+\end{PauseHighLight}
+
+\end{slide}
+
+%%%%%%%%%%%%%%%%%%%%%%% Next Slide %%%%%%%%%%%%%%%%%%%%%%%
+
+\begin{slide}
+\section[-1]{Exploitation versus Exploration}
+
+\begin{PauseHighLight}
+  \begin{itemize}\squeeze
+  \item Which child should we select?  \emph{Exploit} the best win
+    rate so far, or \emph{explore} one tried only a few times, whose win
+    rate is still uncertain?\pause
+  \item Choose the child with the largest \emph{upper confidence bound}
+    \begin{align*}
+      \underbrace{\frac{w}{n}}_{\mbox{mean}} +
+      \underbrace{c\,\sqrt{\frac{\ln N}{n}}}_{\mbox{uncertainty}}
+    \end{align*}
+    with $n$ visits and $w$ wins for the child, $N$ visits to its parent,
+    and $c\approx\sqrt2$\pause
+  \item The second term shrinks as a child is visited more, so every
+    child keeps being tried now and then\pause
+  \end{itemize}
+\end{PauseHighLight}
+
+\end{slide}
+
+%%%%%%%%%%%%%%%%%%%%%%% Next Slide %%%%%%%%%%%%%%%%%%%%%%%
+
+\begin{slide}
+\section[-2]{MCTS in Action}
+\pause\pb\pauselevel{=1}
+
+\begin{center}
+  \multipdf[width=0.64\linewidth]{mcts}\pause
+\end{center}
+{\small $w/n$: $w$ wins in $n$ visits, for the player who moved into the
+  node; purple: upper confidence bounds}
 \end{slide}
 
 
@@ -497,6 +565,8 @@ bool legalQueen(int col, int row, const vector<int>& sol) {
   \item For optimisation problems branch and bound uses backtracking and
     costs of partial solutions as constraints\pause
   \item Widely applicable, but can take too long\pause
+  \item For very large search graphs, such as the game of Go, Monte Carlo
+    tree search is extremely powerful\pause
   \end{itemize}
 \end{PauseHighLight}
 

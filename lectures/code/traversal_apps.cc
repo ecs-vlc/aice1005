@@ -4,6 +4,7 @@
 #include <vector>
 #include <random>
 #include <algorithm>
+#include <queue>
 #include "graph_search.h"
 using namespace std;
 
@@ -95,6 +96,27 @@ struct TopologicalSort: GraphSearch {
   }
 };
 
+// ---- topological sort by Kahn's algorithm --------------------------------
+// Repeatedly take a vertex with no incoming edges.  Returns fewer than n
+// vertices if the graph has a cycle.
+vector<int> kahn(const Graph& g) {
+  vector<int> inDegree(g.size(), 0);
+  for (int v = 0; v < g.size(); ++v)
+    for (int w: g.neighbours(v)) ++inDegree[w];
+  queue<int> ready;
+  for (int v = 0; v < g.size(); ++v)
+    if (inDegree[v] == 0) ready.push(v);
+  vector<int> order;
+  while (!ready.empty()) {
+    int v = ready.front();
+    ready.pop();
+    order.push_back(v);
+    for (int w: g.neighbours(v))
+      if (--inDegree[w] == 0) ready.push(w);
+  }
+  return order;
+}
+
 // ---- brute force, for testing ---------------------------------------------
 int countComponents(const Graph& g, int removed = -1) {
   vector<int> seen(g.size(), 0);
@@ -165,23 +187,17 @@ int main() {
       if (u != v) d.addEdge(u, v);
     }
     TopologicalSort ts(d);
-    // brute force cycle test: Kahn's algorithm
-    vector<int> indeg(n, 0);
-    for (int v = 0; v < n; ++v) for (int w: d.neighbours(v)) ++indeg[w];
-    vector<int> st; int removed = 0;
-    for (int v = 0; v < n; ++v) if (!indeg[v]) st.push_back(v);
-    while (!st.empty()) {
-      int v = st.back(); st.pop_back(); ++removed;
-      for (int w: d.neighbours(v)) if (--indeg[w] == 0) st.push_back(w);
-    }
-    bool dag = removed == n;
+    vector<int> k = kahn(d);
+    bool dag = int(k.size()) == n;    // Kahn and DFS must agree
     if (ts.dag != dag) ++bad;
     if (dag) {
       vector<int> pos(n);
       for (int k = 0; k < n; ++k) pos[ts.order[k]] = k;
+      vector<int> kpos(n);
+      for (int j = 0; j < n; ++j) kpos[k[j]] = j;
       for (int v = 0; v < n; ++v)
         for (int w: d.neighbours(v))
-          if (pos[v] > pos[w]) ++bad;
+          if (pos[v] > pos[w] || kpos[v] > kpos[w]) ++bad;
     }
   }
   cout << bad << " failures in 3000 random graphs" << endl;

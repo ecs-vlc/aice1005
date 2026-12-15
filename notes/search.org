@@ -1,0 +1,280 @@
+#+TITLE: AICE1005: Algorithms and Analysis
+#+SUBTITLE: Subsidiary Notes --- Lecture 19: Know how to Search
+#+SETUPFILE: setup.org
+
+* Keywords
+  * state space, implicit graph, search tree, backtracking, constraint, n-queens, Hamilton cycle, optimisation, branch and bound, lower bound, heuristic, A*, game tree, minimax, alpha-beta pruning
+
+* Main Points
+
+Many problems are searches through a graph that is never written down: its
+vertices are the possible states (positions of a puzzle, partial
+solutions) and its edges the moves between them.  The graph is far too
+big to build, so we generate it as we go, using the depth first and
+breadth first searches of the last lecture.  /Backtracking/ abandons a
+branch as soon as it breaks a constraint; /branch and bound/ abandons it
+as soon as it cannot beat the best solution found so far.  Both can
+still take exponential time, but they often cut the search down
+enormously.
+
+** State Spaces as Implicit Graphs
+   * The states of a problem are the vertices of a graph; an edge joins
+     two states if one move turns one into the other.  We never store the
+     whole graph: from a state we generate its neighbours on demand
+   * The 8-puzzle has $9!/2 = 181\,440$ reachable positions (half the
+     arrangements of the tiles can never be reached, by a parity
+     argument).  Breadth first search finds a shortest solution easily.
+     The 15-puzzle has $16!/2 \approx 10^{13}$ positions: too many to
+     store, and it needs cleverer search
+
+     #+ATTR_LATEX: :width 0.8\linewidth
+     #+CAPTION: Breadth first search of an 8-puzzle, positions numbered in the order they are expanded.  The goal is 5 moves from the start.
+     [[file:figures/eightPuzzleBFS.pdf]]
+   * BFS keeps a whole level of the search in its queue, which grows
+     exponentially with depth.  DFS keeps only the current path, so its
+     memory grows with the depth, but on a graph with cycles it must
+     remember where it has been, or limit its depth, or it may never stop
+
+** Backtracking
+   * Build a solution one decision at a time, depth first.  After each
+     decision check the constraints; if one is already broken, undo the
+     decision and try the next choice (/backtrack/).  Whole subtrees of
+     the search are skipped without being visited
+   * *n-queens.*  Place $n$ queens on an $n\times n$ board so that none
+     attacks another.  Put one queen in each row in turn; a column is
+     legal if no earlier queen shares its column or a diagonal.  Two
+     squares $(r, c)$ and $(r', c')$ share a diagonal when
+     $|c - c'| = |r - r'|$, which is the test in =legalQueen=:
+     #+begin_src C++
+       vector<int> nextRow(int noRows, int row, vector<int> queens) {
+         if (row == noRows) return queens;
+         for (int col = 0; col < noRows; ++col) {
+           if (legalQueen(col, row, queens)) {
+             queens.push_back(col);
+             vector<int> solution = nextRow(noRows, row + 1, queens);
+             if (!solution.empty())
+               return solution;
+             queens.pop_back();              // backtrack
+           }
+         }
+         return {};                          // no solution
+       }
+     #+end_src
+     (An empty vector means "no solution", which is ambiguous for the
+     trivial case $n=0$; harmless here)
+
+     #+ATTR_LATEX: :width 0.5\linewidth
+     #+CAPTION: Backtracking on 4-queens: the search tree until the first solution.
+     [[file:figures/4queens-18.pdf]]
+   * *How much does it save?*  Without any checks there are $8^8 \approx
+     1.7\times10^7$ ways to put one queen in each row of an $8\times8$
+     board.  Backtracking finds the first solution after 114 calls of
+     =nextRow=.  The cost grows exponentially but very irregularly: 103
+     calls for $n=10$, about $1.7\times10^6$ for $n=22$, only
+     $4\times10^5$ for $n=24$, $5.6\times10^7$ for $n=30$ (measured).
+     Whether the search is lucky early matters more than $n$
+   * *Hamilton cycles.*  Extend a path one vertex at a time, never
+     revisiting a vertex; backtrack when stuck.  Hamilton's /icosian
+     game/ (1857) asks for such a cycle on the dodecahedron
+     #+ATTR_LATEX: :width 0.3\linewidth
+     #+CAPTION: A Hamilton cycle on the dodecahedron, found by backtracking.
+     [[file:figures/hamiltonCircuit.pdf]]
+   * Backtracking uses speed rather than insight: a program solving a
+     sudoku this way tries far more possibilities than a person would.
+     Checking more constraints at each step (for sudoku: which digits are
+     still possible in each square) prunes more of the tree, at the cost
+     of more work per step and a longer program
+
+** Branch and Bound
+   * In an /optimisation/ problem (the travelling salesperson, graph
+     colouring) every complete candidate is allowed; we want the best.
+     Branch and bound searches like backtracking, but abandons a partial
+     solution when it cannot possibly beat the best complete solution
+     found so far
+   * For that we need a /lower bound/ on the cost of every completion of
+     a partial solution.  The weaker the bound, the less is pruned
+   * *A lower bound for the TSP.*  Suppose a partial tour starts at city
+     $s$ and has reached city $t$.  The rest of the tour is a path from
+     $t$ through every unvisited city and back to $s$.  A path is a tree,
+     and it connects all of these cities, so it is a spanning tree of
+     them: its length is at least the length of their /minimum spanning
+     tree/.  So
+     $$ \text{length so far} + \text{MST}(\text{unvisited} \cup \{s, t\}) $$
+     is a lower bound, and an MST can be computed quickly (the graph
+     algorithms lecture)
+   * *Other cuts.*
+     * In the Euclidean TSP an optimal tour never crosses itself:
+       replacing two crossing edges by two non-crossing ones (a /2-opt/
+       move) makes the tour shorter, by the triangle inequality.  So any
+       partial tour that crosses itself can be abandoned
+     * A tour and its reverse have the same length, so we can insist, for
+       example, that city 1 is visited before city 2, halving the search
+
+     #+ATTR_LATEX: :width 0.6\linewidth
+     #+CAPTION: A 2-opt move removes a crossing and shortens the tour.
+     [[file:figures/twoopt.pdf]]
+   * *A good starting bound.*  The better the first complete solution,
+     the more is pruned from the start.  A quick heuristic, such as
+     greedily visiting the nearest unvisited city, gives a good first
+     bound
+   * Branch and bound finds the true optimum, but on large problems it
+     can still take exponential time: hours rather than seconds.  Making
+     it fast takes careful work on the bounds
+
+** Search in AI
+   * When there is a /heuristic/, an estimate of the cost still to go,
+     algorithms such as $A^*$ explore the most promising states first.
+     $A^*$ finds a best route if the heuristic never overestimates the
+     remaining cost (it is /admissible/)
+   * *Games.*  In a two-player game the search tree alternates between
+     the players.  /Minimax/: at a node where I move, take the best value
+     of the children for me; where my opponent moves, the worst
+   * /Alpha-beta pruning/ skips subtrees that cannot change the result.
+     If, at a node where my opponent moves, one reply already holds me to
+     less than (or no more than) what I am guaranteed elsewhere, the
+     other replies need not be examined: I will never choose this move.
+     With the best moves tried first, alpha-beta examines roughly the
+     square root of the number of positions minimax would (Knuth and
+     Moore, 1975), so a program can search about twice as deep
+
+     #+ATTR_LATEX: :width 0.7\linewidth
+     #+CAPTION: Minimax on tic-tac-toe (1: \(\times\) wins, 0: draw), with the one branch alpha-beta prunes.
+     [[file:figures/minimaxAlphaBeta.pdf]]
+
+** Monte Carlo Tree Search
+   * In games such as Go there are too many moves for minimax and no good
+     way to score a position.  /Monte Carlo tree search/ (MCTS) scores a
+     position by playing /random/ games from it to the end and counting
+     the wins.  It grows a search tree, but only where it looks
+     promising.  Each iteration has four steps:
+     * *select*: from the root, walk down the tree, at each node choosing
+       a child as below, until reaching a node with an untried move
+     * *expand*: add one new move to the tree
+     * *simulate*: play a random game from the new position to the end
+     * *back-propagate*: add one visit to every node on the path, and one
+       win to the nodes whose move was made by the winner
+   * Each node stores $w/n$: $n$ visits and $w$ wins for the player who
+     made the move into it.  Then at every level the player choosing a
+     child wants a large $w/n$, whichever player that is
+   * *Exploitation versus exploration.*  Always choosing the best win rate
+     so far (exploiting) can lock on to a move that was merely lucky in
+     its first few random games; choosing at random (exploring) wastes
+     effort on bad moves.  MCTS chooses the child with the largest /upper
+     confidence bound/
+     $$ \frac{w}{n} + c\sqrt{\frac{\ln N}{n}}, $$
+     where $N$ counts the visits to the parent and usually
+     $c \approx \sqrt2$.  The first term is the mean; the second is
+     large when $n$ is small and plays the part of the uncertainty in the
+     mean.  It shrinks as a child is visited more, but the slowly growing
+     $\ln N$ means no child is ever abandoned for good.  (This rule is
+     called UCT, Kocsis and Szepesv\'ari, 2006)
+   * After the search, play the move from the root that was visited most
+   * With neural networks to suggest moves and judge positions, MCTS
+     beat the world's best Go players (AlphaGo, 2016)
+
+     #+ATTR_LATEX: :width 0.55\linewidth
+     #+CAPTION: Selection in MCTS: the upper confidence bounds (purple) of the root's children.  The move tried once, and lost, has the lowest mean but the largest bound, so it is explored.
+     [[file:figures/mcts-1.pdf]]
+
+* Further Reading
+  * S. S. Skiena, /The Algorithm Design Manual/ (2nd edition, 2008),
+    Chapter 7: combinatorial search and heuristic methods, with
+    backtracking and pruning
+  * S. Russell and P. Norvig, /Artificial Intelligence: A Modern
+    Approach/: the chapters on search, $A^*$ and game playing
+  * D. E. Knuth and R. W. Moore, "An analysis of alpha-beta pruning",
+    /Artificial Intelligence/ *6*, 293--326 (1975)
+
+* Exercises
+
+** 4-queens by hand
+   * Trace =nextRow(4, 0, {})=.  Which placements are tried before the
+     first solution, and what is it?
+
+** All the solutions
+   * Change =nextRow= to count every solution instead of stopping at the
+     first.  How many solutions has the 8-queens problem?
+
+** Why MST?
+   * In the TSP bound, why can we not use the MST of /all/ the cities
+     instead?  Would it still be a lower bound?  Would it be a good one?
+
+** Alpha-beta by hand
+   * A game tree has a root where you choose (max) between two moves A
+     and B; at each your opponent chooses (min) between two replies.  The
+     outcomes, left to right, are A: 3, 5 and B: 2, 9.  Find the minimax
+     value of the root.  Searching left to right, which outcome is never
+     examined by alpha-beta?
+
+** Upper confidence bounds
+   * In the figure the root has been visited $N = 6$ times and its
+     children have $w/n$ = 1/2, 1/3 and 0/1.  With $c = \sqrt2$, compute
+     the three upper confidence bounds.  Which child is selected, and is
+     it the one with the best win rate?
+
+** Depth first on a puzzle
+   * Why can plain depth first search fail to finish on the 8-puzzle,
+     even though the puzzle has only 181 440 positions?  Give two ways to
+     fix it
+
+* Experiments
+  * *n-queens.*  Download =nqueens.cc=:
+    #+begin_example
+      g++ -std=c++17 -O2 nqueens.cc -o nqueens
+      ./nqueens 8
+    #+end_example
+    It prints a solution.  Add a counter of calls to =nextRow= and run it
+    for $n = 4, 6, \ldots, 30$.  Plot the counts on a logarithmic scale.
+    Is the growth smooth?
+
+* Answers
+
+** 4-queens by hand
+   * Row 0: column 0.  Row 1: columns 0, 1 attacked, so column 2.
+     Row 2: no legal column, so backtrack; row 1 column 3.  Row 2:
+     column 1.  Row 3: no legal column; backtrack through rows 2 and 1
+     (no more choices), so row 0 moves to column 1.  Then row 1: column 3;
+     row 2: column 0; row 3: column 2.  The solution is $(1, 3, 0, 2)$:
+     queens in columns 1, 3, 0, 2 of rows 0 to 3
+
+** All the solutions
+   * Keep going after reaching =row == noRows=: add 1 to a count and
+     return, and do not stop at the first solution found.  The 8-queens
+     problem has 92 solutions (checked by computer)
+
+** Why MST?
+   * The MST of all the cities is a lower bound on the length of a whole
+     tour, but it says nothing about how the partial tour already chosen
+     constrains the rest: it ignores the length so far, and adding it
+     would count some cities twice.  The bound must be on the /remaining/
+     part: a path through the unvisited cities between $t$ and $s$
+
+** Alpha-beta by hand
+   * A is worth $\min(3, 5) = 3$, B is worth $\min(2, 9) = 2$, the root
+     $\max(3, 2) = 3$.  After A you are guaranteed 3.  B's first reply is
+     2, so B is worth at most 2, less than 3: B's second reply (9) is
+     never examined
+
+** Upper confidence bounds
+   * $\ln 6 \approx 1.792$.  Child 1:
+     $0.5 + \sqrt2\sqrt{1.792/2} \approx 1.84$; child 2:
+     $0.333 + \sqrt2\sqrt{1.792/3} \approx 1.43$; child 3:
+     $0 + \sqrt2\sqrt{1.792} \approx 1.89$.  Child 3 is selected
+     although its win rate (0) is the worst: it has been tried only once,
+     so its mean is the least certain
+
+** Depth first on a puzzle
+   * Moves can be undone, so the graph has cycles, and DFS can wander
+     back and forth for ever, or go down a path of thousands of moves
+     before finding a short solution.  Fixes: remember the positions
+     already visited (a set), or limit the depth (and, to find a shortest
+     solution, increase the limit step by step: /iterative deepening/)
+
+** Experiments
+   * Measured on the 2026 laptop: 9, 32, 114, 103, 262, 1900, 10 053,
+     41 300, 199 636, 1 737 189, 411 609, 397 700, 3 006 299 and
+     56 429 620 calls for $n = 4, 6, \ldots, 30$.  The trend is
+     exponential but very bumpy: for some $n$ an early choice happens to
+     lead quickly to a solution
+
+* COMMENT [[file:graph_algorithms.org][Next]]

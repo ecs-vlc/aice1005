@@ -1,0 +1,284 @@
+#+TITLE: AICE1005: Algorithms and Analysis
+#+SUBTITLE: Subsidiary Notes --- Lecture 20: Know Your Graph Algorithms
+#+SETUPFILE: setup.org
+
+* Keywords
+  * greedy algorithm, minimum spanning tree, cut property, Prim's algorithm, Kruskal's algorithm, union-find, shortest path, Dijkstra's algorithm, negative weights, Bellman-Ford, priority queue
+
+* Main Points
+
+This lecture is about /greedy/ algorithms on weighted graphs: algorithms
+that build a solution one piece at a time, always taking the piece that
+looks best now and never going back.  Greedy algorithms are usually
+fast and usually wrong.  For minimum spanning trees and shortest paths
+they are fast and /right/, and the interesting question is why.
+
+** Efficient and Hard
+   * An algorithm is /efficient/ if its time grows at most polynomially,
+     $O(n^a)$ for some fixed $a$.  A problem is /hard/ if no efficient
+     algorithm is known.  Every algorithm in this lecture is efficient:
+     roughly $|\mathcal{E}|\log|\mathcal{V}|$
+
+** Minimum Spanning Trees
+   * A /spanning tree/ of a connected graph is a tree that includes every
+     vertex.  A /minimum spanning tree/ (MST) is one whose edges have the
+     least total weight: the cheapest way to connect everything (cables
+     between cities, pipes between buildings)
+
+     #+ATTR_LATEX: :width 0.6\linewidth
+     #+CAPTION: The lecture's graph and its minimum spanning tree (total weight 366).
+     [[file:figures/mstGraph-1.pdf]]
+   * If all the weights are different the MST is unique.  With ties there
+     may be several, all with the same total weight
+
+** The Cut Property
+   * Both MST algorithms rest on one fact.  Split the vertices into two
+     non-empty groups (a /cut/).  Then a lightest edge crossing the cut
+     belongs to some minimum spanning tree
+   * *Proof (an exchange argument).*  Take any MST $M$, and let $e$ be a
+     lightest crossing edge.  If $e$ is in $M$ we are done.  Otherwise
+     adding $e$ to $M$ makes a cycle.  The cycle crosses the cut along
+     $e$, so it must cross back along another edge $f$ of $M$.  Since
+     $e$ is a lightest crossing edge, $w(e) \le w(f)$.  Removing $f$
+     breaks the cycle and leaves a spanning tree of weight
+     $w(M) - w(f) + w(e) \le w(M)$.  So it is also a minimum spanning
+     tree, and it contains $e$
+
+     #+ATTR_LATEX: :width 0.42\linewidth
+     #+CAPTION: Before the exchange: \(M\) (blue and red) does not contain \(e\) (green, weight 33).
+     [[file:figures/prim_proof2.pdf]]
+
+     #+ATTR_LATEX: :width 0.42\linewidth
+     #+CAPTION: After: \(f\) (weight 39) is swapped for \(e\), giving a lighter spanning tree.
+     [[file:figures/prim_proof3.pdf]]
+   * The lecture proves Prim's algorithm correct by induction: each tree
+     $T_i$ it builds is part of some MST.  The inductive step is the cut
+     property, with the cut between $T_i$ and the rest of the graph.
+     Note the words "some MST": when weights tie, $T_{i+1}$ may be part
+     of a different MST from $T_i$, so a proof by contradiction ("assume
+     the edge is not in /the/ MST") is not quite right
+
+** Prim's Algorithm
+   * Start from any vertex and grow one tree: repeatedly add the lightest
+     edge joining the tree to a vertex outside it.  By the cut property
+     (cut: tree against the rest) every edge added belongs to some MST
+     containing the tree so far
+   * The lecture's version keeps candidate edges in a priority queue,
+     keyed by weight.  When a vertex joins the tree its edges to outside
+     vertices are added.  An edge that comes out of the queue leading to
+     a vertex already in the tree is out of date and is simply skipped
+     ("lazy deletion"); this is the =do ... until= loop
+   * *Cost.*  Over the whole run each edge is looked at twice (once from
+     each end) and added to the queue at most once from each end, so
+     there are $O(|\mathcal{E}|)$ queue operations of
+     $O(\log|\mathcal{E}|) = O(\log|\mathcal{V}|)$ each:
+     $O(|\mathcal{E}|\log|\mathcal{V}|)$.  (For a dense graph an array
+     of distances scanned for the minimum gives $O(|\mathcal{V}|^2)$,
+     which is better when $|\mathcal{E}|$ is close to $|\mathcal{V}|^2$)
+   * Usually credited to Prim (1957), it was published by Jarník in 1930
+     and rediscovered by Dijkstra in 1959
+
+** Kruskal's Algorithm
+   * Take the edges in increasing order of weight, and accept each one
+     unless it would close a cycle.  Stop after $|\mathcal{V}|-1$ edges
+   * An accepted edge joins two separate subtrees, and is the lightest
+     edge crossing the cut between one of them and the rest (any lighter
+     crossing edge would have been considered earlier and accepted).  So
+     the cut property again says it belongs to some MST
+
+     #+ATTR_LATEX: :width 0.6\linewidth
+     #+CAPTION: Kruskal's algorithm at the end: accepted edges red, rejected edges dashed.
+     [[file:figures/kruskalSteps-14.pdf]]
+   * "Would it close a cycle?" means "are both ends already in the same
+     subtree?", which is exactly the union-find problem of the set
+     algorithms lecture: =unite(u, v)= joins the two subtrees and says
+     whether they were separate.  With union-find costing almost $O(1)$
+     per edge, sorting the edges dominates:
+     $O(|\mathcal{E}|\log|\mathcal{E}|) = O(|\mathcal{E}|\log|\mathcal{V}|)$
+   * Kruskal published it in 1956.  Prim's algorithm suits dense graphs,
+     Kruskal's sparse ones; both give a minimum spanning tree
+   * You will implement both in the labs
+
+** Shortest Paths: Dijkstra's Algorithm
+   * Given a source vertex, find the shortest path to every other vertex.
+     The shortest paths form a /shortest-path tree/ rooted at the source.
+     It is a spanning tree, but usually not a minimum one: for the
+     lecture's graph from vertex 0 the shortest-path tree weighs 510,
+     the MST 366
+   * Dijkstra's algorithm (1959) grows the tree like Prim's, but the key
+     of a vertex is its distance /from the source/, $d_u + w(u,v)$,
+     rather than the weight of the single edge $w(u,v)$.  It repeatedly
+     settles the unsettled vertex nearest the source
+
+     #+ATTR_LATEX: :width 0.6\linewidth
+     #+CAPTION: Dijkstra from vertex 0: the shortest-path tree, with each vertex's distance in green.
+     [[file:figures/dijkstraSteps-9.pdf]]
+   * *Why it is correct.*  Suppose all settled vertices have their true
+     distances, and $v$ is the unsettled vertex with the smallest
+     tentative distance $d_v$.  Any other path from the source to $v$
+     leaves the settled set at some edge into an unsettled vertex $u$;
+     the path to $u$ is already at least $d_u \ge d_v$ long, and the rest
+     of the path cannot be negative.  So no path beats $d_v$, and $v$
+     can be settled
+   * *Negative weights break it,* because "the rest of the path cannot be
+     negative" fails.  In the directed graph $0\to1$ (1), $0\to2$ (2),
+     $2\to1$ ($-2$), $1\to3$ (1), Dijkstra settles 1 at distance 1 and
+     passes that on to 3 (distance 2) before discovering the cheaper way
+     to 1 through 2: the true distance to 3 is 1.  =dijkstra.cc= shows
+     this.  The /Bellman--Ford/ algorithm handles negative weights (as
+     long as no cycle has negative total weight) in
+     $O(|\mathcal{V}|\,|\mathcal{E}|)$ time
+   * *Cost.*  The same as Prim's, $O(|\mathcal{E}|\log|\mathcal{V}|)$
+     with a binary heap and lazy deletion
+   * *Relations.*  With every weight 1, Dijkstra settles the vertices
+     level by level, in order of distance, just as BFS does: BFS is the
+     unweighted special case, with a plain queue doing the priority
+     queue's job.  The distances satisfy
+     $d_v = \min_u (d_u + w(u, v))$, a recurrence that the dynamic
+     programming lecture uses to see Dijkstra in another way
+   * *In C++* (=dijkstra.cc=), the priority queue holds (distance,
+     vertex) pairs, smallest first:
+     #+begin_src C++
+       ShortestPaths dijkstra(const Graph& g, int source) {
+         int n = g.size();
+         ShortestPaths sp{vector<long>(n, INF), vector<int>(n, -1)};
+         vector<bool> done(n, false);
+         using Entry = pair<long, int>;         // (distance, vertex)
+         priority_queue<Entry, vector<Entry>, greater<Entry>> pq;
+         sp.dist[source] = 0;
+         pq.push({0, source});
+         while (!pq.empty()) {
+           auto [d, node] = pq.top();
+           pq.pop();
+           if (done[node]) continue;            // a stale entry
+           done[node] = true;
+           for (const Edge& e: g[node])
+             if (d + e.weight < sp.dist[e.to]) {
+               sp.dist[e.to] = d + e.weight;
+               sp.parent[e.to] = node;
+               pq.push({sp.dist[e.to], e.to});
+             }
+         }
+         return sp;
+       }
+     #+end_src
+     =greater<Entry>= turns the STL's max-heap into a min-heap, as in the
+     heaps lecture.  The program checks it against Bellman--Ford on 2000
+     random graphs
+
+** Greedy Algorithms in General
+   * Greedy algorithms make the choice that looks best now and never
+     revisit it.  For most problems (the travelling salesperson, graph
+     colouring) that gives answers that are good but not optimal
+   * For spanning trees it is always optimal.  The general reason is a
+     structure called a /matroid/, which is beyond this course; the cut
+     property is the special case we need.  Dijkstra's algorithm and
+     Huffman coding (a later lecture) are optimal for reasons of their
+     own
+
+* Further Reading
+  * R. Sedgewick and K. Wayne, /Algorithms/ (4th edition, 2011),
+    Sections 4.3 (minimum spanning trees) and 4.4 (shortest paths)
+  * T. H. Cormen, C. E. Leiserson, R. L. Rivest and C. Stein,
+    /Introduction to Algorithms/: the chapters on minimum spanning trees
+    and single-source shortest paths (including Bellman--Ford, and the
+    proof of Dijkstra's algorithm)
+  * E. W. Dijkstra, "A note on two problems in connexion with graphs",
+    /Numerische Mathematik/ *1*, 269--271 (1959): both the MST and
+    shortest-path algorithms, in three pages
+
+* Exercises
+
+** By hand
+   * A graph has vertices A, B, C, D, E and edges A--B (4), A--C (1),
+     C--B (2), B--D (1), C--D (5), D--E (3).  (a) Run Kruskal's algorithm:
+     which edges are accepted, in which order, and which rejected?
+     (b) Run Prim's algorithm from A.  (c) Run Dijkstra's algorithm from A:
+     give the order in which vertices are settled and their distances
+
+** Spanning tree or shortest paths?
+   * A triangle has vertices $s$, $a$, $b$ and edges \(s\)--\(a\) (2),
+     \(s\)--\(b\) (2), \(a\)--\(b\) (1).  Find its minimum spanning tree and its
+     shortest-path tree from $s$.  Is the path from $s$ to $b$ in the MST
+     a shortest path?
+
+** Unique trees
+   * Use the cut property to show that if all edge weights are different
+     then the minimum spanning tree is unique
+
+** Maximum spanning tree
+   * How would you find a spanning tree of /maximum/ total weight with
+     an MST algorithm?
+
+** Fixing negative weights?
+   * Someone suggests handling negative weights by adding a large constant
+     to every weight so that all become non-negative, then running
+     Dijkstra.  Show with a small example that this can give the wrong
+     shortest path
+
+** Stopping early
+   * If we only want the shortest path to one target $t$, when can
+     Dijkstra's algorithm stop?  Change =dijkstra.cc= to do so
+
+* Experiments
+  * *Dijkstra.*  Download =dijkstra.cc=:
+    #+begin_example
+      g++ -std=c++17 -O2 dijkstra.cc -o dijkstra
+      ./dijkstra
+    #+end_example
+    It tests Dijkstra against Bellman--Ford on 2000 random graphs, then
+    runs it on the graph with a negative edge.  Count how many stale
+    entries come out of the priority queue (the =continue= line) on a
+    large random graph, compared with the number of vertices
+
+* Answers
+
+** By hand
+   * (a) In order of weight: A--C (1) accept, B--D (1) accept, C--B (2)
+     accept, D--E (3) accept; now 4 edges join 5 vertices, so stop.  (Had
+     we continued, A--B (4) and C--D (5) would both be rejected.)  Total
+     weight 7
+   * (b) From A: A--C (1), then C--B (2), then B--D (1), then D--E (3):
+     the same tree
+   * (c) Settled in the order A (0), C (1), B (3, through C), D (4,
+     through B), E (7).  B's tentative distance starts at 4 (the direct
+     edge) and drops to 3 when C is settled; D's starts at 6 (through C)
+     and drops to 4
+
+** Spanning tree or shortest paths?
+   * The MST is \(a\)--\(b\) (1) plus one of the edges of weight 2, say
+     \(s\)--\(a\): total weight 3.  The shortest-path tree from $s$ is
+     \(s\)--\(a\) and \(s\)--\(b\): total weight 4, but each distance is 2.  In
+     the MST the path from $s$ to $b$ is $s, a, b$, of length 3, not the
+     shortest
+
+** Unique trees
+   * Suppose $M_1 \ne M_2$ are both MSTs and let $e$ be the lightest edge
+     in one but not the other, say in $M_1$.  Adding $e$ to $M_2$ makes a
+     cycle containing an edge $f$ not in $M_1$ (otherwise $M_1$ would
+     contain a cycle).  By the choice of $e$, and since weights differ,
+     $w(e) < w(f)$, so $M_2 + e - f$ is lighter than $M_2$: impossible
+
+** Maximum spanning tree
+   * Negate every weight (or sort in decreasing order in Kruskal's
+     algorithm).  Both MST algorithms work with negative weights:
+     only the order of the weights matters
+
+** Fixing negative weights?
+   * Take $s\to t$ (1), $s\to a$ (2), $a\to t$ ($-2$): the shortest path
+     to $t$ is $s, a, t$ with length 0.  Add 2 to every weight: $s\to t$
+     (3), $s\to a$ (4), $a\to t$ (0), and now the direct edge (3) beats
+     $s, a, t$ (4).  Adding a constant penalises paths with more edges, so
+     it changes which path is shortest
+
+** Stopping early
+   * As soon as $t$ is settled (taken out of the queue for the first
+     time): its distance is then final.  Add
+     ~if (node == target) break;~ after ~done[node] = true;~
+
+** Experiments
+   * Each stale entry is an out-of-date distance for a vertex that was
+     later found closer.  There are at most $|\mathcal{E}|$ of them, and
+     usually far fewer
+
+* COMMENT [[file:dynamic_programming.org][Next]]

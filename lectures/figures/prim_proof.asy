@@ -87,7 +87,13 @@ void show() {
   for(int i=0; i<node.length; ++i) {
     dot(node[i], linewidth(5));
   }
-  shipout(fn);
+  // an opaque white background the size of the picture, so that the
+  // overlaid frames don't show through each other in the handout
+  picture bg;
+  size(bg, 400, 0);
+  fill(bg, box((0, 0), (120, 80)), white);
+  add(bg, currentpicture);
+  shipout(fn, bg);
   ++nopic;
 }
 
@@ -129,3 +135,5 @@ edge[5].draw(blue+linewidth(3));
 edge[15].draw(blue+linewidth(3));
 
 show();
+
+erase();

@@ -70,7 +70,7 @@
 
 \begin{PauseHighLight}
   \begin{itemize}
-  \item Consider the problem of find a minimum cost path from point
+  \item Consider the problem of finding a minimum cost path from point
     (0,0) to (8,0) on the lattice\pause
     \begin{center}\color{TextColor}
       \includegraphics[height=8cm]{lattice_prob.mps}
@@ -134,7 +134,7 @@
 
 \begin{PauseHighLight}
   \begin{itemize}
-  \item Suppose we know the optimal costs for all the edge in column
+  \item Suppose we know the optimal costs for all the sites in column
     $i$\pause
   \item Our task is to find the optimal cost at column $i+1$\pause
   \item If we consider the sites in the lattice then the optimal cost
@@ -191,7 +191,7 @@
   \begin{itemize}
   \item In our dynamic programming solution we had to compute the cost
     $c_{(i,j)}$ at each lattice point\pause
-  \item There were $(\frac{n+1}{2})^2$ lattice point\pause
+  \item There were $(\frac{n}{2}+1)^2$ lattice points\pause
   \item It took constant time to compute each cost so the total time to
     perform the forward algorithm was $\Theta(n^2)$\pause
   \item The time complexity of the backward algorithm was
@@ -216,7 +216,7 @@
     \begin{itemize}
     \item String matching algorithms
     \item Shape matching in images
-    \item Dynamical time-warping in speech
+    \item Dynamic time warping in speech
     \item Hidden Markov Models in machine learning\pause
     \end{itemize}
   \item Unlike greedy algorithms the idea is readily extended to many
@@ -242,9 +242,11 @@
     roughly the same length\pause
   \item This is a global optimisation task
     \begin{quote}
-      \textit{minimise the total number of spaces left at the end of
-        each line}\pause
+      \textit{minimise the sum of the squares of the spaces left at the
+        end of each line (except the last)}\pause
     \end{quote}
+  \item Squaring makes one big gap cost more than several small
+    ones\pause
   \end{itemize}
 \end{PauseHighLight}
 
@@ -257,8 +259,8 @@
 
 \pb
 \begin{itemize} \small
-\item I have a dream that one day this nation will rise up and live out
-  the\ldots \pause
+\item It is a truth universally acknowledged, that a single man in
+  possession of a good fortune\ldots\ (Austen, 1813) \pause
 \end{itemize}
 \begin{center}
   \multipdf[width=\linewidth]{lineBreak}\pause
@@ -268,7 +270,22 @@
 %%%%%%%%%%%%%%%%%%%%%%% Next Slide %%%%%%%%%%%%%%%%%%%%%%%
 
 \begin{slide}
-\section{Real Word Breaking}
+\section[-1]{Greedy versus Dynamic Programming}
+
+\begin{center}
+  \includegraphics[width=0.95\linewidth]{lineBreakCompare}
+\end{center}
+\begin{itemize}
+\item Filling each line in turn leaves a gap of 11 spaces before
+  \texttt{neighbourhood,}\pause
+\item Dynamic programming spreads the space out: 40\% of the cost\pause
+\end{itemize}
+\end{slide}
+
+%%%%%%%%%%%%%%%%%%%%%%% Next Slide %%%%%%%%%%%%%%%%%%%%%%%
+
+\begin{slide}
+\section{Line Breaking in Practice}
 
 \begin{PauseHighLight}
   \begin{itemize}
@@ -276,7 +293,7 @@
     gaps at the end of lines, etc.\pause
   \item These all affect the way you would assign costs\pause
   \item Dynamic programming is used in \LaTeX\ to produce nice line
-    breaks\pause
+    breaks (Knuth and Plass, 1981)\pause
   \item A similar algorithm is used to produce nice page breaks\pause
   \end{itemize}
 \end{PauseHighLight}
@@ -326,10 +343,10 @@
 
 \begin{PauseHighLight}
   \begin{itemize}
-  \item We saw earlier Dijkstra's algorithm for find the minimum distance
-    between a source and destination node\pause
+  \item We saw earlier Dijkstra's algorithm for finding the minimum
+    distance between a source and destination node\pause
   \item We grouped this with the greedy algorithms as we choose the next
-    node to add to the minimum-distance spanning tree to be the closest
+    node to add to the shortest-path tree to be the closest
     node to the source we could access\pause
   \item However, we should perhaps more rightly identify it as using a
     dynamic programming strategy as we are building up the cost of
@@ -355,64 +372,32 @@
 %%%%%%%%%%%%%%%%%%%%%%% Next Slide %%%%%%%%%%%%%%%%%%%%%%%
 
 \begin{slide}
-\section[-2]{Uses of Dynamic Programming}
+\section[-1]{Uses of Dynamic Programming}
 
 \begin{PauseHighLight}
-  \begin{itemize}\small\squeeze
-  \item Recurrent solutions to lattice models for protein-DNA binding
-  \item Backward induction as a solution method for finite-horizon
-    discrete-time dynamic optimisation problems 
-  \item Method of undetermined coefficients can be used to solve the
-    Bellman equation in infinite-horizon, discrete-time, discounted,
-    time-invariant dynamic optimisation problems 
-  \item Many string algorithms including longest common subsequence,
-    longest increasing subsequence, longest common substring,
-    Levenshtein distance (edit distance) 
-  \item Many algorithmic problems on graphs can be solved efficiently
-    for graphs of bounded treewidth or bounded clique-width by using
-    dynamic programming on a tree decomposition of the graph. 
-  \item The Cocke–Younger–Kasami (CYK) algorithm which determines
-    whether and how a given string can be generated by a given
-    context-free grammar 
-  \item Knuth's word wrapping algorithm that minimises raggedness when
-    word wrapping text 
-  \item The use of transposition tables and refutation tables in
-    computer chess 
-  \item The Viterbi algorithm (used for hidden Markov models)
-  \item The Earley algorithm (a type of chart parser)
-  \item The Needleman–Wunsch and other algorithms used in
-    bioinformatics, including sequence alignment, structural alignment,
-    RNA structure prediction 
-  \item Floyd's all-pairs shortest path algorithm
-  \item Optimising the order for chain matrix multiplication
-  \item Pseudo-polynomial time algorithms for the subset sum and
-    knapsack and partition problems 
-  \item The dynamic time warping algorithm for computing the global
-    distance between two time series 
-  \item The Selinger (a.k.a. System R) algorithm for relational database
-    query optimisation 
-  \item De Boor algorithm for evaluating B-spline curves
-  \item Duckworth–Lewis method for resolving the problem when games of
-    cricket are interrupted 
-  \item The value iteration method for solving Markov decision processes
-  \item Some graphic image edge following selection methods such as the
-    "magnet" selection tool in Photoshop 
-  \item Some methods for solving interval scheduling problems
-  \item Some methods for solving word wrap problems
-  \item Some methods for solving the travelling salesman problem, either
-    exactly (in exponential time) or approximately (e.g. via the bitonic
-    tour) 
-  \item Recursive least squares method
-  \item Beat tracking in music information retrieval
-  \item Adaptive-critic training strategy for artificial neural networks
-  \item Stereo algorithms for solving the correspondence problem used in
-    stereo vision 
-  \item Seam carving (content aware image resizing)
-  \item The Bellman–Ford algorithm for finding the shortest distance in
-    a graph 
-  \item Some approximate solution methods for the linear search problem
-  \item Kadane's algorithm for the maximum subarray problem
+  \begin{minipage}[t]{0.49\linewidth}
+  \begin{itemize}\small\squeeze\raggedright
+  \item Edit distance, longest common subsequence (\texttt{diff})
+  \item Aligning DNA and protein sequences (Needleman--Wunsch)
+  \item The Viterbi algorithm for hidden Markov models (speech
+    recognition, decoding)
+  \item Dynamic time warping (matching time series)
+  \item Parsing a context-free grammar (CYK)
+  \item Shortest paths: Bellman--Ford, Floyd--Warshall
+  \item The knapsack problem (for integer weights)
   \end{itemize}
+  \end{minipage}\hfill
+  \begin{minipage}[t]{0.49\linewidth}
+  \begin{itemize}\small\squeeze\raggedright
+  \item The best order to multiply a chain of matrices
+  \item Line and page breaking in \TeX
+  \item Seam carving (content-aware image resizing)
+  \item Stereo vision (matching the two images)
+  \item Planning in a database query optimiser
+  \item Value iteration in reinforcement learning (the Bellman equation)
+  \item The maximum subarray problem (Kadane)
+  \end{itemize}
+  \end{minipage}\pause
 \end{PauseHighLight}
 
 \end{slide}
@@ -434,7 +419,9 @@
   \item We need this to build up a list of optimum cost of partial
     solutions---these have to depend on the cost of previous partial
     solutions\pause
-  \item Sometime no natural ordering exists\pause
+  \item Sometimes no natural ordering exists\pause
+  \item And the number of different partial solutions must not be too
+    large\pause
   \end{itemize}
 \end{PauseHighLight}
 
@@ -446,20 +433,16 @@
 \section[-2]{Travelling Salesman Problem}
 
 \pb
-\begin{itemize}
-\item For TSP we can find a dynamic programming solution by
-  considering optimal sub-tours (paths) involving sets of $k$
-  cities\pauseh
-\item If we know the optimal sub-tour through all sets of cities of
-  size $k$ (starting and finishing at each possible pair in the set)
-  then we can quickly compute the optimal sub-tour between set of size
-  $k+1$\pauseh
-  \begin{center}
-    \multipdf[height=8cm]{tsp_dp}\pause  
-  \end{center}
+\begin{itemize}\squeeze
+\item Partial solution: the best path from city 0 through a set $S$ of
+  cities, ending at city $j$\pauseh
+\item Knowing these for every set of size $k$ and every last city, we
+  get those for sets of size $k+1$: try every possible last-but-one
+  city\pauseh
 \end{itemize}
-
-
+\begin{center}\pauselevel{=2}
+  \multipdf[width=0.9\linewidth]{heldKarp}\pause
+\end{center}
 \end{slide}
 
 %%%%%%%%%%%%%%%%%%%%%%% Next Slide %%%%%%%%%%%%%%%%%%%%%%%
@@ -475,9 +458,12 @@
     \begin{align*}
       \sum_{k=0}^n \binom{n}{k} = 2^n\pause
     \end{align*}
-  \item The time complexity of the DP solution is $n^2\,2^n$ which is
-    better than $n!$ and is currently the fastest known exact algorithm for
-    TSP\pause, but it ain't very useful in practice!\pauseb
+  \item With a last city for each set there are about $n\,2^n$ partial
+    solutions, each found in $O(n)$: $O(n^2\,2^n)$ time (Held and Karp,
+    1962)\pause
+  \item This is much better than $n!$, and no exact algorithm with a better
+    worst case is known\pause, but it ain't very useful in
+    practice!\pauseb
   \end{itemize}
 \end{PauseHighLight}
 

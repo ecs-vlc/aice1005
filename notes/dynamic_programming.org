@@ -1,0 +1,358 @@
+#+TITLE: AICE1005: Algorithms and Analysis
+#+SUBTITLE: Subsidiary Notes --- Lecture 21: Dynamic Programming
+#+SETUPFILE: setup.org
+
+* Keywords
+  * dynamic programming, partial solution, optimal substructure, forward and backward pass, line breaking, edit distance, Dijkstra's algorithm, travelling salesperson problem, Held-Karp
+
+* Main Points
+
+Dynamic programming solves an optimisation problem by building a table
+of optimal /partial/ solutions, small ones first, each found from the
+smaller ones already in the table.  It turns many problems whose brute
+force is exponential into polynomial ones.  The art is in choosing the
+partial solutions.
+
+** The Idea
+   * Build a set of optimal partial solutions, then extend them, step by
+     step, until they solve the whole problem.  Each step uses only the
+     optimal partial solutions from the step before
+   * This works when the problem has /optimal substructure/: every part
+     of an optimal solution is itself an optimal solution of a smaller
+     problem.  (If the best path from A to C passes through B, its piece
+     from A to B must be a best path from A to B: a shorter one would
+     give a shorter path to C)
+   * Richard Bellman developed it in the early 1950s.  "Programming"
+     means planning, as in "linear programming", not writing code.
+     Bellman later wrote that he chose a name that sounded impressive
+     and that no one could object to
+
+** A Toy Problem
+   * Find the cheapest path from $(0,0)$ to $(n,0)$ on a diamond-shaped
+     lattice, where each step goes diagonally up or down to the next
+     column and each link has a cost
+
+     #+ATTR_LATEX: :width 0.5\linewidth
+     #+CAPTION: The lecture's lattice with \(n=8\): link costs in red, optimal costs \(c_{(i,j)}\) in blue, and an optimal path (cost 26).
+     [[file:figures/dpLattice.pdf]]
+   * *Brute force.*  A path takes $n/2$ steps up and $n/2$ down, in any
+     order, so there are $\binom{n}{n/2}$ paths.  By Stirling's formula
+     this is about $\sqrt{2/(\pi n)}\,2^n$: 70 paths for $n=8$, but
+     $1.01\times10^{29}$ for $n=100$
+   * *Forward pass.*  Let $c_{(i,j)}$ be the cost of a cheapest path to
+     the site $(i,j)$.  A path to $(i+1,j)$ arrives from $(i,j+1)$ or
+     $(i,j-1)$, and its first part must be a cheapest path to wherever
+     it came from.  So
+     \[
+       c_{(i+1,j)} = \min\left(c_{(i,j+1)}+w_{(i,j+1)(i+1,j)},\;
+                               c_{(i,j-1)}+w_{(i,j-1)(i+1,j)}\right)
+     \]
+     with $c_{(0,0)}=0$.  At the edge of the lattice only one of the two
+     sites exists, and the minimum is over that one
+   * *Backward pass.*  The forward pass gives the cost, not the path.
+     Start at $(n,0)$ and step back to whichever predecessor satisfies
+     $c_{(i,j)} = c_{(i-1,j\pm1)}+w_{(i-1,j\pm1)(i,j)}$.  If both do,
+     there is more than one optimal path.  (Alternatively, record the
+     choice made at each site during the forward pass)
+   * *Cost.*  There are $(n/2+1)^2$ sites, each found in constant time:
+     $\Theta(n^2)$ for the forward pass, and $\Theta(n)$ for the backward
+     pass.  Brute force is exponential, $\exp(\Theta(n))$
+
+** Line Breaking
+   * Choose where to break a paragraph into lines of width $L$ so that
+     the lines are all about the same length.  The lecture minimises
+     \[
+       \sum_{\text{lines except the last}} (\text{spaces left at the end of the line})^2
+     \]
+     The last line is free: it is normally short
+   * Squaring makes one big gap cost more than several small ones: two
+     gaps of 3 cost 18, one of 6 costs 36.  With the plain sum of the
+     gaps, filling each line greedily is already optimal (see the
+     exercises), so there would be nothing for dynamic programming to do
+   * *Partial solutions.*  Let $C_i$ be the least cost of setting the
+     words up to position $i$ with a line break straight after them, and
+     $C^i_j$ the cost of a line that starts at $j$ and ends at $i$.  The
+     last line of the best layout ending at $i$ starts after some
+     earlier break $j$, so
+     \[
+       C_i = \min_{j<i} \left( C_j + C^i_j \right)
+     \]
+     where $j$ only runs over breaks that leave the line short enough.
+     The animation in the lecture fills in $C_i$ from left to right and
+     then follows the choices back
+   * *Cost.*  If at most $w$ words fit on a line, each $C_i$ looks at
+     $w$ earlier breaks: $O(nw)$ for $n$ words, and $O(n^2)$ at worst
+   * The opening of /Pride and Prejudice/ at width 27: filling each line
+     in turn leaves 11 spaces before "neighbourhood," (cost 150);
+     dynamic programming spreads the space out (cost 60)
+
+     #+ATTR_LATEX: :width 0.9\linewidth
+     #+CAPTION: Greedy and dynamic-programming line breaks of the same text.  The shaded boxes are the spaces left at the end of each line.
+     [[file:figures/lineBreakCompare.pdf]]
+   * \TeX{} (and so \LaTeX) breaks paragraphs this way (Knuth and Plass,
+     1981), with a cost that also accounts for stretched spaces,
+     hyphens, and lines that are much looser than their neighbours.  It
+     breaks pages with a similar algorithm.  A word processor that fills
+     lines greedily leaves more uneven gaps
+
+** Edit Distance
+   * The /edit distance/ between two strings is the least total cost of
+     the edits that turn one into the other.  Typical edits: insert a
+     letter, delete a letter, substitute one letter for another.  With
+     all three costing 1 it is the /Levenshtein distance/
+   * *Partial solutions.*  Let $d_{i,j}$ be the edit distance between the
+     first $i$ letters of $a$ and the first $j$ letters of $b$.  The
+     last letters are either matched (or substituted), or $a_i$ was
+     deleted, or $b_j$ inserted:
+     \[
+       d_{i,j} = \min\left( d_{i-1,j-1} + s(a_i, b_j),\;
+                            d_{i-1,j} + 1,\; d_{i,j-1} + 1 \right)
+     \]
+     where $s(a_i,b_j)$ is 0 when the letters are equal and the
+     substitution cost otherwise.  Also $d_{i,0}=i$ and $d_{0,j}=j$
+   * This is the lattice problem again: $d_{i,j}$ is the cheapest path
+     to the site $(i,j)$ of a grid, moving right, down or diagonally.
+     It takes $\Theta(mn)$ time for strings of lengths $m$ and $n$
+
+     #+ATTR_LATEX: :width 0.5\linewidth
+     #+CAPTION: The lecture's example: ACAATTC against AGCAATC.  Each site shows \(d_{i,j}\) in red; the green path is an optimal set of edits.
+     [[file:figures/editdistance-2.pdf]]
+   * The lecture's figure only has diagonal links where the letters
+     match: insertions and deletions cost 1 and there are no
+     substitutions.  (A substitution would cost the same as a deletion
+     plus an insertion, 2.)  The distance between ACAATTC and AGCAATC is
+     2: insert G and delete one T.  Allowing substitutions at cost 1
+     doesn't change it here
+   * Uses: spelling correction, =diff= (which finds a longest common
+     subsequence, the same problem with no substitutions), and
+     comparing DNA or protein sequences, where the costs depend on which
+     letters are substituted
+
+** Dijkstra's Algorithm as Dynamic Programming
+   * The shortest distances from a source satisfy
+     $d_v = \min_u \left(d_u + w(u,v)\right)$, the minimum over the
+     edges into $v$.  This is the same kind of recurrence as above, but
+     it does not say in which order to compute the $d_v$: unlike the
+     lattice, a graph has no columns
+   * In a graph with no cycles (a DAG) the order is a topological sort
+     (the traversal lecture): every edge then points forward, and one
+     pass in that order finds all the shortest paths in
+     $O(|\mathcal{V}|+|\mathcal{E}|)$
+   * With cycles, Dijkstra's algorithm /discovers/ an order as it goes.
+     With non-negative weights, the unsettled vertex nearest the source
+     cannot be improved by a path through vertices that are further
+     away, so the greedy choice settles the vertices in an order that
+     works.  It is dynamic programming over partial solutions (the
+     shortest paths to the settled vertices) with a greedy rule for the
+     order
+
+** When Dynamic Programming Doesn't Help
+   * The partial solutions must have a natural order, so that each one
+     depends only on ones already found.  Draw an arrow from each partial
+     solution to those that use it: the arrows must form a DAG
+   * There must not be too many different partial solutions.  The
+     method costs (number of partial solutions) times (time to find
+     each one), and for some problems the first factor is exponential
+   * Optimal substructure must hold.  The longest /simple/ path in a
+     graph is an example where it fails: the longest simple path from A
+     to C through B need not start with a longest simple path from A to
+     B, because that path might already use vertices needed for the rest
+
+** The Travelling Salesperson Problem (Held--Karp)
+   * Partial solution: the length $D(S, j)$ of the shortest path that
+     starts at city 0, visits every city of the set $S$ once and ends at
+     city $j\in S$.  The last-but-one city $k$ is somewhere in $S$, and
+     the path up to $k$ must be a shortest path through $S\setminus\{j\}$
+     ending at $k$:
+     \[
+       D(S, j) = \min_{k\in S\setminus\{j\}}
+                 \left( D(S\setminus\{j\}, k) + d(k, j) \right)
+     \]
+     starting from $D(\{j\}, j) = d(0, j)$.  The shortest tour is
+     $\min_j \left(D(\{1,\ldots,n-1\}, j) + d(j, 0)\right)$
+   * The lecture's animation does one step: from the best paths through
+     cities 1 to 5 ending at each $j$, find the best path through 1 to 6
+     ending at 6.  The winner (through $j=2$, total 10.53) is /not/ the
+     shortest of the stored paths (that one ends at $j=1$, length 7.53):
+     we really do need the best path for every last city, not just the
+     best path
+
+     #+ATTR_LATEX: :width 0.8\linewidth
+     #+CAPTION: The last frame of the lecture's Held--Karp animation.
+     [[file:figures/heldKarp-6.pdf]]
+   * *Cost.*  There are $2^{n-1}$ subsets of the cities $1,\ldots,n-1$
+     and up to $n-1$ last cities for each, so about $n\,2^n$ partial
+     solutions, each found in $O(n)$: $O(n^2\,2^n)$ time and
+     $O(n\,2^n)$ memory (Held and Karp, 1962)
+   * For 20 cities that is about $4\times10^8$ steps against
+     $19!/2\approx6\times10^{16}$ tours: seconds instead of years.  But
+     it is still exponential, and the memory runs out first (about 0.5
+     GB at 22 cities in =held_karp.cc=).  No exact algorithm with a better
+     worst case is known.  In practice large instances are solved with
+     heuristics or with branch and bound, which the search lecture
+     introduced
+
+** Top Down or Bottom Up
+   * The lecture fills in tables /bottom up/: smallest partial solutions
+     first.  The same recurrence can be written /top down/ as a
+     recursive function that stores each answer the first time it is
+     computed and looks it up afterwards (/memoisation/)
+   * Top down only computes the partial solutions that are needed and
+     needs no thought about the order; bottom up avoids deep recursion
+     and is usually faster.  Without the stored answers the recursion
+     would recompute the same partial solutions exponentially often
+
+* Further Reading
+  * J. Kleinberg and É. Tardos, /Algorithm Design/ (2005), Chapter 6
+    (dynamic programming), including line breaking ("segmented least
+    squares" is a close relative) and sequence alignment
+  * T. H. Cormen, C. E. Leiserson, R. L. Rivest and C. Stein,
+    /Introduction to Algorithms/: the chapter on dynamic programming
+  * D. E. Knuth and M. F. Plass, "Breaking paragraphs into lines",
+    /Software: Practice and Experience/ *11*, 1119--1184 (1981): how
+    \TeX{} does it
+  * M. Held and R. M. Karp, "A dynamic programming approach to
+    sequencing problems", /Journal of the Society for Industrial and
+    Applied Mathematics/ *10*, 196--210 (1962)
+
+* Exercises
+
+** A small lattice
+   * A lattice with $n=4$ has sites $(0,0)$; $(1,\pm1)$; $(2,2)$, $(2,0)$,
+     $(2,-2)$; $(3,\pm1)$; $(4,0)$.  The link costs are
+     #+ATTR_LATEX: :align llll
+     | $(0,0)\to(1,1)$: 3  | $(0,0)\to(1,-1)$: 1  |                       |                       |
+     | $(1,1)\to(2,2)$: 2  | $(1,1)\to(2,0)$: 4   | $(1,-1)\to(2,0)$: 5   | $(1,-1)\to(2,-2)$: 6  |
+     | $(2,2)\to(3,1)$: 1  | $(2,0)\to(3,1)$: 2   | $(2,0)\to(3,-1)$: 1   | $(2,-2)\to(3,-1)$: 1  |
+     | $(3,1)\to(4,0)$: 3  | $(3,-1)\to(4,0)$: 2  |                       |                       |
+     Run the forward pass: find $c_{(i,j)}$ at every site.  Then run the
+     backward pass.  How many paths are there in all, and how many are
+     optimal?
+
+** Line breaking by hand
+   * Break the words =aaa bb cc ddddd= into lines of width 6, (a)
+     greedily and (b) optimally, with the lecture's cost (sum of squared
+     spaces at the end of every line but the last)
+
+** Why squares?
+   * Suppose instead the cost is the plain sum of the spaces at the end
+     of every line but the last.  Show that filling each line greedily
+     is then optimal.  (Hint: write the cost in terms of the number of
+     lines and the length of the last line)
+
+** Coins
+   * Coins are worth 1, 3 and 4.  To pay 6 with as few coins as possible,
+     a greedy cashier takes the largest coin that fits each time.  How
+     many coins does that use?  Write a dynamic programming recurrence
+     for $f(x)$, the fewest coins that make $x$, and use it to find
+     $f(6)$ and $f(12)$
+
+** Edit distance
+   * Find the Levenshtein distance (insert, delete and substitute all
+     cost 1) between =kitten= and =sitting=.  What is the distance if
+     substitutions are not allowed?
+
+** Counting partial solutions
+   * For $n=10$, $20$ and $30$ cities, estimate the number of steps
+     Held--Karp needs, $n^2\,2^n$, and the number of tours brute force
+     tries, $(n-1)!/2$.  At $10^9$ steps per second, how long does each
+     take?
+
+* Experiments
+  * *Line breaking.*  Download =line_break.cc=:
+    #+begin_example
+      g++ -std=c++17 -O2 line_break.cc -o line_break
+      ./line_break 27
+      ./line_break 40 myfile.txt
+    #+end_example
+    It prints the greedy and the optimal layout and their costs.  Try
+    other widths, and your own text.  How often does greedy find the
+    optimum?  Change the cost to the plain sum of the gaps and check
+    that greedy is then always optimal
+  * *Edit distance.*  =edit_distance.cc= prints the table $d_{i,j}$ and
+    an optimal alignment:
+    #+begin_example
+      ./edit_distance kitten sitting 1
+    #+end_example
+    The last argument is the substitution cost.  With 2, substitutions
+    are never worth using, as in the lecture's figure
+  * *Held--Karp against brute force.*  The program =held_karp.cc=
+    uses the same random cities as =tsp_brute.cc= (from the
+    time-complexity lecture).
+    Check that they find tours of the same length for $n=8$ to 12, then
+    time =held_karp= for $n=16$ to 22.  How does the time grow as $n$
+    goes up by 1?  Watch the memory too
+
+* Answers
+
+** A small lattice
+   * Forward pass: $c_{(1,1)}=3$, $c_{(1,-1)}=1$; $c_{(2,2)}=5$,
+     $c_{(2,0)}=\min(3+4, 1+5)=6$, $c_{(2,-2)}=7$;
+     $c_{(3,1)}=\min(5+1, 6+2)=6$, $c_{(3,-1)}=\min(6+1, 7+1)=7$;
+     $c_{(4,0)}=\min(6+3, 7+2)=9$
+   * Backward pass: at $(4,0)$ both predecessors satisfy the constraint
+     ($6+3 = 7+2 = 9$), so there are two optimal paths:
+     $(0,0),(1,1),(2,2),(3,1),(4,0)$ and
+     $(0,0),(1,-1),(2,0),(3,-1),(4,0)$, both of cost 9.  There are
+     $\binom{4}{2}=6$ paths in all
+
+** Line breaking by hand
+   * (a) Greedy: =aaa bb= (0 spaces left), =cc= (4), =ddddd= (last
+     line, free): cost 16.  (b) Optimal: =aaa= (3), =bb cc= (1),
+     =ddddd=: cost $9 + 1 = 10$
+
+** Why squares?
+   * A line's used width is its letters plus one space between each pair
+     of words.  With $k$ lines, $C$ letters and $W$ words in all, the
+     used widths add up to $C + W - k$, so the sum of the gaps on all $k$
+     lines is $kL - (C+W-k)$.  The last line is free, so the cost is
+     \[
+       kL - (C + W - k) - (L - u) = (k-1)(L+1) - (C+W) + u + 1
+     \]
+     where $u$ is the used width of the last line.  So the cost depends
+     only on the number of lines $k$ and on $u$.  One extra line costs
+     $L+1$, more than any change in $u$ can save ($1\le u\le L$).  So
+     the best layout has as few lines as possible and, among those, the
+     shortest last line
+   * Greedy does both.  By induction, after each line greedy has placed
+     at least as many words as any other layout with that many lines
+     (it fits as many as possible on each).  So it needs the fewest
+     lines, and its last line starts as late as possible, making it the
+     shortest
+
+** Coins
+   * Greedy takes $4+1+1$: 3 coins, but $3+3$ uses 2
+   * $f(0)=0$ and, for $x>0$,
+     \[
+       f(x) = 1 + \min_{c\in\{1,3,4\},\;c\le x} f(x-c)
+     \]
+     Filling in $x=0,1,\ldots,12$ in turn gives
+     #+ATTR_LATEX: :align r|rrrrrrrrrrrrr
+     | $x$    | 0 | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11 | 12 |
+     | $f(x)$ | 0 | 1 | 2 | 1 | 1 | 2 | 2 | 2 | 2 | 3 |  3 |  3 |  3 |
+     so $f(6)=2$ and $f(12)=3$ ($4+4+4$).  This takes $O(xk)$ time for
+     $k$ coin values
+
+** Edit distance
+   * 3: substitute k \(\to\) s, substitute e \(\to\) i, insert g.  Without
+     substitutions it is 5: each substitution becomes a deletion plus
+     an insertion.  (The longest common subsequence, =ittn=, has 4
+     letters, and $6 + 7 - 2\times4 = 5$)
+
+** Counting partial solutions
+   * At $10^9$ steps per second:
+     | $n$ | $n^2\,2^n$         | time        | $(n-1)!/2$          | time               |
+     |-----+--------------------+-------------+---------------------+--------------------|
+     |  10 | $1.0\times10^5$    | 0.1 ms      | $1.8\times10^5$     | 0.2 ms             |
+     |  20 | $4.2\times10^8$    | 0.4 s       | $6.1\times10^{16}$  | about 2 years      |
+     |  30 | $9.7\times10^{11}$ | 16 minutes  | $4.4\times10^{30}$  | $10^{14}$ years    |
+     For small $n$ there is little to choose; by $n=20$ the difference
+     is enormous.  At $n=30$ Held--Karp would also need
+     $n\,2^n\approx3\times10^{10}$ table entries, far more memory than a
+     laptop has
+
+** Experiments
+   * The time of =held_karp= roughly doubles (a little more) each time
+     $n$ goes up by 1, as $n^2\,2^n$ predicts, and so does its memory
+
+* COMMENT [[file:file_compression.org][Next]]

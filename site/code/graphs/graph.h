@@ -1,4 +1,5 @@
-// An undirected (multi)graph stored as adjacency lists.
+// A (multi)graph stored as adjacency lists; undirected unless told
+// otherwise.
 #ifndef GRAPH_H
 #define GRAPH_H
 
@@ -6,13 +7,15 @@
 
 class Graph {
 public:
-  explicit Graph(int n): adj(n) {}
+  explicit Graph(int n, bool directed = false): adj(n), directed(directed) {}
 
   int size() const {return adj.size();}
+  bool isDirected() const {return directed;}
 
   void addEdge(int u, int v) {        // a repeated edge is a multi-edge
     adj[u].push_back(v);
-    adj[v].push_back(u);
+    if (!directed)
+      adj[v].push_back(u);
   }
 
   int degree(int v) const {return adj[v].size();}
@@ -20,6 +23,7 @@ public:
 
 private:
   std::vector<std::vector<int>> adj;
+  bool directed;
 };
 
 #endif

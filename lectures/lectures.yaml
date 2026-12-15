@@ -90,6 +90,18 @@ code:
     "a graph as adjacency lists": graph.h
     "Euler walks and the bridges of Koenigsberg": euler.cc
     "greedy colouring can be bad": greedy_colour.cc
+  traversal:
+    "a graph as adjacency lists": graph.h
+    "generic BFS and DFS": graph_search.h
+    "components, bipartite, tree, articulation, topological sort": traversal_apps.cc
+  graph_algorithms:
+    "Dijkstra, tested, and failing on a negative edge": dijkstra.cc
+  dynamic_programming:
+    "line breaking, greedy and dynamic programming": line_break.cc
+    "edit distance": edit_distance.cc
+    "TSP by dynamic programming (Held-Karp)": held_karp.cc
+  search:
+    "n-queens by backtracking": nqueens.cc
 
 
 lectures:
@@ -111,8 +123,8 @@ lectures:
   - sort
   - graphs
   - traversal
-  - graph_algorithms
   - search
+  - graph_algorithms
   - dynamic_programming
   - file_compression
   - np

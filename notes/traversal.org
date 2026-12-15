@@ -1,0 +1,306 @@
+#+TITLE: AICE1005: Algorithms and Analysis
+#+SUBTITLE: Subsidiary Notes --- Lecture 18: Learn to Traverse Graphs
+#+SETUPFILE: setup.org
+
+* Keywords
+  * graph traversal, depth first search, breadth first search, generic algorithm, tree edge, back edge, entry and exit times, articulation vertex, bridge, low value, shortest path, bipartite, directed acyclic graph, topological sort, Kahn's algorithm
+
+* Main Points
+
+Most graph algorithms are built on one of two ways of visiting every
+vertex reachable from a start vertex.  /Depth first search/ (DFS) goes as
+deep as it can before backing up; /breadth first search/ (BFS) visits the
+vertices in rings of increasing distance.  Each takes $O(n+m)$ time on a
+graph with $n$ vertices and $m$ edges stored as adjacency lists.  The
+lecture writes both as /generic/ algorithms: the search itself is fixed,
+and each application plugs in a few small actions.  This follows
+S. Skiena, /The Algorithm Design Manual/.
+
+** A Generic Search
+   * Both searches share their bookkeeping: a =state= for each vertex
+     (undiscovered, discovered, processed), a =parent= for each vertex,
+     a clock, and a flag =finished= that an application can set to stop
+     early.  =initialiseSearch= sets these up /once/; then =dfs= or
+     =bfs= can be called from as many start vertices as needed.  (An
+     earlier version of the slides set them up inside =dfs= and =bfs=,
+     so a second call forgot what the first had found)
+   * An application supplies three actions, each of which does nothing by
+     default:
+     * =processVertexEarly(v)=: when $v$'s turn comes
+     * =processEdge(x, y)=: for each edge examined
+     * =processVertexLate(v)=: when $v$ is finished
+   * In C++ the natural way to "plug in" actions is a class whose actions
+     are virtual functions (=graph_search.h=).  An application derives
+     from it and overrides only what it needs:
+     #+begin_src C++
+       struct Components: GraphSearch {
+         vector<int> label;
+         int current = 0;
+         explicit Components(const Graph& g): GraphSearch(g), label(g.size(), -1) {
+           for (int v = 0; v < g.size(); ++v)
+             if (state[v] == Undiscovered) {
+               bfs(v);
+               ++current;
+             }
+         }
+         void processVertexEarly(int v) override {label[v] = current;}
+       };
+     #+end_src
+     =traversal_apps.cc= has all the lecture's applications written this
+     way, each a few lines long, and tests them against brute force on
+     thousands of random graphs
+
+** Depth First Search
+   * DFS explores like someone in a maze: follow a path as far as it
+     goes, then back up to the last junction with an unexplored path.
+     Written recursively, the call stack remembers the way back
+
+     #+ATTR_LATEX: :width 0.95\linewidth
+     #+CAPTION: The last step of the DFS animation: tree edges blue, back edges dashed red, entry/exit times at each vertex.
+     [[file:figures/graphDfs-43.pdf]]
+   * The clock ticks when a vertex is entered and again when it is left,
+     giving each vertex an /entry/ and an /exit/ time.  A vertex's
+     descendants are exactly the vertices entered after it and left
+     before it, so their time intervals nest inside its own
+   * *Edges in an undirected DFS.*  Every edge is either a /tree edge/
+     (to an undiscovered vertex, which becomes a child) or a /back edge/
+     to an /ancestor/, a vertex still on the call stack.  There are no
+     edges between separate branches: if $u$ were discovered while $v$'s
+     branch was being explored and $u$ is joined to $v$, DFS would have
+     followed that edge from $v$ before backing up
+   * Each edge is seen twice, once from each end.  The edge back to the
+     parent is the tree edge seen from below, so =dfs= skips it
+     (~nb != parent[node]~).  That test has a blind spot: two edges
+     between the same pair of vertices form a cycle, but both look like
+     "the edge to the parent".  The lecture's graphs have no repeated
+     edges
+   * Recursion depth can reach $n$.  For very large graphs (a path of a
+     million vertices) this overflows the call stack, and DFS must be
+     rewritten with an explicit stack
+
+** Applications of DFS
+   * *Is it a tree?*  A cycle shows up as a back edge, an edge to a
+     vertex that is discovered but not yet processed.  So set
+     =finished= at the first back edge.  A tree must also be connected:
+     every vertex must have been discovered by the one search
+   * *Articulation vertices* are vertices whose removal disconnects the
+     graph: single points of failure.  Removing each vertex in turn and
+     testing connectivity takes $O(n(n+m))$; one DFS does it in $O(n+m)$
+     (Hopcroft and Tarjan, 1973)
+     * Remove a non-root vertex $v$.  A child $c$ of $v$ stays connected
+       to the rest of the graph only through a back edge from $c$'s
+       subtree to a vertex /above/ $v$ (back edges go only to ancestors)
+     * So define $\mathrm{low}[c]$ as the earliest entry time reachable
+       from $c$'s subtree by going down tree edges and then up one back
+       edge.  Then $v$ is an articulation vertex exactly when it has a
+       child $c$ with $\mathrm{low}[c] \ge \mathrm{entry}[v]$
+     * The root has nothing above it: it is an articulation vertex
+       exactly when it has more than one child
+     * The three actions compute $\mathrm{low}$: set it to $\mathrm{entry}[v]$
+       on arrival; lower it at each back edge; pass it up to the parent
+       when $v$ is finished
+     * A tree edge $(p, c)$ is a /bridge/ (its removal disconnects the
+       graph) exactly when $\mathrm{low}[c] > \mathrm{entry}[p]$
+
+     #+ATTR_LATEX: :width 0.75\linewidth
+     #+CAPTION: entry/low values.  Cut vertices are red: 3, 5 and 6.
+     [[file:figures/articulation.pdf]]
+   * Skiena describes the same algorithm as three cases (root, bridge and
+     parent cut-nodes); the single rule above is equivalent and easier to
+     remember
+
+** Breadth First Search
+   * BFS keeps the vertices waiting to be visited in a queue.  The start
+     is visited first, then all its neighbours, then all their unvisited
+     neighbours, and so on: rings of increasing distance.  Roughly, it is
+     DFS with the stack replaced by a queue
+
+     #+ATTR_LATEX: :width 0.65\linewidth
+     #+CAPTION: The trees BFS and DFS build on the same graph from vertex 0.
+     [[file:figures/traversalTrees-7.pdf]]
+   * *Why BFS finds shortest paths.*  Vertices join the queue in order of
+     distance: the start (distance 0), then its neighbours (distance 1),
+     and each vertex at distance $k+1$ is first discovered from some
+     vertex at distance $k$.  So each vertex's parent is one step closer
+     to the start, and following parent links back gives a path with the
+     fewest edges.  (Fewest /edges/: with weighted edges this is no
+     longer the shortest path, which is the graph algorithms lecture's
+     problem)
+   * *Why BFS matters.*
+     * Shortest paths in unweighted graphs: fewest hops across a network,
+       degrees of separation in a social network, fewest moves to solve
+       a puzzle whose positions are the vertices
+     * Distances: the level of each vertex.  Colouring levels alternately
+       2-colours the graph if it can be 2-coloured (bipartiteness)
+     * The skeleton of harder algorithms: Dijkstra's algorithm replaces
+       the queue by a priority queue ordered by distance (graph algorithms
+       lecture),
+       and maximum-flow algorithms use BFS to find paths with spare
+       capacity
+     * Connected components, as well as DFS can
+   * *Bipartiteness.*  In =processEdge(x, y)= give $y$ the opposite colour
+     to $x$; if they already have the same colour the graph has an odd
+     cycle and is not bipartite
+
+** Directed Acyclic Graphs and Topological Sort
+   * A /DAG/ (directed acyclic graph) records "this must come before
+     that": compiling files, building software, courses and their
+     prerequisites.  A /topological sort/ lists the vertices so that
+     every edge goes forward.  It exists exactly when the graph has no
+     directed cycle
+
+     #+ATTR_LATEX: :width 0.65\linewidth
+     #+CAPTION: A build: each arrow means "needed to make".
+     [[file:figures/compilationDAG.pdf]]
+   * *Kahn's algorithm* (Kahn, 1962).  Anything with no prerequisites can
+     go first.  Keep the in-degree (number of incoming edges) of each
+     vertex and a queue of vertices with in-degree 0.  Repeatedly take one,
+     append it to the output, and decrease the in-degree of its
+     out-neighbours, adding any that reach 0 to the queue.  $O(n+m)$
+   * If Kahn's algorithm stops before outputting every vertex, the graph
+     has a cycle.  Every vertex left has an incoming edge from another
+     vertex left; following such edges backwards must eventually repeat
+     a vertex
+   * *DFS method.*  Run DFS from every undiscovered vertex and record the
+     vertices in the order they /finish/; the reverse of that order is a
+     topological sort.  Why: for an edge $u\to v$, when DFS examines it,
+     $v$ is either undiscovered (so $v$ is explored and finishes inside
+     $u$'s call, before $u$) or already finished.  The third case, $v$
+     discovered but unfinished, is a back edge, i.e. a cycle.  So in a
+     DAG $v$ always finishes before $u$, and reversing puts $u$ first
+   * *Edges in a directed DFS.*  There are four kinds: tree, back (to an
+     ancestor still being explored), forward (to a descendant already
+     finished) and cross (to a vertex in a finished branch).  Only back
+     edges close a cycle.  The cycle test in topological sort is
+     therefore "edge to a discovered vertex"; an earlier version of the
+     slides tested for "processed", which only finds harmless forward
+     and cross edges
+
+     #+ATTR_LATEX: :width 0.5\linewidth
+     #+CAPTION: The four kinds of edge in a directed DFS from 0, with entry/exit times.
+     [[file:figures/edgeTypes.pdf]]
+
+** Other Applications
+   * Euler cycles (Hierholzer's algorithm, a DFS that splices cycles
+     together) and /strongly connected components/ of a directed graph:
+     the sets of vertices that can all reach each other.  Two DFS passes
+     (Kosaraju) or one (Tarjan) find them in $O(n+m)$
+
+     #+ATTR_LATEX: :width 0.5\linewidth
+     #+CAPTION: Strongly connected components (colours).
+     [[file:figures/scc.pdf]]
+
+* Further Reading
+  * S. S. Skiena, /The Algorithm Design Manual/ (2nd edition, 2008),
+    Chapter 5: the generic BFS and DFS used here, and their applications
+  * R. Sedgewick and K. Wayne, /Algorithms/ (4th edition, 2011),
+    Sections 4.1 and 4.2: undirected and directed graphs
+  * T. H. Cormen, C. E. Leiserson, R. L. Rivest and C. Stein,
+    /Introduction to Algorithms/: the chapter on elementary graph
+    algorithms, with proofs of the BFS shortest-path property and the
+    edge classification
+  * J. E. Hopcroft and R. E. Tarjan, "Efficient algorithms for graph
+    manipulation", /Communications of the ACM/ *16*, 372--378 (1973)
+  * A. B. Kahn, "Topological sorting of large networks", /Communications
+    of the ACM/ *5*, 558--562 (1962)
+
+* Exercises
+
+** BFS and DFS by hand
+   * The lecture's graph has edges 0--1, 0--2, 1--3, 2--3, 1--7, 3--4,
+     3--5, 4--6, 5--6, 4--7.  Taking neighbours in increasing order, run
+     BFS and DFS from vertex 0.  Give the order in which vertices are
+     visited, the parent of each vertex, and (for DFS) the entry and exit
+     times
+
+** Shortest paths
+   * Check that the depth of each vertex in your BFS tree is its distance
+     from 0.  Is the same true of the DFS tree?
+
+** Articulation vertices by hand
+   * The graph in the articulation figure has edges 0--1, 0--2, 1--3,
+     2--3, 3--4, 3--5, 4--5, 5--6, 6--7, 6--8, 7--9, 8--9.  Run DFS from 0
+     (neighbours in increasing order), compute entry and low for every
+     vertex, and use the rule to find the articulation vertices.  Which
+     edges are bridges?
+
+** Kahn by hand
+   * Modules and their prerequisites: maths1 $\to$ maths2,
+     maths1 $\to$ algorithms, prog1 $\to$ prog2, prog1 $\to$ databases,
+     prog2 $\to$ algorithms, algorithms $\to$ ML, maths2 $\to$ ML.  Use
+     Kahn's algorithm (start with the ready vertices in alphabetical
+     order) to find an order in which to take them
+
+** Why no cross edges?
+   * Explain why a DFS of an /undirected/ graph has no cross edges or
+     forward edges
+
+** Stack depth
+   * What is the deepest recursion of =dfs= on a path of $n$ vertices
+     started from one end?  From the middle?  Rewrite =dfs= with an
+     explicit stack so that it cannot overflow the call stack.  (Hint:
+     keep, for each vertex on the stack, how far through its neighbours
+     you have got)
+
+* Experiments
+  * *Testing the applications.*  Download =graph.h=, =graph_search.h= and
+    =traversal_apps.cc=:
+    #+begin_example
+      g++ -std=c++17 -O2 traversal_apps.cc -o traversal_apps
+      ./traversal_apps
+    #+end_example
+    It runs connected components, two-colouring, the tree test,
+    articulation vertices and both topological sorts on 3000 random
+    graphs and compares them with brute force.  Then break the search on
+    purpose and see which tests notice: remove the test
+    ~nb != parent[node]~ from =dfs=, or make the topological sort's cycle
+    test look for =Processed= instead of =Discovered=
+
+* Answers
+
+** BFS and DFS by hand
+   * BFS visits 0, 1, 2, 3, 7, 4, 5, 6.  Parents: 1 and 2 from 0; 3 and 7
+     from 1; 4 and 5 from 3; 6 from 4
+   * DFS visits 0, 1, 3, 2, 4, 6, 5, 7.  Parents: 1 from 0, 3 from 1, 2
+     from 3, 4 from 3, 6 from 4, 5 from 6, 7 from 4.  Entry/exit times:
+     0: 1/16, 1: 2/15, 3: 3/14, 2: 4/5, 4: 6/13, 6: 7/10, 5: 8/9,
+     7: 11/12
+
+** Shortest paths
+   * BFS depths: 1 and 2 at depth 1; 3 and 7 at 2; 4 and 5 at 3; 6 at 4.
+     These are the distances from 0 (checked by computer).  The DFS tree
+     is not: 5 is at depth 6 in the DFS tree (0, 1, 3, 4, 6, 5) but only
+     3 edges from 0
+
+** Articulation vertices by hand
+   * entry/low: 0: 1/1, 1: 2/1, 2: 4/1, 3: 3/1, 4: 5/3, 5: 6/3, 6: 7/7,
+     7: 8/7, 8: 10/7, 9: 9/7
+   * Vertex 3, with entry 3, has child 4 with low 3 $\ge$ 3.  Vertex 5,
+     with entry 6, has child 6 with low 7 $\ge$ 6.  Vertex 6, with entry
+     7, has child 7 with low 7 $\ge$ 7.  So 3, 5 and 6 are articulation vertices.  The
+     root 0 has one child, so it is not
+   * The only bridge is 5--6: $\mathrm{low}[6] = 7 > \mathrm{entry}[5] = 6$.
+     Edge 6--7 is not a bridge: $\mathrm{low}[7] = 7$ is not greater than
+     $\mathrm{entry}[6] = 7$, because the cycle 6, 7, 9, 8 reaches back
+     to 6
+
+** Kahn by hand
+   * Ready at the start: maths1, prog1.  Taking them in turn gives maths1,
+     prog1, maths2, prog2, databases, algorithms, ML
+
+** Why no cross edges?
+   * If DFS examines the edge \(v\)--\(u\) from $v$ and $u$ is already
+     finished, then $u$ examined the same edge earlier, when $v$ was
+     still undiscovered, and $v$ would have become $u$'s descendant.  So
+     every edge goes between a vertex and its ancestor: a tree edge or a
+     back edge
+
+** Stack depth
+   * From one end the recursion is $n$ deep; from the middle about $n/2$.
+     An explicit stack of (vertex, next neighbour) pairs replaces the
+     recursion: push the start; repeatedly look at the top vertex, and if
+     it has another neighbour to examine, advance its counter and push
+     the neighbour if undiscovered; otherwise pop it (that is when it
+     finishes)
+
+* COMMENT [[file:search.org][Next]]

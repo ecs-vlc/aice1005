@@ -1,23 +1,29 @@
 <html>
 <head>
-<link rel='stylesheet' href='style.css'>
+<title>2025-26 timetable</title>
+<style>
+body { font-family: system-ui, sans-serif; margin: 2em; }
+table.timetable { border-collapse: collapse; }
+table.timetable th, table.timetable td {
+  border: 1px solid #bbb; padding: 4px 8px; vertical-align: top;
+}
+table.timetable th { background: #eee; text-align: left; font-weight: 600; }
+td.weeknumber { text-align: right; color: #666; }
+td.week { white-space: nowrap; color: #444; }
+td.break { background: #fde2e2; font-style: italic; }
+td.bank-holiday { background: #fde2e2; font-style: italic; }
+td.fixed { color: #444; }
+</style>
 </head>
 <body>
 <table class='timetable'>
-<tr>
-<th></th>
-<th>Week</th>
-<th>Mon 16:00 (02/1089)</th>
-<th>Thu 12:00 (02/1039)</th>
-<th>Thu 14:00 (AICE Lab)</th>
-<th>Fri 14:00 (35/1005)</th>
-</tr>
+<tr><th></th><th>Week</th><th>Mon 16:00<br><small>02/1089</small></th><th>Thu 12:00<br><small>02/1039</small></th><th>Thu 14:00<br><small>AICE Lab</small></th><th>Fri 14:00<br><small>35/1005</small></th></tr>
 <tr>
 <td class='weeknumber'>1</td>
 <td class='week'>26 Jan - 30 Jan</td>
 <td><a href="lectures.html#use_dsa">Use Data Structures and Algorithms!</a></td>
 <td><a href="lectures.html#time_complexity">Know How Long A Program Takes</a></td>
-<td>None</td>
+<td class="fixed">Lab</td>
 <td><a href="lectures.html#declare_intentions">Declare your intentions (not your actions)</a></td>
 </tr>
 <tr>
@@ -25,15 +31,15 @@
 <td class='week'>02 Feb - 06 Feb</td>
 <td><a href="lectures.html#cpp101">C++ 101</a></td>
 <td><a href="lectures.html#arrays">Use Arrays</a></td>
-<td>None</td>
-<td><a href="lectures.html#links">Point to where you are going - links</a></td>
+<td class="fixed">Lab</td>
+<td><a href="lectures.html#links">Point to where you are going: links</a></td>
 </tr>
 <tr>
 <td class='weeknumber'>3</td>
 <td class='week'>09 Feb - 13 Feb</td>
 <td><a href="lectures.html#iterators">Iterate</a></td>
 <td><a href="lectures.html#recurse">Recurse!</a></td>
-<td><a href="labs/A1/A1.html">Lab 1</a></td>
+<td class="fixed">Lab</td>
 <td><a href="lectures.html#trees">Make Friends with Trees</a></td>
 </tr>
 <tr>
@@ -41,7 +47,7 @@
 <td class='week'>16 Feb - 20 Feb</td>
 <td><a href="lectures.html#balanced_trees">Keep Trees Balanced</a></td>
 <td><a href="lectures.html#multiway_trees">Sometimes It Pays Not to Be Binary</a></td>
-<td>None</td>
+<td class="fixed">Lab</td>
 <td><a href="lectures.html#hashes">Make a hash of it</a></td>
 </tr>
 <tr>
@@ -49,96 +55,97 @@
 <td class='week'>23 Feb - 27 Feb</td>
 <td><a href="lectures.html#heaps">Use Heaps!</a></td>
 <td><a href="lectures.html#set_algorithms">Use Arrays for Fast Set Algorithms</a></td>
-<td><a href="labs/A2/A2.html">Lab 2</a></td>
+<td class="fixed">Lab</td>
 <td><a href="lectures.html#analysis">Analyse!</a></td>
 </tr>
 <tr>
 <td class='weeknumber'>6</td>
 <td class='week'>02 Mar - 06 Mar</td>
-<td>Void lecture</td>
 <td><a href="lectures.html#sort">Sort Wisely</a></td>
-<td>None</td>
 <td><a href="lectures.html#graphs">Think Graphically</a></td>
+<td class="fixed">Lab</td>
+<td><a href="lectures.html#traversal">Learn to Traverse Graphs</a></td>
 </tr>
 <tr>
 <td class='weeknumber'>7</td>
 <td class='week'>09 Mar - 13 Mar</td>
-<td><a href="lectures.html#traversal">Learn to Traverse Graphs</a></td>
-<td><a href="lectures.html#graph_algorithms">Know Your Graph Algorithms</a></td>
-<td>None</td>
 <td><a href="lectures.html#search">Know how to Search</a></td>
+<td><a href="lectures.html#graph_algorithms">Know Your Graph Algorithms</a></td>
+<td class="fixed">Lab</td>
+<td><a href="lectures.html#dynamic_programming">Dynamic Programming</a></td>
 </tr>
 <tr>
 <td class='weeknumber'>8</td>
 <td class='week'>16 Mar - 20 Mar</td>
-<td><a href="lectures.html#dynamic_programming">Dynamic Programming</a></td>
 <td><a href="lectures.html#file_compression">Use Smart Encoding!</a></td>
-<td>None</td>
-<td><a href="problem-sol.pdf">Problem Sheet</a></td>
+<td><a href="lectures.html#np">Know What's Possible</a></td>
+<td class="fixed">Lab</td>
+<td><a href="lectures.html#optimisation">Settle For Good Solutions</a></td>
 </tr>
 <tr>
 <td class='weeknumber'></td>
 <td class='week'>23 Mar - 27 Mar</td>
-<td bgcolor="pink"></td>
-<td bgcolor="pink"></td>
-<td bgcolor="pink"></td>
-<td bgcolor="pink"></td>
+<td class="break">Easter</td>
+<td class="break">Easter</td>
+<td class="break">Easter</td>
+<td class="break">Easter</td>
 </tr>
 <tr>
 <td class='weeknumber'></td>
 <td class='week'>30 Mar - 03 Apr</td>
-<td bgcolor="pink"></td>
-<td bgcolor="pink"></td>
-<td bgcolor="pink"></td>
-<td bgcolor="pink"></td>
+<td class="break">Easter</td>
+<td class="break">Easter</td>
+<td class="break">Easter</td>
+<td class="break">Easter</td>
 </tr>
 <tr>
 <td class='weeknumber'></td>
 <td class='week'>06 Apr - 10 Apr</td>
-<td bgcolor="pink"></td>
-<td bgcolor="pink"></td>
-<td bgcolor="pink"></td>
-<td bgcolor="pink"></td>
+<td class="break">Easter</td>
+<td class="break">Easter</td>
+<td class="break">Easter</td>
+<td class="break">Easter</td>
 </tr>
 <tr>
 <td class='weeknumber'></td>
 <td class='week'>13 Apr - 17 Apr</td>
-<td bgcolor="pink"></td>
-<td bgcolor="pink"></td>
-<td bgcolor="pink"></td>
-<td bgcolor="pink"></td>
+<td class="break">Easter</td>
+<td class="break">Easter</td>
+<td class="break">Easter</td>
+<td class="break">Easter</td>
 </tr>
 <tr>
 <td class='weeknumber'>9</td>
 <td class='week'>20 Apr - 24 Apr</td>
-<td><a href="lectures.html#np">Know What's Possible</a></td>
-<td><a href="lectures.html#optimisation">Settle For Good Solutions</a></td>
-<td><a href="labs/A3/A3.html">Lab 3</a></td>
 <td><a href="lectures.html#linearprog">Use Linear Programmings</a></td>
+<td><a href="lectures.html#simplex">Solving Linear Programs</a></td>
+<td class="fixed">Lab</td>
+<td><a href="lectures.html#strategies">Know What's Important</a></td>
 </tr>
 <tr>
 <td class='weeknumber'>10</td>
 <td class='week'>27 Apr - 01 May</td>
-<td><a href="lectures.html#simplex">Solving Linear Programs</a></td>
-<td><a href="lectures.html#strategies">Know What's Important</a></td>
-<td>None</td>
 <td><a href="lectures.html#numerics">Understand Numerics</a></td>
+<td><a href="lectures.html#bigO">Understand Time Complexity</a></td>
+<td class="fixed">Lab</td>
+<td><a href="lectures.html#quiz">Quiz</a></td>
 </tr>
 <tr>
 <td class='weeknumber'>11</td>
 <td class='week'>04 May - 08 May</td>
-<td class='bank-holiday'>Bank Holiday</td>
-<td><a href="lectures.html#bigO">Understand Time Complexity</a></td>
-<td><a href="labs/A4/A4.html">Lab 4</a></td>
-<td><a href="lectures.html#quiz">Course Quiz</a></td>
+<td class="bank-holiday">Bank Holiday</td>
+<td></td>
+<td class="fixed">Lab</td>
+<td></td>
 </tr>
 <tr>
 <td class='weeknumber'>12</td>
 <td class='week'>11 May - 15 May</td>
 <td></td>
 <td></td>
-<td></td>
+<td class="fixed">Lab</td>
 <td></td>
 </tr>
 </table>
-</body></html>
+</body>
+</html>
