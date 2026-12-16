@@ -1,9 +1,9 @@
 <html>
   <head>
-<title>AICE1000 Lab A1</title>
+<title>AICE1005 Lab A1</title>
 </head>
 <body>
-<h1>AICE1000 Algorithms and Analysis Lab A1</h1>
+<h1>AICE1005 Algorithms and Analysis Lab A1</h1>
 
 <p>In this lab we are going to learn to measure the time complexity of algorithms empirically.  Full marks will be given to students who turn up and spend 3 hours having a go.</p>
 
@@ -12,7 +12,7 @@
 <h2>Preparation</h2>
 
 <ol>
-  <li>If you don't have a chatbot account please register with one.  The free Opon-AI Chat-GPT is sufficient.  Others such as deep-seek exist.  You are responsible for the information that you share with these bots, but doing this lab will not reveal any state secrets.
+  <li>If you don't have a chatbot account please register with one.  The free version of OpenAI's ChatGPT is sufficient.  Others such as Claude, Gemini or DeepSeek exist.  You are responsible for the information that you share with these bots, but doing this lab will not reveal any state secrets.
   <li>Bring a laptop to work on
   <li>You will need both a C++ compiler and python with matplotlib installed
   <li>If you don't know about log-log plots either look them up e.g. on <a href="https://en.wikipedia.org/wiki/Log%E2%80%93log_plot">wikipedia</a> (bit technical) or watch a video e.g. the one by <a href="https://www.youtube.com/watch?v=5AUgp5N6a48">Robert Cruikshank</a>.
@@ -27,20 +27,20 @@ We want to measure the time complexity for <b>insertion sort</b>, <b>shell sort<
   <li>Ask the chatbot to write a C++ function that takes another C++ function, <code>func(vector&lt;double&gt;& v)</code> as an argument.  The function should generate a <code>vector&lt;double&gt;</code> of size <code>n</code> consisting of random doubles and time how long <code>func</code> takes to run.
   <li>Ask the chatbot to write a C++ function that runs insertion sort to sort a vector of doubles
   <li>Time how long it takes to sort 1000 random doubles using insertion sort
-  <li>Put this in a loop using <code>for(int i=0; i&lt;20; ++i){...}</code> and using <a href="https://ecs-vlc.github.io/aice1005/code/cpp101/sos.h">sos.h</a> and <a href="https://ecs-vlc.github.io/aice1005/code/cpp101/sos.cc">code.cc</a> compute the mean time and the estimated error in the mean time.
-  <li>Using the loop <code>for(int n=10; i&lt;5000; n*=2){...}</code> compute the runtimes for different length arrays.
+  <li>Put this in a loop using <code>for(int i=0; i&lt;20; ++i){...}</code> and using <a href="https://ecs-vlc.github.io/aice1005/code/cpp101/sos.h">sos.h</a> and <a href="https://ecs-vlc.github.io/aice1005/code/cpp101/sos.cc">sos.cc</a> compute the mean time and the estimated error in the mean time.
+  <li>Using the loop <code>for(int n=10; n&lt;5000; n*=2){...}</code> compute the runtimes for different length arrays.
   <li>Ask the chatbot to write a code snippet to write the results into a file
   <li>Ask the chatbot to write a python program that read a file with columns n, t and dt and generate a graph with errorbars plotting t versus n with errors dt.
   <li>Modify the graph plotting function to plot the graph on a log-log plot and
     fit a straight line to the data.  Find the gradient and intercept (i.e. log(t) = a log(n) +b).
-  <li>From this plot a quadratic curve on the original plot that fits the data
-  <li>Repeat this for shell sort.  This is quicker that quadratic and you can test it on larger length arrays.
-  <li>Do the same for quick sort (quick sort is built into the sort algorithm of the standard library). Note for quick sort runs in n log(n) time.  If you want to fit this you need to plot t/n versus log(n), which should be a straight line.
+  <li>From this, plot a quadratic curve that fits the data on the original plot
+  <li>Repeat this for shell sort.  This is quicker than quadratic and you can test it on larger length arrays.
+  <li>Do the same for quick sort (<code>std::sort</code> in the standard library is a refined quick sort). Note that quick sort runs in n log(n) time.  If you want to fit this you need to plot t/n versus log(n), which should be a straight line.
 </ol>
 
 <h2>Graph Colouring</h2>
 
-We have measured the time complexisty for sort.  Here we look at the time complexity of solving a classic combinatorial optimisation problem: graph colouring. 
+We have measured the time complexity for sort.  Here we look at the time complexity of solving a classic combinatorial optimisation problem: graph colouring. 
 
 <p><center>
 <div id="graphColouring">
@@ -57,10 +57,11 @@ We have measured the time complexisty for sort.  Here we look at the time comple
 
   <p>We can solve this problem by brute force.  Using backtracking we search all possible colourings of the graph.
   <ol>
-    <li>Download the C++ program <a href="code/graph_colouring.cc">graph_colouring.cc</a> (if you want to compile it with make use this <a href="code/Makefile">Makefile</a>)
+    <li>Download the C++ program <a href="code/graph_colouring.cc">graph_colouring.cc</a> and the Python program <a href="code/plot_colouring.py">plot_colouring.py</a> into the same folder (if you want to compile with make, also download this <a href="code/Makefile">Makefile</a>)
     <li>Run the code using
-      <pre><code>graph_colouring &lt;number of vertices&gt; &lt;number of colours&gt; </code></pre>
-      Try it with 15 vertices and 3 colours and 4 colours.  The code generates a graph using <code>matplotlib</code>.
+      <pre><code>./graph_colouring &lt;number of vertices&gt; &lt;number of colours&gt; </code></pre>
+      Try it with 15 vertices and 3 colours and 4 colours.  The C++ program writes the graph and its best colouring to <code>colouring.txt</code> and then runs <code>plot_colouring.py</code> to draw it (you can also run <code>python3 plot_colouring.py colouring.txt</code> yourself).  If Python complains that there is no module named <code>matplotlib</code>, install it with <code>python3 -m pip install matplotlib</code>.
+    <li>Before you time the program, set <code>show_plot</code> to <code>false</code> in <code>main</code>: drawing the plot takes far longer than the search.
     <li>Modify the code to empirically measure the runtime for graphs of size 10-17 with three and four colours.
     <li>Plot this on a graph of log time taken, log(t). versus number of vertices, n, and fit a straight line fit to the plot.
     <li>By considering the total number of different colourings come up with a theoretical runtime complexity and see whether it agrees with your empirical result.

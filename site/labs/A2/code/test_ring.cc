@@ -29,7 +29,7 @@ TEST_CASE("Test Ring") {
 
     CHECK(ring1[0]==9);
     CHECK(ring1[9]==0);
-    CHECK_THROWS(ring[10]);
+    CHECK_THROWS(ring1[10]);
   }
 
   SUBCASE("Check multiple adds") {

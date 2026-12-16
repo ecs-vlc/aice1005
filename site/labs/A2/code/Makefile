@@ -1,30 +1,21 @@
 CXX = g++
-CXXFLAGS = -Wall -g
+CXXFLAGS = -Wall -Wextra -g -std=c++17
 
-# Output executable
-TARGET = test_ring
+# make          builds both tests
+# make run      builds and runs both
+all: test_queue test_ring
 
-# Source files
-SRCS = test_ring.cc
+test_queue: test_queue.cc Queue.h doctest.h
+	$(CXX) $(CXXFLAGS) -o $@ test_queue.cc
 
-# Object files
-OBJS = $(SRCS:.cc=.o)
+test_ring: test_ring.cc ring.h doctest.h
+	$(CXX) $(CXXFLAGS) -o $@ test_ring.cc
 
-# Default target
-all: $(TARGET)
-
-# Link the executable
-$(TARGET): $(OBJS) my_ring.h
-	$(CXX) $(CXXFLAGS) -o $@ $(OBJS)
-
-# Compile source files into object files
-%.o: %.cc %.h my_ring.h
-	$(CXX) $(CXXFLAGS) -c $< -o $@
-
-# Clean up build files
-clean:
-	rm -f $(OBJS) $(TARGET)
-
-
-run: test_ring
+run: test_queue test_ring
+	./test_queue
 	./test_ring
+
+clean:
+	rm -f test_queue test_ring
+
+.PHONY: all run clean

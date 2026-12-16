@@ -4,7 +4,6 @@
 #include <math.h>
 #include <random>
 #include <fstream>
-#include <unistd.h>
 #include <cstdlib>
 #include <queue>
 #include <stdio.h>
@@ -179,6 +178,11 @@ public:
 	break;
       }
     } while (too_many_iterations);
+    // fewer edges than requested if placing them became too hard
+    num_edges = 0;
+    for (const vector<Edge>& es: adjacencyList)
+      num_edges += es.size();
+    num_edges /= 2;
   }
 
   unsigned size() const {return num_vertices;}
@@ -212,56 +216,38 @@ public:
     draw(edges);
   }
   
-  void draw(const vector<Edge>& highlightEdges, string title="", string file_name="tmpfile.py") const {
-    ofstream plot(file_name);
-
-    plot << "import numpy as np\n";
-    plot << "import matplotlib.pyplot as plt\n";
-    plot << "fig, ax = plt.subplots()\n";
-    plot << "ax.set_aspect('equal', adjustable='datalim')\n";
-    if (title!="") {
-      plot << "plt.title(\"" << title << "\")\n";
+  /* Write the graph to a text file and draw it with plot_graph.py.  The
+     file holds the title on the first line, then "V x y" for each vertex
+     and "E v1 v2 h" for each edge, where h is 1 for edges to highlight
+     (drawn in blue).  Close the plot window to carry on.                */
+  void draw(const vector<Edge>& highlightEdges, string title="",
+            string file_name="graph.txt") const {
+    ofstream out(file_name);
+    out << title << "\n";
+    for(const Position& p: vertices) {
+      out << "V " << p.x << " " << p.y << "\n";
     }
-
     for(unsigned i=0; i<size(); ++i) {
       for(const Edge& e: adjacencyList[i]) {
-	if (e.vertex2<i)
-	  continue;
-	plot << matplotlibEdge(e);
+        if (e.vertex2 > i)
+          out << "E " << i << " " << e.vertex2 << " 0\n";
       }
     }
     for(const Edge& e: highlightEdges) {
-      plot << matplotlibEdge(e, "b", 1, 2);
+      out << "E " << e.vertex1 << " " << e.vertex2 << " 1\n";
     }
-	  
-    int cnt = 0;
-    for(const Position& p: vertices) {
-      plot << "cir = plt.Circle(" << p << ", 5, color=\"red\", fill=True, zorder=2)\n";
-      plot << "ax.add_patch(cir)\n";
-      plot << "plt.text(" << p.x << "," << p.y << "," << cnt++
-	   << ", ha=\"center\", ma=\"center\", va=\"center\", zorder=3)\n";
+    out.close();
+    // the Python command is python3 on most Macs and Linux, python on Windows
+    string args = " plot_graph.py " + file_name;
+    if (system(("python3" + args).c_str()) != 0 &&
+        system(("python" + args).c_str()) != 0) {
+      cerr << "Could not run Python: try  python3" << args << "\n";
     }
-    plot << "plt.show()\n";
-    plot.close();
-    sleep(0.2);
-    string cmd = "python3 " + string(file_name) + " &";
-    system(cmd.c_str());
   }
 
   vector<Edge> prims();
   vector<Edge> kruskals();
 
-private:
-  inline
-  string matplotlibEdge(const Edge& e, string col="ro", int zorder=0, double lw=1) const {
-    Position v1 = vertices[e.vertex1];
-    Position v2 = vertices[e.vertex2];
-    stringstream ss;
-    ss << "plt.plot([" << v1.x << "," << v2.x << "],["
-       << v1.y << "," << v2.y << "], \""
-       << col << "-\", zorder=" << zorder << ", linewidth=" << lw << ")\n";
-    return ss.str();
-  }
 };
 
 
@@ -270,7 +256,7 @@ vector<Edge> Graph::prims() {
 
   // You need to fill this in
 
-  draw(mst, "Prim's Algorithm", "prims.py");
+  draw(mst, "Prim's Algorithm", "prims.txt");
   return mst;
 }
 
@@ -279,7 +265,7 @@ vector<Edge> Graph::kruskals() {
   
   // You need to fill this in
   
-  draw(mst, "Kruskal's Algorithm", "kruskals.py");
+  draw(mst, "Kruskal's Algorithm", "kruskals.txt");
   return mst;
 }
 

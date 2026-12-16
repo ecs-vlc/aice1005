@@ -1,11 +1,11 @@
 <html>
   <head>
-<title>AICE1000 Lab A2</title>
+<title>AICE1005 Lab A2</title>
 </head>
 <body>
-<h1>AICE1000 Algorithms and Analysis Lab A2</h1>
+<h1>AICE1005 Algorithms and Analysis Lab A2</h1>
 
-<p>Today we are going to write C++ code.  We will implement two data structures, a queue based on a circular array and a ring.  We are going to use a unit testing that I will provide.  Your task is to pass all the unit tests through writing elegant and correct code.  If you have passed all the units test then you may show this to a demonstrator and then leave.  Otherwise you will need to work to the end of the session to get full marks.</p>
+<p>Today we are going to write C++ code.  We will implement two data structures, a queue based on a circular array and a ring.  We are going to use unit tests that I will provide.  Your task is to pass all the unit tests through writing elegant and correct code.  If you have passed all the unit tests then you may show this to a demonstrator and then leave.  Otherwise you will need to work to the end of the session to get full marks.</p>
 
 <p><strong>You may work on your own or in a group of two.</strong></p>
 
@@ -55,7 +55,7 @@
 
 <ol>
   <li>I provide you with a header file <a href="code/Queue.h">Queue.h</a>, a test file <a href="code/test_queue.cc">test_queue.cc</a> and a second header file <a href="code/doctest.h">doctest.h</a> to do unit testing and a makefile.  Download these to a directory.
-  <li>You should be able to compile these to get an executably file <code>test_queue</code>.
+  <li>You should be able to compile these to get an executable file <code>test_queue</code>.
   <li>If you run <code>test_queue</code> it should tell you that you have failed most of the tests.  <code>test_queue</code> uses <a href="https://github.com/doctest/doctest">doctest</a> to do unit testing.
   <li>Your job is to fill in the implementation in <code>Queue.h</code> so that the code passes all the tests (don't change <code>test_queue.cc</code>).  Note I have written functions templates for all the member functions of class <code>Queue&lt;T&gt;</code>, but you need to replace these with working code.  The default capacity should be 8. If there are more than 8 items in the queue you should double the capacity.  All functions should be &Theta;(1)
   <li>There are lots of hints <a href="hints.html">here.</a>

@@ -26,7 +26,7 @@
 
 ## Getting Started
 
-- Yes you are going to do this in C++, don't painic, I have already written the C++ plumbing for you
+- Yes you are going to do this in C++, don't panic, I have already written the C++ plumbing for you
 - Make sure you are compiling with a C++ compiler (e.g. g++) not a C compiler
 - For this lab you only need to edit `Queue.h`
 - You compile and run `test_queue.cc` which calls `Queue.h`
@@ -41,7 +41,6 @@
 |-------------|----------------|-----------------|
 | Declare a variable| `int x;`   | `T x;`        |
 | Instantiate an array | `int* a = new int[20];` | `T* a = new T[20];` |
-| Alternatively | `int[] a = new int[20];` | `T[] a = new T[20];` |
 | Define functions | `int f(int x)` | `T f(T x)` |
  
 ## Classes
@@ -63,7 +62,7 @@
 - Rather than `malloc` and `free` C++ has `new` and `delete`
 - To create an array of integers of size `n` use
 <pre><code>
-    int[] a = new int[n];
+    int* a = new int[n];
 </pre></code>
 - The variables you create with `new` you need to release with `delete`
 <pre><code>

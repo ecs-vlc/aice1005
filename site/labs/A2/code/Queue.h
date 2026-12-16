@@ -3,7 +3,7 @@
 
 template <typename T>
 class Queue {
-public:                        // Don't change the public intergace
+public:                        // Don't change the public interface
   Queue();
   Queue(const Queue<T>&);
   ~Queue();
@@ -16,12 +16,12 @@ public:                        // Don't change the public intergace
 private:
   T* items;                    // You may want to change these
   unsigned front;              // although they provide sufficient
-  unsigned num_items;          // infromation to construct a queue
+  unsigned num_items;          // information to construct a queue
   unsigned capacity_size;
 };
 
 /* You need to change all the functions below.  I put in enough details
-   to ensure the code would compile.  It does work at the moment.  */
+   to ensure the code would compile.  It does not work yet.  */
 
 /* Constructor; should create an empty queue with capacity 8 */
 
@@ -43,7 +43,7 @@ Queue<T>::~Queue() {}
 template <typename T>
 void Queue<T>::enqueue(const T& item) {}
 
-/* dequeue: remove the first element in the queue and returns it (in the standard library top() would return the first element in the queuue but not remove it.  pop() would remove the first element in the queue, but not return anything).  This should throw std::out_of_range when the queue is empty */
+/* dequeue: remove the first element in the queue and returns it (in the standard library top() would return the first element in the queue but not remove it.  pop() would remove the first element in the queue, but not return anything).  This should throw std::out_of_range when the queue is empty */
 
 template <typename T>
 T Queue<T>::dequeue() {return T(-1);}

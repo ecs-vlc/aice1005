@@ -59,4 +59,22 @@ TEST_CASE("Test Queue") {
     CHECK(queue.dequeue()==4);
     CHECK(queue.is_empty()==true);
   }
+
+  SUBCASE("Copy a queue that has wrapped round") {
+    for(int i=0; i<6; ++i) {
+      queue.enqueue(i);
+    }
+    for(int i=0; i<5; ++i) {
+      queue.dequeue();                  // the front is now part way along
+    }
+    for(int i=6; i<12; ++i) {
+      queue.enqueue(i);                 // these wrap round the end of the array
+    }
+    Queue<int> queue2(queue);
+    CHECK(queue2.size()==7);
+    for(int i=5; i<12; ++i) {
+      CHECK_MESSAGE(queue2.dequeue()==i, "the copy should keep the order");
+    }
+    CHECK(queue.size()==7);
+  }
 }

@@ -331,3 +331,14 @@ TSWLatexianTemp*
 __pycache__/
 lectures/build_tmp/
 notes/_build/
+
+## Labs: outputs and programs that running the lab code creates
+.DS_Store
+*.o
+site/labs/A1/code/graph_colouring
+site/labs/A1/code/colouring.txt
+site/labs/A2/code/test_queue
+site/labs/A2/code/test_ring
+site/labs/A3/code/graph
+site/labs/A3/code/*.txt
+site/labs/A4/charCount

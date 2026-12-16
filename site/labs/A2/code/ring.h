@@ -71,7 +71,7 @@ template <typename T>
 int Ring<T>::capacity() const {return 999;}
 
 
-/* constructure for the nested class iterator: note that this has access to the data held in ring */
+/* constructor for the nested class iterator: note that this has access to the data held in ring */
 
 template <typename T>
 Ring<T>::iterator::iterator(Ring& p, int i): parent(p) {}

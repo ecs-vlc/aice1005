@@ -1,8 +1,9 @@
 #include <iostream>
 #include <fstream>
 #include <vector>
-#include <math.h>
+#include <cmath>
 #include <cstdlib>
+#include <string>
 using namespace std;
 
 
@@ -48,45 +49,25 @@ public:
     return pair<int, vector<int>>(best_cost, best_so_far);
   }
 
-  void print(const vector<int>& colouring, int cost) {
-    vector<pair<double, double> > location(n);
+  /* Write the graph and its colouring to a text file.  The Python script
+     plot_colouring.py draws it.  The file holds
+       n cost                  on the first line
+       x y colour              one line for each vertex
+       i j                     one line for each edge                  */
+  void save(const vector<int>& colouring, int cost, const string& file_name) {
+    const double pi = 3.14159265358979323846;   // M_PI is not standard C++
+    ofstream out(file_name);
+    out << n << " " << cost << "\n";
     for(int i=0; i<n; ++i) {
-      location[i].first = cos(2*M_PI*i/n);
-      location[i].second = sin(2*M_PI*i/n);
+      out << cos(2*pi*i/n) << " " << sin(2*pi*i/n) << " " << colouring[i] << "\n";
     }
-
-
-    ofstream outFile("./colouring.py");
-    outFile << "import matplotlib.pyplot as plt\n";
-    outFile << "import matplotlib.patches as patches\n";
-    outFile << "fig, ax = plt.subplots()\n";
-    outFile << "plt.title(\"cost=" << cost << "\")\n";
-
     for(int i=1; i<n; ++i) {
       for(int neigh: neighbours[i]) {
-	string col = (colouring[i]==colouring[neigh])? "red": "black";
-	outFile << "plt.plot([" << location[i].first << ","
-		<< location[neigh].first << "], ["
-		<< location[i].second << ","
-		<< location[neigh].second << "], \"" << col <<"\", lw=2)\n";
+        out << i << " " << neigh << "\n";
       }
     }
-    vector<string> colours = {"red", "yellow", "blue", "green",
-			      "cyan", "magenta", "orange", "brown"};
-    for(int i=0; i<n; ++i) {
-      outFile << "ax.add_patch( patches.Circle( (" << location[i].first
-	      << "," << location[i].second << "), 0.08, edgecolor=\"black\", "
-	      << "facecolor=\"" << colours[colouring[i]]
-	      << "\", fill=True, zorder=5))\n";
-    }
-    outFile << "ax.axis('equal')\nplt.axis('off')\nplt.show()\n";
-    outFile.close();
-    int returnCode = system("python colouring.py");
-    if (returnCode!=0) {
-      cerr << "python colouring.py command failed\n";
-      cerr << "Try running in terminal\n";
-    }
   }
+
   
 private:
   int n;
@@ -113,16 +94,26 @@ int main(int argc, char* argv[]) {
         return 1;
     }
     
-    if (colours < 2 || colours > 10) {
-        cout << "Invalid input! Number of colours must be between 2 and 30." << endl;
+    if (colours < 2 || colours > 8) {      // plot_colouring.py names 8 colours
+        cout << "Invalid input! Number of colours must be between 2 and 8." << endl;
         return 1;
     }
     
+    // Set this to false when you time the program: plotting is slow
+    const bool show_plot = true;
+
     Graph graph(vertices, 0.5);
 
     pair<int, vector<int> > colouring(graph.best_colouring(colours));
+    cout << "Least number of colour conflicts: " << colouring.first << endl;
 
-    graph.print(colouring.second, colouring.first);
-    
+    graph.save(colouring.second, colouring.first, "colouring.txt");
+    if (show_plot) {
+      // the Python command is python3 on most Macs and Linux, python on Windows
+      if (system("python3 plot_colouring.py colouring.txt") != 0 &&
+          system("python plot_colouring.py colouring.txt") != 0) {
+        cerr << "Could not run Python: try  python3 plot_colouring.py colouring.txt\n";
+      }
+    }
     return 0;
 }
