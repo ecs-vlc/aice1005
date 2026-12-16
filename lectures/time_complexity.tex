@@ -538,13 +538,13 @@ for(int i=0; i<n; i++)  {
     bounds\pause
   \item The upper bound we write using \emph{big-O} notation
     \begin{itemize}
-    \item The above algorithm is an $O(n^2)$ algorithm
-    \item I.e. it runs in no more than order $n^2$ operations
+    \item Whatever the condition, the above code takes no more than
+      order $n^2$ operations: its worst-case time is $O(n^2)$
     \end{itemize}\pause
   \item The lower bound we write using \emph{big-Omega} notation
     \begin{itemize}
-    \item The above algorithm is an $\Omega(n)$ algorithm
-    \item I.e. it runs in no less than order $n$ operations
+    \item It always takes at least order $n$ operations: even its
+      best-case time is $\Omega(n)$
     \end{itemize}\pause
   \end{itemize}
 \end{PauseHighLight}
@@ -558,11 +558,11 @@ for(int i=0; i<n; i++)  {
 
 \begin{PauseHighLight}
   \begin{itemize}
-  \item An algorithm that runs in $f(n)$ operations is $O(g(n))$ if
-    \begin{displaymath}
-      \lim_{n\rightarrow\infty} \frac{f(n)}{g(n)} = c \qquad
-      \mbox{where $c$ is a finite constant (could be zero)}\pause
-    \end{displaymath}
+  \item A run time $f(n)$ (e.g.\ the worst case) is $O(g(n))$ if
+    $f(n)\leq c\,g(n)$ for some constant $c>0$ and all large enough $n$\pause
+  \item A quick test: it is if
+    $\displaystyle\lim_{n\rightarrow\infty} \frac{f(n)}{g(n)}$ is finite
+    (it could be zero)\pause
   \item E.g. $f(n)=3\,n^2 + 2\,n + 12$
     \begin{align*}
       \lim_{n\rightarrow\infty} \frac{f(n)}{g(n)} &=
@@ -588,11 +588,11 @@ for(int i=0; i<n; i++)  {
 
 \begin{PauseHighLight}
   \begin{itemize}
-  \item An algorithm that runs in $f(n)$ operations is $\Omega(g(n))$ if
-    \begin{displaymath}
-      \lim_{n\rightarrow\infty} \frac{g(n)}{f(n)} = c \qquad
-      \mbox{where $c$ is a finite constant (could be zero)}\pause
-    \end{displaymath}
+  \item A run time $f(n)$ is $\Omega(g(n))$ if $f(n)\geq c\,g(n)$ for
+    some constant $c>0$ and all large enough $n$\pause
+  \item A quick test: it is if
+    $\displaystyle\lim_{n\rightarrow\infty} \frac{g(n)}{f(n)}$ is finite
+    (it could be zero)\pause
   \item E.g. $f(n)=3\,n^2 + 2\,n + 12$
     \begin{align*}
       \lim_{n\rightarrow\infty} \frac{g(n)}{f(n)} &=
@@ -621,11 +621,10 @@ for(int i=0; i<n; i++)  {
 
 \begin{PauseHighLight}
   \begin{itemize}
-  \item An algorithm that runs in $f(n)$ operations is $\Theta(g(n))$ if
-    \begin{displaymath}
-      \lim_{n\rightarrow\infty} \frac{g(n)}{f(n)} = c \qquad
-      \mbox{where $c$ is a finite non-zero constant}\pause
-    \end{displaymath}
+  \item A run time $f(n)$ is $\Theta(g(n))$ if
+    $c_1\,g(n)\leq f(n)\leq c_2\,g(n)$ for constants $c_1, c_2>0$ and all
+    large enough $n$\pause{} (quick test:
+    $\lim_{n\rightarrow\infty} f(n)/g(n)$ is finite and not zero)\pause
   \item That is, $f(n)=\Theta(g(n))$ if
     \begin{displaymath}
       f(n) = O(g(n)) \quad \mbox{and} \quad f(n) = \Omega(g(n))\pause
@@ -649,6 +648,9 @@ for(int i=0; i<n; i++)  {
   \item often people say they have an $O(n^2)$ algorithm when in fact they mean
     they have a $\Theta(n^2)$ algorithm\pause{} (a much stronger result)\pauseb
   \item Note that an $O(n^2)$ algorithm is also an $O(n^3)$ algorithm\pause
+  \item Worst case and best case are a separate question: insertion sort's
+    worst-case time is $\Theta(n^2)$, its best-case time
+    $\Theta(n)$\pause
   \item Strictly an $O(n^2)$ algorithm \emph{may not} be faster than an
     $O(n^3)$ algorithm when $n$ becomes larger\pause
   \item A $\Theta(n^2)$ algorithm \emph{will} be faster than a $\Theta(n^3)$

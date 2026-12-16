@@ -9,7 +9,7 @@
 
 \vspace{-2cm}
 \begin{center}
-  \includegraphics[height=10cm]{Simplex_description.png}
+  \includegraphics[height=9cm]{simplexWalk}
 \end{center}
 \keywords{linear programming, simplex methods, iterative search}
 %%%%%%%%%%%%%%%%%%%%%%% Next Slide %%%%%%%%%%%%%%%%%%%%%%%
@@ -26,7 +26,7 @@
    \end{enumerate}
 \end{minipage}\hfill
 \begin{minipage}{10cm}
-  \includegraphics[width=10cm]{Simplex_description.png}
+  \includegraphics[width=9cm]{simplexWalk}
 \end{minipage}
 \end{slide}
 \addtocounter{outlineitem}{1}
@@ -75,13 +75,14 @@
   \begin{itemize}
   \item Because the objective function is linear ($\bm{c}\cdot \bm{x}$)
     there is a direction where the objective is always improving\pause
-  \item Thus, the optima cannot lie in the interior of the search space\pause
-  \item When we meet a constraint that limits the direction we can move,
+  \item Thus, the optima cannot lie in the interior of the search space
+    (unless $\bm{c}=\bm{0}$)\pause
+  \item When we meet a constraint it limits the direction we can move,
     but we can still move along the constraint\pause
-  \item We then meet another constraint which restricts the direction we
-    can move by two degrees of freedom\pause
-  \item Eventually, we will reach $m$ constraints which defines a vertex
-    of the feasible region and is optimal\pause
+  \item We then meet another constraint, which removes another
+    direction\pause
+  \item Eventually, with $n$ variables, $n$ constraints are tight: we are
+    at a vertex of the feasible region\pause
   \end{itemize}
 \end{PauseHighLight}
 
@@ -90,52 +91,11 @@
 
 %%%%%%%%%%%%%%%%%%%%%%% Next Slide %%%%%%%%%%%%%%%%%%%%%%%
 
-\begin{slide}
-\section{Transforming Linear Programs}
 
-\begin{PauseHighLight}
-  \begin{itemize}
-  \item We can always transform an inequality constraint into an
-    equality constraint by adding slack variables
-  \item E.g.
-    \begin{align*}
-      \bm{a}_1\cdot\bm{x} &\geq 0 &\Rightarrow& &
-      \bm{a}_1\cdot\bm{x} - z_1 &=0 \quad z_1 \geq 0 \\ 
-      \bm{a}_2\cdot\bm{x} &\leq 0 &\Rightarrow& &
-      \bm{a}_2\cdot\bm{x} + z_2 &=0 \quad z_2 \geq 0
-    \end{align*}
-    $z_1$ (the excess) and $z_2$ (the deficit) are known as slack
-    variables\pause
-  \item A linear program with just equality constraints and
-    non-negativity constraints is said to be in
-    normal form\pause
-  \end{itemize}
-\end{PauseHighLight}
-
-\end{slide}
 
 %%%%%%%%%%%%%%%%%%%%%%% Next Slide %%%%%%%%%%%%%%%%%%%%%%%
 
-\begin{slide}
-\section[-2]{Solving Linear Programming}
 
-\pb\pause \pauselevel{=1}
-\begin{minipage}{0.5\linewidth}
-\begin{center}
-  \multipdf[width=\linewidth]{normalForm}\pause
-\end{center}  
-\end{minipage}\hfil
-\begin{minipage}{0.45\linewidth}
-  \begin{itemize}
-  \item The basic feasible points for LP problems with $n$ variables and
-    $m$ constraints have at least $n-m$ zero variables\pause
-  \item Typical number of basic feasible solutions is
-    $\binom{n}{m}\geq\left(\frac{n}{m}\right)^m$\pause
-  \item Simplex algorithm organises iterative search for global solutions\pause
-  \end{itemize}
-\end{minipage}
-
-\end{slide}
 
 
 %%%%%%%%%%%%%%%%%%%%%%% Next Slide %%%%%%%%%%%%%%%%%%%%%%%
@@ -177,10 +137,8 @@
   \item Note that some of the variables might be slack variables\pause
   \item We consider the case when there are more variables than
     additional constraints, i.e. $n>m$\pause
-  \item This is usually be the case, but\ldots\pause
-  \item If this isn't true it turns out you can consider an equivalent
-    problem (dual problem) where you have a variable for each constraint
-    and a constraint for each variable\pause
+  \item With slack variables this is automatic: every inequality brings
+    its own slack variable\pause
   \end{itemize}
 \end{PauseHighLight}
 
@@ -193,14 +151,147 @@
 
 \begin{PauseHighLight}
   \begin{itemize}
-  \item In total we have $n$ equality and $m$ non-negativity constraints\pause
-  \item $m$ constraints must be satisfied to be at a vertex of feasible
-    region\pause
-  \item So at least $n-m$ of the non-negativity constraints are
-    satisfied (i.e. $x_i=0$)\pause
+  \item In total we have $m$ equality and $n$ non-negativity constraints\pause
+  \item A vertex needs $n$ tight constraints: the $m$ equalities and at
+    least $n-m$ of the non-negativity constraints\pause
+  \item So at least $n-m$ variables are zero ($x_i=0$)\pause
   \item The $n-m$ variables that are zero are said to be \emph{non-basic
     variables}\pause
   \item The other $m$ variables are said to be \emph{basic variables}\pause
+  \end{itemize}
+\end{PauseHighLight}
+
+\end{slide}
+
+%%%%%%%%%%%%%%%%%%%%%%% Next Slide %%%%%%%%%%%%%%%%%%%%%%%
+
+
+
+%%%%%%%%%%%%%%%%%%%%%%% Next Slide %%%%%%%%%%%%%%%%%%%%%%%
+
+
+
+%%%%%%%%%%%%%%%%%%%%%%% Next Slide %%%%%%%%%%%%%%%%%%%%%%%
+\Outline % Simplex Method
+%%%%%%%%%%%%%%%%%%%%%%% Next Slide %%%%%%%%%%%%%%%%%%%%%%%
+
+\begin{slide}
+\section{The Simplex Method}
+
+\begin{PauseHighLight}
+  \begin{itemize}
+  \item Start at a vertex of the feasible region (a basic feasible
+    solution)\pause
+  \item Move along an edge to a neighbouring vertex with a better
+    objective\pause
+  \item Stop when no neighbouring vertex is better: the region is convex,
+    so this vertex is optimal\pause
+  \item The bookkeeping: at each vertex, rewrite the equations so that
+    the zero-valued (non-basic) variables are on the right\pause
+  \end{itemize}
+\end{PauseHighLight}
+
+\end{slide}
+
+%%%%%%%%%%%%%%%%%%%%%%% Next Slide %%%%%%%%%%%%%%%%%%%%%%%
+
+\begin{slide}
+\section[-1]{The Dictionary}
+
+\begin{PauseHighLight}
+  \begin{itemize}
+  \item Write $f$ and each basic variable in terms of the non-basic
+    variables (the \emph{restricted normal form}, or \emph{dictionary})\pause
+  \item Chairs and tables: maximise $30x_1 + 50x_2$ with $2x_1+4x_2 \leq 40$
+    (wood) and $3x_1+2x_2 \leq 36$ (hours); slack variables $x_3$, $x_4$
+    \begin{align*}
+      f &= 30x_1 + 50x_2 \\
+      x_3 &= 40 - 2x_1 - 4x_2 \\
+      x_4 &= 36 - 3x_1 - 2x_2\pause
+    \end{align*}
+  \item At the vertex $x_1 = x_2 = 0$ we read off $x_3 = 40$, $x_4 = 36$,
+    $f = 0$\pause
+  \end{itemize}
+\end{PauseHighLight}
+
+\end{slide}
+
+%%%%%%%%%%%%%%%%%%%%%%% Next Slide %%%%%%%%%%%%%%%%%%%%%%%
+
+\begin{slide}
+\section[-1]{One Simplex Step}
+
+\begin{PauseHighLight}
+  \begin{enumerate}
+  \item Pick a non-basic variable with a \emph{positive} coefficient in
+    $f$: raising it from 0 improves $f$ (it \emph{enters})\pause
+  \item Raise it until the first basic variable reaches 0 (the
+    \emph{ratio test}): that variable \emph{leaves}\pause
+  \item Solve the leaving variable's equation for the entering one, and
+    substitute it everywhere (a \emph{pivot})\pause
+  \item Repeat\pause
+  \end{enumerate}
+  \begin{itemize}
+  \item When no coefficient in $f$ is positive, stop:
+    $f = \text{constant} - (\text{positive numbers})\times(\text{variables}\geq0)
+    \leq \text{constant}$, so the current vertex is optimal\pause
+  \end{itemize}
+\end{PauseHighLight}
+
+\end{slide}
+
+%%%%%%%%%%%%%%%%%%%%%%% Next Slide %%%%%%%%%%%%%%%%%%%%%%%
+
+\begin{slide}
+\section[-2]{Simplex in Action}
+\pb\pause\pauselevel{=1}
+\begin{center}
+  \multipdf[width=\linewidth]{simplexSteps}\pause
+\end{center}
+\end{slide}
+
+%%%%%%%%%%%%%%%%%%%%%%% Next Slide %%%%%%%%%%%%%%%%%%%%%%%
+
+\begin{slide}
+\section[-1]{The Tableau}
+
+\begin{PauseHighLight}
+  \begin{itemize}
+  \item A program stores only the numbers of the dictionary: the
+    \emph{tableau}\pause
+    \begin{center}
+      \begin{tabular}{c|r|rr}
+            & const & $x_1$ & $x_2$ \\ \hline
+        $f$   &  0 &  30 &  50 \\
+        $x_3$ & 40 &  $-2$ & $-4$ \\
+        $x_4$ & 36 &  $-3$ & $-2$
+      \end{tabular}\pause
+    \end{center}
+  \item One row for $f$ and one for each basic variable; one column for
+    the constants and one for each non-basic variable\pause
+  \item A pivot swaps a row label with a column label and updates every
+    entry: $O(mn)$ work per step\pause
+  \end{itemize}
+\end{PauseHighLight}
+
+\end{slide}
+
+%%%%%%%%%%%%%%%%%%%%%%% Next Slide %%%%%%%%%%%%%%%%%%%%%%%
+
+\begin{slide}
+\section{Awkward Problems}
+
+\begin{PauseHighLight}
+  \begin{itemize}
+  \item If no basic variable decreases as the entering variable rises
+    (no negative coefficient in its column), nothing stops it: the
+    problem is unbounded\pause
+  \item A basic variable can already be zero at a vertex (a
+    \emph{degenerate} vertex); a pivot may then not improve $f$\pause
+  \item With a careless choice of entering variable the method can then
+    cycle for ever\pause
+  \item Bland's rule (always choose the lowest-numbered candidate)
+    prevents cycling\pause
   \end{itemize}
 \end{PauseHighLight}
 
@@ -213,9 +304,10 @@
 
 \begin{PauseHighLight}
   \begin{itemize}
-  \item One of the tricky bits of tackling a linear program is to find
-    an initial feasible solution\pause
-  \item We do this in \emph{phase one} of the simplex program\pause
+  \item In the example $x_1=x_2=0$ was a vertex, because every constraint
+    was $\leq$ with $b\geq0$; in general we must first find a vertex\pause
+  \item We do this in \emph{phase one} of the simplex method (first
+    multiply any equation with $b_k<0$ by $-1$)\pause
   \item To do this for each additional constraint we add a new
     \emph{auxiliary variable} $\xi_k$, e.g.
     \begin{align*}
@@ -252,84 +344,6 @@
 \end{PauseHighLight}
 
 \end{slide}
-
-%%%%%%%%%%%%%%%%%%%%%%% Next Slide %%%%%%%%%%%%%%%%%%%%%%%
-\Outline % Simplex Method
-%%%%%%%%%%%%%%%%%%%%%%% Next Slide %%%%%%%%%%%%%%%%%%%%%%%
-
-\begin{slide}
-\section{Phase Two}
-
-\begin{PauseHighLight}
-  \begin{itemize}
-  \item In phase two we now have an initial basic feasible solution
-    (with $n-m$ zero variables)\pause
-  \item We then run the simplex algorithm on the original objective
-    function $f(\bm{x}) = \bm{c} \cdot \bm{x}$\pause
-  \item That is we move to a neighbouring vertex which gives the best
-    increase in the objective function\pause
-  \item To help organise this search we write the objective function and
-    constraints in a \emph{restricted normal form} and then build a
-    \emph{tableau} showing the \textit{basic variables} and the
-    \textit{non-basic variables}\pause
-  \end{itemize}
-\end{PauseHighLight}
-
-\end{slide}
-
-%%%%%%%%%%%%%%%%%%%%%%% Next Slide %%%%%%%%%%%%%%%%%%%%%%%
-
-\begin{slide}
-\section{Restricted Normal Form}
-
-\begin{PauseHighLight}
-  \begin{itemize}
-  \item To perform the moves between vertices it helps to represent the
-    problem in a \emph{restricted normal form}\pause
-  \item Starting from a basic feasible point we have a constraint for
-    each basic (non-zero) variable\pause
-  \item We write the constraints as an equality between basic and
-    non-basic (zero valued) variables\pause
-  \item Similarly we write the objective function in terms of non-basic
-    variables\pause
-  \item This is always possible as we can use the constraints to
-    eliminate the basic variables\pause
-  \end{itemize}
-\end{PauseHighLight}
-
-\end{slide}
-
-%%%%%%%%%%%%%%%%%%%%%%% Next Slide %%%%%%%%%%%%%%%%%%%%%%%
-
-\begin{slide}
-\section[-2]{Tableau}
-
-\pb
-\pause \pauselevel{=1}
-\begin{center}
-  \multipdf[width=\linewidth]{simplexAlg}\pause
-\end{center}
-\end{slide}
-
-%%%%%%%%%%%%%%%%%%%%%%% Next Slide %%%%%%%%%%%%%%%%%%%%%%%
-
-\begin{slide}
-\section{Awkward Problems}
-
-\begin{PauseHighLight}
-  \begin{itemize}
-  \item If there are any column with all entries positive then this
-    variable can be increase forever---this is a signal that the linear
-    programming problem is unbounded\pause
-  \item You can also find that a basic variable becomes zero---this is
-    known as a degenerate feasible vector\pause
-  \item It can by removed by exchanging variables on the left of the
-    inequality with variables on the right\pause
-  \item This makes the algorithm a bit more complex to implement\pause
-  \end{itemize}
-\end{PauseHighLight}
-
-\end{slide}
 %%%%%%%%%%%%%%%%%%%%%%% Next Slide %%%%%%%%%%%%%%%%%%%%%%%
 
 \begin{slide}
@@ -358,13 +372,13 @@
 
 \begin{PauseHighLight}
   \begin{itemize}
-  \item The time complexity of the updates is $O(n^2)$\pause
-  \item The critical question is how many updates are necessary\pause
-  \item It turns out that typically this is $O(n)$ making the simplex
-    algorithm $O(n^3)$\pause
-  \item However, it is possible to cook up problems where there is a
-    ``long path'' from the initial solution to the optimum which is
-    exponentially big\pause
+  \item Each pivot takes $O(mn)$ time\pause
+  \item The critical question is how many pivots are necessary\pause
+  \item In practice it is typically a small multiple of $m$, so roughly
+    $O(m^2 n)$ in all\pause
+  \item However, it is possible to cook up problems where the path from
+    the initial vertex to the optimum is exponentially long (Klee and
+    Minty, 1972)\pause
   \item Thus the worst case time is exponential, although this almost
     never happens in practice\pause
   \end{itemize}
@@ -382,8 +396,9 @@
   \item An alternative to the simplex method is the interior point
     method which always remains in the feasible region, away from the
     constraints\pause
-  \item These method iterate towards the constraints and are provably
-    polynomial\pause
+  \item These methods iterate towards the constraints and are provably
+    polynomial (Karmarkar, 1984; the first polynomial method was
+    Khachiyan's, 1979)\pause
   \item For small linear programming problems they are out-performed in
     practice by the simplex method\pause
   \item On large and very large problems they seem to perform as well if
@@ -405,7 +420,7 @@
 \begin{PauseHighLight}
   \begin{itemize}
   \item Any problem that can be set up as a linear program can be solved
-    in polynomial time\pause
+    in polynomial time (by interior point methods)\pause
   \item One way is just to feed it to a LP-solver\pause
   \item Sometimes the problems are important enough and have such a
     distinctive formulation that faster specialised algorithms have been
@@ -429,7 +444,7 @@
   \item We choose one vertex as the source and a second vertex as a
     sink\pause
   \item Each edge has a flow capacity that cannot be exceeded\pause
-  \item The problem is to maximise the flow between source of sink\pause
+  \item The problem is to maximise the flow between source and sink\pause
   \item This can be used to model the flow of a fluid, parts in an
     assembly line, current in an electrical circuit or packets through a
     communication network\pause
@@ -443,20 +458,15 @@
 \begin{slide}
 \section[-2]{Example}
 
-\begin{PauseHighLight}
-  \begin{itemize}
-  \item Consider a firm that has to ship haggis from Edinburgh to
-    Southampton\pause
-  \item The shipping firm transports this in crates which it sends
-    through intermediate cities\pause
-  \item The number of crates is limited by the size of the lorries it
-    uses\pause
-    \begin{center}
-      \includegraphics[width=0.6\linewidth]{maxFlow}
-    \end{center}
-  \end{itemize}
-\end{PauseHighLight}
-
+\pb
+\begin{itemize}\squeeze
+\item Ship haggis from Edinburgh to Southampton, in crates sent through
+  intermediate cities\pauseh
+\item The number of crates on each route is limited by the lorries\pauseh
+\end{itemize}
+\begin{center}\pauselevel{=2}
+  \multipdf[width=0.62\linewidth]{maxFlow}\pause
+\end{center}
 \end{slide}
 
 
@@ -473,11 +483,11 @@
     f(i,j) \leq c(i,j)$\pause
   \item For all vertices except the source ($s$) and sink ($t$) we assume
     \begin{align*}
-      \forall i \in \mathcal{V}/\{s,t\} \quad\quad
+      \forall i \in \mathcal{V}\setminus\{s,t\} \quad\quad
     \sum_{j\in\mathcal{V}| (i,j)\in\mathcal{E}} f(i, j) = 
-    \sum_{j\in\mathcal{V}| (i,j)\in\mathcal{E}} f(j, i)
+    \sum_{j\in\mathcal{V}| (j,i)\in\mathcal{E}} f(j, i)
     \end{align*}
-    (i.e. no flow is lost from source to sink)\pause
+    (i.e. what flows in flows out)\pause
   \item We want to maximise the flow from the source
     \begin{align*}
       \sum_{i\in\mathcal{V}| (s,i)\in\mathcal{E}} f(s,i)\pause
@@ -494,17 +504,16 @@
 
 \begin{PauseHighLight}
   \begin{itemize}
-  \item As set up we have a linear objective function with linear
-    constraints\pause
-  \item We can therefore solve this problem with a LP-solver\pause
-  \item (Note the solution will typically involve a fraction flow)\pause
-  \item However, this is such a classic problem with a distinctive
-    structure that we can solve it more quickly with other
+  \item The objective and constraints are linear, so an LP-solver
+    works\pause{} {\small (with whole-number capacities every vertex is a
+    whole-number flow)}\pause
+  \item But it is such a classic problem that there are faster
     algorithms\pause
-  \item The classic algorithm is the Ford-Fulkerson method with run time
-    $O(|\mathcal{E}| \times f_{\max})$ where $f_{\max}$ is the maximum
-    flow, although we
-    won't cover this in the course\pause
+  \item The classic algorithm is the Ford--Fulkerson method (push flow
+    along paths with spare capacity) with run time
+    $O(|\mathcal{E}| \times f_{\max})$ for whole-number capacities\pause
+  \item The maximum flow equals the smallest total capacity of edges whose
+    removal cuts $s$ off from $t$ (max-flow min-cut)\pause
   \end{itemize}
 \end{PauseHighLight}
 
@@ -524,7 +533,7 @@
       $c(a,t)$\pause
     \item We want to assign an agent to one task so as to minimise the
       total cost\pause
-    \item Consider a taxi firm with taxi's at 5 different locations and 5
+    \item Consider a taxi firm with taxis at 5 different locations and 5
       requests to fulfil.  The cost is the distance to the clients.  Which
       taxi should go to which client?\pause
     \end{itemize}
@@ -547,14 +556,15 @@
     problem
     \begin{align*}
       \min_{\bm{x}} \sum_{a\in\mathcal{A}, t\in\mathcal{T}} c(a,t)
-      x_{a,t}\\
-      \text{subject to}\\
+      x_{a,t} \quad \text{subject to}\\
       \forall a\in\mathcal{A} \quad \quad \sum_{t\in\mathcal{T}} x_{a,t}
       = 1 \\
       \forall  t\in\mathcal{T} \quad \quad \sum_{a\in\mathcal{A}} x_{a,t}
       = 1 \\
-      \forall (a,t)\in(\mathcal{A},\mathcal{T}) \quad \quad x_{a,t}\geq 0\pause
+      \forall a\in\mathcal{A},\, t\in\mathcal{T} \quad \quad x_{a,t}\geq 0\pause
     \end{align*}
+  \item {\small We need not ask for $x_{a,t}\in\{0,1\}$: every vertex of
+    this region is an assignment}\pause
   \end{itemize}
 \end{PauseHighLight}
 
@@ -571,11 +581,11 @@
     encountered\pause
   \item Although it can be solved using a generic LP-solver this is not
     the most efficient algorithm\pause
-  \item The most efficient algorithm is the Hungarian algorithms\pause
+  \item The classic algorithm is the Hungarian algorithm (Kuhn,
+    1955)\pause
   \item This is rather complex (having once implemented it I can tell
     you from bitter experience it ain't easy)\pause
-  \item Its worst case time is $O(n^3)$ although it frequently takes
-    $\Theta(n^2)$\pause
+  \item Its worst case time is $O(n^3)$\pause
   \end{itemize}
 \end{PauseHighLight}
 
@@ -589,7 +599,8 @@
   \begin{itemize}
   \item If we have linear constraints and a quadratic objective function
     then we have a quadratic programming problem\pause
-  \item Again this can be solved in polynomial time\pause
+  \item If the objective is convex (bowl-shaped) this can again be solved
+    in polynomial time; in general it is NP-hard\pause
   \item Many of the ideas used are the same as for linear programming\pause
   \item This also has important applications in science and
     engineering\pause

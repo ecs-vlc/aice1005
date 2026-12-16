@@ -65,10 +65,11 @@
     \begin{center}
       \includegraphics[width=0.9\linewidth]{realRepresentation}\pause
     \end{center}
-  \item $x = m \times 2^{e-t}$\pause
-  \item $t$ is precision so that if $e=t$, then $0.5 \leq x < 1$\pause
-  \item For IEEE double $t=1023$, $expon_{\min} = -1021$, $expon_{\max}=1024$\pause
-  \item Typical rounding error is $u=1\times10^{-16}$\pause
+  \item $x = \pm m \times 2^{e-t}$ with a $t$-bit mantissa
+    $2^{t-1}\leq m < 2^t$, so if $e=0$ then $0.5 \leq |x| < 1$\pause
+  \item For an IEEE double $t=53$, and $e$ runs from $-1021$ to $1024$\pause
+  \item The rounding error is at most $u=2^{-53}\approx1.1\times10^{-16}$
+    (relative)\pause
   \end{itemize}
 \end{PauseHighLight}
 
@@ -102,11 +103,16 @@
 
 \begin{PauseHighLight}
   \begin{itemize}
-  \item An overflow will cause a program to fall over at run time\pause
-  \item An underflow is ignored\pause
+  \item An overflow (beyond about $1.8\times10^{308}$) silently gives
+    \jl$inf$\pause
+  \item An underflow (below about $10^{-308}$) silently gives a tiny number or
+    0\pause
   \item This is usually innocuous, but can lead to trouble\pause
-  \item If you call \jl$log(x)$ or \jl$1.0/x$ but \jl$x$ has underflowed
-    then your program will crash\pause
+  \item If \jl$x$ has underflowed, \jl$log(x)$ gives \jl$-inf$ and
+    \jl$1.0/x$ gives \jl$inf$; \jl$0.0/0.0$ gives \jl$nan$ (not a
+    number)\pause
+  \item The program does not crash: \jl$inf$ and \jl$nan$ spread silently
+    through everything computed from them\pause
   \end{itemize}
 \end{PauseHighLight}
 
@@ -123,9 +129,8 @@
   \end{center}
   \vspace*{-3cm}
   \begin{itemize}
-  \item The distance between two real numbers $\Delta x$ grows with the
-    number such that $\Delta x/x \leq u$ where $u\approx 10^{-16}$ for
-    doubles\pause
+  \item The gap $\Delta x$ between neighbouring doubles grows with the
+    number: $\Delta x/|x| \leq 2u \approx 2.2\times 10^{-16}$\pause
   \item Measure relative error
     \begin{align*}
       \text{Relative error} = \left\vert \frac{\text{Approx} -
@@ -133,8 +138,32 @@
     \end{align*}
   \item Thus almost every operation is only accurate up to this small
     (relative) rounding error\pause
-  \item Most operations are carefully designed that these rounding errors are
-    unbiased so that the sum of random errors grows sub-linearly\pause
+  \item IEEE arithmetic rounds to the nearest value, so errors tend to
+    cancel: after $n$ operations the error often grows like $\sqrt{n}$
+    rather than $n$ (but not always)\pause
+  \end{itemize}
+\end{PauseHighLight}
+
+\end{slide}
+
+%%%%%%%%%%%%%%%%%%%%%%% Next Slide %%%%%%%%%%%%%%%%%%%%%%%
+
+\begin{slide}
+\section[-1]{Arithmetic Is Not Quite Arithmetic}
+
+\begin{PauseHighLight}
+  \begin{itemize}\squeeze
+  \item 0.1, 0.2 and 0.3 have no exact binary representation, so
+    \jl$0.1 + 0.2 == 0.3$ is \emph{false}: \jl$0.1 + 0.2$ gives
+    0.30000000000000004\pause
+  \item Addition is not associative: the order matters
+    \begin{gather*}
+      (0.1 + 0.2) + 0.3 = 0.6000000000000001 \neq 0.6 = 0.1 + (0.2 + 0.3)\\
+      (10^{16} + 1) - 10^{16} = 0 \neq 1 = (10^{16} - 10^{16}) + 1\pause
+    \end{gather*}
+  \item Adding a small number to a big one can lose it completely\pause
+  \item So never test doubles with \jl$==$, and add small numbers
+    first\pause
   \end{itemize}
 \end{PauseHighLight}
 
@@ -148,7 +177,7 @@
 \begin{PauseHighLight}
   \begin{itemize}
   \item There seems to be plenty of precision, so what's the problem?\pause
-  \item One issue is that its easy to lose precision\pause
+  \item One issue is that it's easy to lose precision\pause
   \item Consider estimating derivatives by finite differencing
     \begin{align*}
       f'(x) \approx \frac{f(x+\epsilon) -
@@ -162,8 +191,8 @@
     \begin{center}\small
       \begin{tabular}{|c|c|c|c|c|c|}\hline
         $\epsilon$ & $10^{-6}$ & $10^{-8}$ & $10^{-10}$ & $10^{-12}$ & $10^{-14}$  \\ \hline
-        relative error & $5\times 10^{-11}$ & $5\times10^{-9}$ &
-        $1\times 10^{-7}$ & $2\times10^{-5}$ &$ 6\times10^{-3}$ \\ \hline
+        relative error & $5\times 10^{-11}$ & $6\times10^{-9}$ &
+        $1\times 10^{-7}$ & $2\times10^{-5}$ &$ 7\times10^{-3}$ \\ \hline
       \end{tabular}\pause
     \end{center}
   \end{itemize}
@@ -183,7 +212,7 @@
     \begin{align*}
       x = \frac{-b \pm \sqrt{b^2 - 4\,a\,c\,}}{2\,a}\pause
     \end{align*}
-  \item If $b^2 \gg |4\,a\,x|$ then for one solution we end up
+  \item If $b^2 \gg |4\,a\,c|$ then for one solution we end up
     subtracting numbers very close\pause
   \item We rather use this equation to compute one solution
     \begin{align*}
@@ -209,13 +238,13 @@
   \item This is sometimes true, but we often use ``for loops'' where we
     might be losing accuracy all the time
     \begin{minipage}{0.5\linewidth}
-    \begin{java}
-      x = 1.6;
-      for (i=0; i<50; i++)
+    \begin{cpp}
+      double x = 1.6;
+      for (int i=0; i<50; i++)
          x = sqrt(x);
-      for (i=0; i<50; i++)
+      for (int i=0; i<50; i++)
          x = x*x;$\pause$
-    \end{java}
+    \end{cpp}
     \end{minipage}\hfill
     \begin{minipage}{0.15\linewidth}
       \includegraphics[width=\linewidth]{truncationError}\pauseb
@@ -232,20 +261,21 @@
 %%%%%%%%%%%%%%%%%%%%%%% Next Slide %%%%%%%%%%%%%%%%%%%%%%%
 
 \begin{slide}
-\section{Coping With Truncation Errors}
+\section{Coping With Rounding Errors}
 
 \begin{PauseHighLight}
   \begin{itemize}
   \item Nothing is exact so to check that $x = y$ we use
-    \begin{java}
-      abs(x-y) < 1.0e-10$\pause$  // a small constant
-    \end{java}
-  \item Sometimes sums that add up to 1 don't quite so we have not to
-    rely on anything being exact\pause
+    \begin{cpp}
+      abs(x-y) <= 1e-10*max(abs(x), abs(y))$\pause$
+    \end{cpp}
+  \item Sums that should add up to 1 may not quite, so don't rely on
+    anything being exact\pause
   \item Avoid operations that are likely to lose accuracy (e.g. by
     taking the difference of similar numbers) where possible\pause
-  \item Sometimes it pays to do some operations using higher precision
-    \jl$long double$\pause
+  \item Sometimes it pays to do some operations in higher precision
+    (\jl$long double$, though on some machines it is no longer than a
+    \jl$double$)\pause
   \item Make sure that errors are unbiased\pause
   \end{itemize}
 \end{PauseHighLight}
@@ -307,7 +337,7 @@
   \begin{align*}
     x^{(i+1)} = x^{(i)} - \frac{f(x^{(i)})}{f'(x^{(i)})}\pauseh 
   \end{align*}
-\item For $f(x)=x^2-2$ so $x^{(i+1)} = ((x^{(i)})^2-1)/(2\,x^{(i)})$ 
+\item For $f(x)=x^2-2$ this gives $x^{(i+1)} = ((x^{(i)})^2+2)/(2\,x^{(i)})$ 
   \pauseh\pauselevel{=1}
   \begin{center}
     \multipdf[width=0.8\linewidth]{newtonRaphson}\pause
@@ -340,8 +370,8 @@
 
 \pb\pause\pauselevel{=1}
 \begin{itemize}
-\item Newton Raphson only converges quadratically if you start close
-  enough to the solution\pauseh
+\item Newton--Raphson only converges quadratically if you start close
+  enough to the solution (and $f'\neq 0$ there)\pauseh
 \item Consider solving $x^6-1=0$ starting with $x^{(0)}=0.5$\pauseh
   \pauselevel{=1}
   \begin{center}
@@ -402,7 +432,7 @@
     elements\pause
   \item We want the truncation error to be around machine accuracy\pause
   \item For quick evaluation we need a strongly convergent series\pause
-  \item This often depend on the value of the argument we give to the
+  \item This often depends on the value of the argument we give to the
     function\pause
   \item Most special functions are approximated by different series
     depending on the input argument\pause
@@ -419,7 +449,7 @@
 \begin{PauseHighLight}
   \begin{itemize}
   \item Differential equations are used in many applications, for
-    example in modelling the motion of object\pause
+    example in modelling the motion of objects\pause
   \item A typical equation of motion might be
     \begin{align*}
       \frac{\dd^2 x(t)}{\dd t^2} = 2\,\frac{\dd x(t)}{\dd t} + 3\,x(t)
@@ -506,7 +536,7 @@
   \end{minipage}
   \vspace*{-2cm}
 \item Or $\mat{A} \bm{x} = \bm{b}$ with solution $\bm{x} = \mat{A}^{-1}
-  \mat{b}$\pause
+  \bm{b}$\pause
 \item Linear algebra is an abstraction allowing mathematicians,
   scientists and engineers to write solutions at a higher level\pause
 \item The job of the numerical analyst is to write the code that does
@@ -531,7 +561,7 @@
     \item Multiply matrices together
     \item Solving linear equations $\mat{A} \bm{x} = \bm{b}$
     \item Finding eigenvalues of symmetric and non-symmetric matrices
-    \item Performing singular valued decomposition\pause
+    \item Performing singular value decomposition\pause
     \end{itemize}
   \item These are important tasks that need to be done efficiently and
     reliably\pause
@@ -552,9 +582,9 @@
   \item Although we can solve this by computing $\mat{A}^{-1} \bm{b}$,
     finding the inverse of a matrix is typically a $\Theta(n^3)$
     operation\pause
-  \item It is preferable to decompose $\mat{A}$ into a product of a lower
-    triangular matrix $\mat{L}$ and an upper triangular matrix $\mat{U}$
-    which takes $\Theta(n^2)$ operations
+  \item It is better to decompose $\mat{A}$ into a lower triangular
+    $\mat{L}$ times an upper triangular $\mat{U}$: still $\Theta(n^3)$,
+    but about a third of the work, and more accurate
     \begin{align*}
       \mat{A} =
       \begin{pmatrix}
@@ -566,18 +596,18 @@
       \begin{pmatrix}
         1 & 0 & 0 \\
         0.75 & 1 & 0 \\
-        0.25 & 0.428 & 1
+        0.25 & \frac37 & 1
       \end{pmatrix}
       \begin{pmatrix}
         4 & 2 & 6\\
         0 & 3.5 & 4.5\\
-        0 & 0 & -4.28\\
+        0 & 0 & -\frac37\\
       \end{pmatrix}
       = \mat{L} \mat{U}\pause
     \end{align*}
-  \item Solving $\bm{x} = \mat{U}^{-1} (\mat{L}^{-1} \bm{b})$ is also
-    $\Theta(n^2)$ because of the structure of $\mat{L}$ and
-    $\mat{U}$\pause
+  \item Then solving $\bm{x} = \mat{U}^{-1} (\mat{L}^{-1} \bm{b})$ takes
+    only $\Theta(n^2)$ for each $\bm{b}$, because $\mat{L}$ and $\mat{U}$ are
+    triangular\pause
   \end{itemize}
 \end{PauseHighLight}
 
@@ -595,12 +625,11 @@
     lead to large rounding errors\pause
   \item The standard solution is to permute the rows of the
     matrix (aka pivoting) to prevent loss of accuracy\pause
-  \item In addition we can ``polish'' solutions
-    \begin{align*}
-      \mat{A} (\bm{x} + \delta\bm{x}) - \bm{b} = \bm{\epsilon}\pause
-    \end{align*}
-  \item Thus $\delta\bm{x} = \mat{A}^{-1} \bm{\epsilon}$ which we can
-    use to get an improved estimate of $\bm{x}$\pause
+  \item In addition we can ``polish'' a computed solution
+    $\hat{\bm{x}}$: compute the residual
+    $\bm{r} = \mat{A}\hat{\bm{x}} - \bm{b}$\pause
+  \item Solve $\mat{A}\,\bm{\delta} = \bm{r}$ (cheap, using $\mat{L}$ and
+    $\mat{U}$) and replace $\hat{\bm{x}}$ by $\hat{\bm{x}} - \bm{\delta}$\pause
   \end{itemize}
 \end{PauseHighLight}
 
@@ -639,19 +668,20 @@
 \section{Conditioning}
 
 \begin{PauseHighLight}
-  \begin{itemize}
+  \begin{itemize}\squeeze
   \item The size of the error in $\bm{x}$: $\mat{A}\,\bm{x}=\bm{b}$
     when $\bm{b}$ has error $\delta \bm{b}$ is
     \begin{align*}
       \|\delta \bm{x}\| = \| \mat{A}^{-1} \delta \bm{b}\| \pause \leq
       \| \mat{A}^{-1} \| \, \|\delta \bm{b}\|\pause
     \end{align*}
-  \item Where $\| \mat{A}^{-1} \|$ provides a measure of the size of
-    the error in the worst case\pause
-  \item For large matrices $\| \mat{A}^{-1} \|$ can be large meaning
-    that any error in $\bm{b}$ is potentially magnified significantly\pause
-  \item Such matrices are said to be ill-conditions\pause
-  \item Ill-conditioning is not to due with rounding errors but the
+  \item Relative to the size of $\bm{x}$:
+    $\frac{\|\delta\bm{x}\|}{\|\bm{x}\|} \leq \kappa(\mat{A})
+    \frac{\|\delta\bm{b}\|}{\|\bm{b}\|}$ with the \emph{condition number}
+    $\kappa(\mat{A}) = \|\mat{A}\|\,\|\mat{A}^{-1}\|$\pause
+  \item If $\kappa$ is large, small errors in $\bm{b}$ can be magnified
+    enormously: the matrix is \emph{ill-conditioned}\pause
+  \item Ill-conditioning is not to do with rounding errors but the
     structure of the matrix\pause
   \end{itemize}
 \end{PauseHighLight}
@@ -660,26 +690,7 @@
 
 %%%%%%%%%%%%%%%%%%%%%%% Next Slide %%%%%%%%%%%%%%%%%%%%%%%
 
-\begin{slide}
-\section[-1]{Linear Algebra}
 
-\begin{PauseHighLight}
-  \begin{itemize}
-  \item Linear algebra packages provide an important set of tools used
-    for solving linear equations\pause
-  \item Care has to be taken to ensure that needless operations (such as
-    inverting a matrix) are not done\pause
-  \item Algorithms must ensure that as little accuracy as possible is
-    lost (e.g. by permuting rows in LU-decomposition)\pause
-  \item Even when the algorithms are precise, small errors can get
-    amplified in some operations, which requires care in formulating the
-    problem\pause
-  \item The idea of poor conditioning (errors being amplified) is useful
-    in understanding many numerical tasks\pause
-  \end{itemize}
-\end{PauseHighLight}
-
-\end{slide}
 
 %%%%%%%%%%%%%%%%%%%%%%% Next Slide %%%%%%%%%%%%%%%%%%%%%%%
 

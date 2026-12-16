@@ -108,20 +108,23 @@ how run time grows.  Lecture 29 returns to the notation more carefully.
      exactly like $n^2$
 
 ** Definitions
-   * Let $f(n)$ be the number of operations.  If the limits exist, the
-     lecture's definitions are
-     * $f(n) = O(g(n))$ if $\lim_{n\to\infty} f(n)/g(n)$ is finite (it may be 0)
-     * $f(n) = \Omega(g(n))$ if $\lim_{n\to\infty} g(n)/f(n)$ is finite (it may be 0)
-     * $f(n) = \Theta(g(n))$ if $\lim_{n\to\infty} f(n)/g(n)$ is finite and
-       not 0, which is the same as being both $O(g(n))$ and $\Omega(g(n))$
+   * Let $f(n)$ be a number of operations for inputs of size $n$ (for
+     example the worst case, the largest over all inputs of that size).
+     * $f(n) = O(g(n))$ if there are constants $c>0$ and $n_0$ with
+       $f(n) \le c\,g(n)$ for all $n \ge n_0$
+     * $f(n) = \Omega(g(n))$ if there are constants $c>0$ and $n_0$ with
+       $f(n) \ge c\,g(n)$ for all $n \ge n_0$
+     * $f(n) = \Theta(g(n))$ if it is both $O(g(n))$ and $\Omega(g(n))$
+   * Quick tests, when the limits exist: $f(n) = O(g(n))$ if
+     $\lim_{n\to\infty} f(n)/g(n)$ is finite (it may be 0); $f(n) = \Omega(g(n))$
+     if $\lim_{n\to\infty} g(n)/f(n)$ is finite (it may be 0); and
+     $f(n) = \Theta(g(n))$ if $\lim_{n\to\infty} f(n)/g(n)$ is finite and not 0
    * For example $3n^2+2n+12$ is $O(n^2)$, $O(n^3)$, $\Omega(n^2)$ and
      $\Omega(n)$, so it is $\Theta(n^2)$; it is not $O(n)$ or $\Omega(n^3)$
-   * /For the curious./  The limit need not exist.  The run time
-     $f(n) = (2 + (-1)^n)\,n$ alternates between $n$ and $3n$, so $f(n)/n$
-     has no limit, yet $f(n)$ clearly grows like $n$.  The general
-     definition avoids limits: $f(n) = O(g(n))$ if there are constants
-     $c>0$ and $n_0$ with $f(n) \le c\,g(n)$ for all $n \ge n_0$.  Lecture
-     29 covers this
+   * The limit need not exist.  The run time $f(n) = (2 + (-1)^n)\,n$
+     alternates between $n$ and $3n$, so $f(n)/n$ has no limit and the
+     quick test says nothing, yet $f(n)$ is $\Theta(n)$ by the definition
+     ($n \le f(n) \le 3n$).  Lecture 29 returns to this
    * Big-O is the notation you will see most often, and it is often used
      when Big-Theta is meant.  Strictly, $O(n^2)$ is only an upper bound:
      an $O(n^2)$ algorithm is also $O(n^3)$, so knowing that one algorithm

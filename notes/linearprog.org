@@ -1,0 +1,258 @@
+#+TITLE: AICE1005: Algorithms and Analysis
+#+SUBTITLE: Subsidiary Notes --- Lecture 25: Use Linear Programming
+#+SETUPFILE: setup.org
+
+* Keywords
+  * linear program, objective, constraint, feasible region, convex, polytope, vertex, unbounded, infeasible, slack variable, normal form, basic solution, simplex method
+
+* Main Points
+
+After two lectures on hard problems, here is a large class of
+optimisation problems that can be solved exactly and fast: /linear
+programs/.  The cost and the constraints are all linear, which makes the
+set of allowed solutions a convex polytope, and an optimum can always be
+found at one of its corners.  This lecture sets up the problems; the next
+one (the simplex method) solves them.
+
+** Examples
+   * *The diet problem.*  Foods $f$ cost $p_f$ per kilogram, and we buy
+     $x_f$ kilograms of each.  Food $f$ contains $A_{vf}$ of vitamin $v$ per
+     kilogram, and we need at least $b_v$ of each vitamin.  Minimise the
+     cost:
+     \[
+       \min_{\mathbf{x}} \mathbf{p}\cdot\mathbf{x}
+       \quad\text{subject to}\quad
+       \mathbf{A}\mathbf{x} \geq \mathbf{b}, \quad \mathbf{x} \geq \mathbf{0}
+     \]
+     An inequality between vectors holds component by component:
+     $\mathbf{A}\mathbf{x}\geq\mathbf{b}$ means
+     $\sum_f A_{vf} x_f \geq b_v$ for every vitamin $v$
+   * *Transportation.*  Factory $f$ makes $x_{cf}$ of commodity $c$,
+     costing $p_{cf}$ per unit to ship.  Each factory has a capacity
+     ($\sum_c x_{cf} \leq b_f$), each commodity a demand
+     ($\sum_f x_{cf} = d_c$), and amounts are non-negative.  Minimise
+     $\sum_{c,f} p_{cf} x_{cf}$.  The variables have two indices, but they
+     are still just a list of numbers
+   * *Production* (used in the exercises and the experiment).  A workshop
+     makes chairs ($x_1$) and tables ($x_2$) for profits 30 and 50.  A
+     chair takes 2 units of wood and 3 hours, a table 4 units and 2 hours;
+     there are 40 units and 36 hours:
+     \[
+       \max\; 30x_1 + 50x_2 \quad\text{subject to}\quad
+       2x_1 + 4x_2 \leq 40,\;\; 3x_1 + 2x_2 \leq 36,\;\; x_1, x_2 \geq 0
+     \]
+   * Real problems (airline crews, refinery planning, supply chains) have
+     thousands to millions of variables, and commercial solvers handle
+     them routinely
+
+** Linear Programs in General
+   * A linear program minimises (or maximises) a linear function
+     $\mathbf{c}\cdot\mathbf{x}$ subject to linear constraints
+     ($\leq$, $\geq$ or $=$) and $\mathbf{x}\geq\mathbf{0}$
+   * The three key features: a linear objective, linear constraints, and
+     non-negative variables.  The last is not a real restriction: a
+     variable that may be negative can be written $x = x^+ - x^-$ with
+     $x^+, x^- \geq 0$
+   * Maximising and minimising are interchangeable:
+     $\max \mathbf{c}\cdot\mathbf{x} = -\min(-\mathbf{c})\cdot\mathbf{x}$,
+     and the same $\mathbf{x}$ is optimal for both.  Similarly
+     $\mathbf{a}\cdot\mathbf{x}\geq b$ is $-\mathbf{a}\cdot\mathbf{x}\leq -b$,
+     and an equality is two inequalities
+   * Strict inequalities ($<$) are not allowed: the optimum might then not
+     be attained.  Nor are products of variables, or "either/or"
+     conditions; requiring whole numbers (/integer/ programming) makes the
+     problem NP-hard
+   * History: Kantorovich (1939) for Soviet production planning, little
+     noticed; Dantzig (1947) independently, for the US Air Force, with the
+     simplex method; von Neumann saw at once that LP has a /dual/, linked to
+     the minimax theorem of his game theory.  Kantorovich and Koopmans
+     shared the 1975 Nobel prize in economics for it
+
+** The Feasible Region
+   * The /feasible region/ is the set of $\mathbf{x}$ satisfying every
+     constraint.  Each linear inequality keeps one side of a plane (a
+     /half-space/), so the feasible region is an intersection of
+     half-spaces: a /convex polyhedron/, or /polytope/ if it is bounded
+
+     #+ATTR_LATEX: :width 0.65\linewidth
+     #+CAPTION: The lecture's feasible region (white), with contours of the objective \(x_1+3x_2\) (dashed).
+     [[file:figures/feasibleSolutions-4.pdf]]
+   * /Convex/ means that the straight line between any two feasible points
+     is feasible: if $\mathbf{A}\mathbf{x}\leq\mathbf{b}$ and
+     $\mathbf{A}\mathbf{y}\leq\mathbf{b}$ then
+     $\mathbf{A}(\lambda\mathbf{x} + (1-\lambda)\mathbf{y}) \leq \mathbf{b}$
+     for $0\leq\lambda\leq1$
+   * The contours of a linear objective are parallel planes (lines in
+     2-D).  Pushing the contour as far as it goes in the improving
+     direction, it last touches the region at a vertex, or along an edge
+     or face that contains vertices.  So *if there is an optimum, there is
+     one at a vertex*.  (A linear function on a line segment is largest at
+     one of its ends; repeat the argument on edges and faces)
+
+     #+ATTR_LATEX: :width 0.65\linewidth
+     #+CAPTION: Improving a feasible point: move along \(\mathbf{c}\) until a constraint stops you, then along the constraint to a vertex.
+     [[file:figures/lpImprove-5.pdf]]
+   * Three things can go wrong: the region can be /empty/ (the constraints
+     contradict each other: infeasible); the objective can improve without
+     limit (/unbounded/); or many points can be optimal, when a constraint
+     is parallel to the contours.  Even then, some vertex is optimal
+
+     #+ATTR_LATEX: :width 0.45\linewidth
+     #+CAPTION: An unbounded problem: the objective improves without limit.
+     [[file:figures/unboundedSolution-1.pdf]]
+
+     #+ATTR_LATEX: :width 0.45\linewidth
+     #+CAPTION: Many optima: a constraint (red) is parallel to the contours.
+     [[file:figures/multipleSolutions-1.pdf]]
+   * *Searching the vertices.*  Start at a vertex and move along an edge
+     to a neighbouring vertex that is better; stop when none is.  Because
+     the region is convex and the objective linear, a vertex with no
+     better neighbour is optimal: unlike the heuristics of the last
+     lecture, this local search cannot get stuck at a local optimum.  That
+     is the simplex method
+
+     #+ATTR_LATEX: :width 0.4\linewidth
+     #+CAPTION: Walking along the edges of a polytope, always to the best neighbour, from a starting vertex to the optimum.
+     [[file:figures/simplexWalk.pdf]]
+
+** Normal Form and Slack Variables
+   * Turn each inequality into an equality with a new non-negative
+     /slack variable/:
+     \[
+       \mathbf{a}\cdot\mathbf{x} \leq b \;\to\; \mathbf{a}\cdot\mathbf{x} + z = b,
+       \qquad
+       \mathbf{a}\cdot\mathbf{x} \geq b \;\to\; \mathbf{a}\cdot\mathbf{x} - z = b,
+       \qquad z \geq 0
+     \]
+     $z$ measures how far the constraint is from being tight (the unused
+     wood, or the surplus vitamin).  Slack variables are treated exactly
+     like the others
+   * A program whose only constraints are equalities and
+     $\mathbf{x}\geq\mathbf{0}$ is in /normal form/:
+     \[
+       \min_{\mathbf{x}} \mathbf{c}\cdot\mathbf{x} \quad\text{subject to}\quad
+       \mathbf{A}\mathbf{x} = \mathbf{b}, \quad \mathbf{x}\geq\mathbf{0}
+     \]
+     with $m$ equations in $n$ variables.  Each equation is a plane (not
+     necessarily through the origin); together they leave an
+     \((n-m)\)-dimensional space, and $\mathbf{x}\geq\mathbf{0}$ cuts a polytope
+     out of it
+   * *Basic solutions.*  Choose $m$ of the variables (the /basic/ ones), set
+     the other $n-m$ to zero, and solve the $m$ equations for the basic
+     ones.  If the result is non-negative it is a /basic feasible
+     solution/, and these are exactly the vertices of the feasible region.
+     So a vertex has at least $n-m$ zero variables
+
+     #+ATTR_LATEX: :width 0.42\linewidth
+     #+CAPTION: One equation in three variables: the feasible region is a triangle, and its corners each have two zeros.
+     [[file:figures/normalForm-3.pdf]]
+
+     #+ATTR_LATEX: :width 0.42\linewidth
+     #+CAPTION: Two equations: the feasible region is a segment, and its ends each have one zero.
+     [[file:figures/normalForm-7.pdf]]
+   * There are at most $\binom{n}{m}$ ways to choose the basic variables,
+     and $\binom{n}{m}\geq(n/m)^m$, so trying every vertex is hopeless for
+     large problems: with $n=80$ and $m=40$ there are about $10^{23}$
+     choices.  The simplex method visits only a few vertices, moving
+     always to a better one
+
+* Further Reading
+  * T. H. Cormen, C. E. Leiserson, R. L. Rivest and C. Stein,
+    /Introduction to Algorithms/: the chapter on linear programming
+    (standard and slack forms, and the simplex method)
+  * J. Matoušek and B. Gärtner, /Understanding and Using Linear
+    Programming/ (2007): a friendly introduction, with many applications
+  * G. B. Dantzig, /Linear Programming and Extensions/ (1963): by the
+    inventor of the simplex method, with the history
+
+* Exercises
+
+** Chairs and tables
+   * Solve the production problem above by drawing the feasible region.
+     List its vertices and the profit at each.  Which is optimal?
+
+** Normal form
+   * Put the production problem into normal form.  How many variables and
+     equations are there?  How many ways are there to choose the basic
+     variables, and which of the basic solutions are feasible?
+
+** Minimising instead
+   * Write the production problem as a minimisation.  Write the constraint
+     $x_1 - x_2 \geq -3$ as a $\leq$ constraint, and $x_1 + x_2 = 5$ as
+     inequalities
+
+** A free variable
+   * A variable $t$ may take any sign.  How can a linear program that uses
+     $t$ be rewritten with non-negative variables only?
+
+** Infeasible and unbounded
+   * Give a two-variable example of (a) an infeasible linear program and
+     (b) one whose maximum is unbounded
+
+** Why a vertex?
+   * Show that a linear function $f(\mathbf{x}) = \mathbf{c}\cdot\mathbf{x}$
+     on the segment from $\mathbf{x}$ to $\mathbf{y}$ is largest at one of
+     the ends.  Why does this mean that an optimum can be found at a
+     vertex of a bounded feasible region?
+
+* Experiments
+  * *Trying every vertex.*  Download =lp_vertices.cc=:
+    #+begin_example
+      g++ -std=c++17 -O2 lp_vertices.cc -o lp_vertices
+      ./lp_vertices
+    #+end_example
+    It puts the chairs-and-tables problem into normal form, tries every
+    choice of basic variables, and prints each basic solution, whether it
+    is feasible, and its profit.  Check the answers to the first two
+    exercises.  Add a third product (say a stool: profit 20, 1 unit of
+    wood, 2 hours), and a third constraint, and see how the number of
+    bases grows
+
+* Answers
+
+** Chairs and tables
+   * The vertices are $(0,0)$ (profit 0), $(12,0)$ (360), $(0,10)$ (500)
+     and $(8,6)$, where $2x_1+4x_2=40$ meets $3x_1+2x_2=36$ (profit
+     $240+300=540$).  The optimum is 8 chairs and 6 tables, profit 540;
+     all the wood and all the hours are used
+
+** Normal form
+   * $2x_1 + 4x_2 + x_3 = 40$ and $3x_1 + 2x_2 + x_4 = 36$ with all
+     $x_i\geq0$: $n=4$ variables, $m=2$ equations, and
+     $\binom{4}{2} = 6$ choices of basic variables
+   * $\{x_1,x_2\}$: $(8,6,0,0)$; $\{x_1,x_3\}$: $(12,0,16,0)$;
+     $\{x_2,x_4\}$: $(0,10,0,16)$; $\{x_3,x_4\}$: $(0,0,40,36)$ are
+     feasible: the four vertices.  $\{x_1,x_4\}$ gives $x_4 = -24$ and
+     $\{x_2,x_3\}$ gives $x_3=-32$: infeasible (these are where a constraint
+     line crosses an axis outside the region)
+
+** Minimising instead
+   * $\min\,(-30x_1 - 50x_2)$ with the same constraints; the minimum is
+     $-540$.  $x_1 - x_2\geq-3$ is $-x_1 + x_2 \leq 3$, and $x_1 + x_2 = 5$ is
+     $x_1 + x_2 \leq 5$ and $-x_1 - x_2 \leq -5$
+
+** A free variable
+   * Replace $t$ everywhere by $t^+ - t^-$ with $t^+, t^-\geq0$.  Any value
+     of $t$ can be written this way, so the problems have the same optimum
+
+** Infeasible and unbounded
+   * (a) $x_1 + x_2 \leq 1$ and $x_1 + x_2 \geq 2$.  (b) Maximise
+     $x_1 + x_2$ subject to $x_1 - x_2 \leq 1$: increase both together
+
+** Why a vertex?
+   * Points of the segment are $\lambda\mathbf{x} + (1-\lambda)\mathbf{y}$
+     with $0\leq\lambda\leq1$, and
+     $f = \lambda f(\mathbf{x}) + (1-\lambda) f(\mathbf{y})$ lies between
+     $f(\mathbf{x})$ and $f(\mathbf{y})$.  Any point of a bounded polytope
+     lies on a segment between two points of its boundary, so it is no
+     better than some point on a face; a point of a face is no better than
+     some point on an edge of that face; and a point on an edge is no
+     better than one of the edge's two vertices
+
+** Experiments
+   * The program confirms the answers above: 6 bases, 4 feasible, best
+     profit 540 at $(8,6)$.  With $m$ equations and $n$ variables there are
+     $\binom{n}{m}$ bases: 184 756 for $n=20$, $m=10$, and about
+     $1.4\times10^{11}$ for $n=40$, $m=20$
+
+* COMMENT [[file:simplex.org][Next]]

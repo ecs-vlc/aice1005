@@ -5,7 +5,7 @@
 
 \renewcommand{\class}[1]{\textsf{#1}}
 
-\lesson{Use Linear Programmings}
+\lesson{Use Linear Programming}
 
 \vspace{-2cm}
 \begin{center}
@@ -26,7 +26,7 @@
    \end{enumerate}
 \end{minipage}\hfill
 \begin{minipage}{10cm}
-  \includegraphics[width=10cm]{Simplex_description.png}
+  \includegraphics[width=9cm]{simplexWalk}
 \end{minipage}
 \end{slide}
 \addtocounter{outlineitem}{1}
@@ -92,12 +92,12 @@
       \min_{\bm{x}} \bm{p} \cdot \bm{x}  \quad \text{subject to}
       \quad \mat{A} \bm{x} \geq \bm{b} \quad \text{and} \quad \bm{x} \geq \bm{0}\pause
     \end{align*}
-  \item Note that the inequalities involving vectors means that each
-    component must be satisfied, i.e.
+  \item Note that an inequality between vectors means that it holds for
+    each component, i.e.
     \begin{align*}
-     \mat{A} \bm{x} \geq \bm{b} \quad &\Rightarrow \quad  \forall v \in  \mathcal{V}
+     \mat{A} \bm{x} \geq \bm{b} \quad &\Leftrightarrow \quad  \forall v \in  \mathcal{V}
      \quad \sum_{f\in\mathcal{F}} A_{vf}\,x_f \geq b_v \\
-     \bm{x} \geq \bm{0} \quad  &\Rightarrow \quad \forall f \in \mathcal{F}
+     \bm{x} \geq \bm{0} \quad  &\Leftrightarrow \quad \forall f \in \mathcal{F}
      \quad x_f \geq 0 \pause
     \end{align*}
   \item This is an example of a ``\emph{linear program}''\pause
@@ -146,7 +146,7 @@
     \begin{align*}
       \sum_{f\in\mathcal{F}} x_{cf} = d_c \quad \quad \forall c \in \mathcal{C}\pause
     \end{align*}
-  \item We can only produce positive amounts, i.e. $x_{cf}\geq0$\pause
+  \item We can only produce non-negative amounts, i.e. $x_{cf}\geq0$\pause
   \end{itemize}
 \end{PauseHighLight}
 
@@ -217,9 +217,10 @@
     application\pause
   \item Note that
     \begin{align*}
-      \max_{\bm{x}}\bm{c}\cdot \bm{x} \quad \equiv \quad \min_{\bm{x}}
-      (-\bm{c}) \cdot \bm{x}\pause
+      \max_{\bm{x}}\bm{c}\cdot \bm{x} \quad = \quad -\min_{\bm{x}}
+      (-\bm{c}) \cdot \bm{x}
     \end{align*}
+    and the same $\bm{x}$ is optimal for both\pause
   \item We can thus always reformulate a maximisation problem as a
     minimisation problem and vice versa\pause
   \end{itemize}
@@ -260,10 +261,12 @@
       \bm{x}$)
     \item The constraints are linear in $x_i$ (e.g. $\mat{A}_1 \bm{x}
       \leq b_1 $)
-    \item The component of $\bm{x}$ are non-negative (i.e. $x_i \geq 0)$\pause
+    \item The components of $\bm{x}$ are non-negative (i.e. $x_i \geq 0$)\pause
     \end{enumerate}
+    {\small (a variable that may be negative can be written as
+    $x_i = x_i^+ - x_i^-$ with $x_i^+, x_i^- \geq 0$)}\pause
   \item These are very special features, very often they don't apply,
-    but a surprising large number of problems can be formulated as
+    but a surprisingly large number of problems can be formulated as
     linear programming problems\pause
   \end{itemize}
 \end{PauseHighLight}
@@ -278,16 +281,16 @@
 \begin{PauseHighLight}
   \begin{itemize}
   \item Linear programming was ``invented'' by Leonid Kantorovich in
-    1939 to help Soviet Russia maximise its production\pause
-  \item It was kept secret during the war, but was finally made public
-    in 1947 when George Dantzig published the \emph{simplex method}
-    which still today is a standard method for solving linear
-    programs\pause
+    1939 to plan production in the Soviet Union, but his work was
+    little noticed\pause
+  \item George Dantzig rediscovered it in 1947, planning for the US Air
+    Force, and invented the \emph{simplex method}, which is still a
+    standard method for solving linear programs\pause
   \item John von Neumann developed the idea of duality (you can turn a
     maximisation problem for a set of variables $\bm{x}$ into a
     minimisation problem for a dual set of variables $\bm{\lambda}$
-    associated with each constraint)\pause
-  \item von Neumann used this idea as the basis for ``game theory''\pause
+    associated with each constraint), which mirrors the minimax theorem
+    of his ``game theory''\pause
   \end{itemize}
 \end{PauseHighLight}
 
@@ -302,7 +305,7 @@
 
 \begin{PauseHighLight}
   \begin{itemize}
-  \item Before we go into the details of solving linear programs its
+  \item Before we go into the details of solving linear programs it's
     useful to consider the structure of the solutions\pause
   \item The set of $\bm{x}$ that satisfy all the constraints is known as
     the set of \emph{feasible solutions}\pause
@@ -334,12 +337,14 @@
 
 \begin{PauseHighLight}
   \begin{itemize}
-  \item The space of feasible solutions is a polyhedra or polytope\pause
-  \item The maximum or minimum solution will always lie at a vertex of
-    the polytope\pause
+  \item The space of feasible solutions is a convex polyhedron (a
+    polytope if it is bounded)\pause
+  \item If there is an optimum, there is always one at a vertex of the
+    polytope\pause
   \item Our solution policy will be to start at a vertex and move
     to a neighbouring vertex that gives the best improvement in cost\pause
-  \item When this isn't possible then we are finished\pause
+  \item When this isn't possible then we are finished: the region is
+    convex, so a local optimum is global\pause
   \item However, there is still a lot of work to realise this solution
     strategy\pause
   \end{itemize}
@@ -368,7 +373,7 @@
 
 \pb \pause
 \begin{itemize}
-\item If you are unlucky you might not have a bounded solution\pauseh \pauselevel{=1}
+\item If you are unlucky the cost can improve without limit\pauseh \pauselevel{=1}
   \begin{center}
     \multipdf[width=0.7\linewidth]{unboundedSolution}\pause
   \end{center}
@@ -383,12 +388,12 @@
 
 \pb \pause
 \begin{itemize}
-\item You can also get multiple solutions if a constraint is orthogonal
-  to the objective function\pauseh \pauselevel{=1}
+\item You can also get multiple solutions if a constraint is parallel
+  to the contours of the objective function\pauseh \pauselevel{=1}
   \begin{center}
     \multipdf[width=0.7\linewidth]{multipleSolutions}\pause
   \end{center}
-\item Nevertheless the optimal will be at a vertex\pause
+\item Nevertheless there is an optimum at a vertex\pause
 \end{itemize}
 \end{slide}
 
@@ -408,8 +413,8 @@
   \item However, it is much easier to solve linear programs in
     \emph{normal form}\pause
   \item This is basically a form where we get rid of all
-    inequalities and rewriting the equalities\pause
-  \item Fortunately its rather easy to convert linear programs to normal
+    inequalities except $\bm{x}\geq\bm{0}$\pause
+  \item Fortunately it's rather easy to convert linear programs to normal
     form\pause
   \end{itemize}
 \end{PauseHighLight}
@@ -427,10 +432,10 @@
     new ``\emph{slack}'' variable\pause
   \item E.g.
     \begin{align*}
-      \bm{a}_1\cdot\bm{x} &\geq 0 &\Rightarrow& &
-      \bm{a}_1\cdot\bm{x} - z_1 &=0 \quad z_1 \geq 0 \\ 
-      \bm{a}_2\cdot\bm{x} &\leq 0 &\Rightarrow& &
-      \bm{a}_2\cdot\bm{x} + z_2 &=0 \quad z_2 \geq 0
+      \bm{a}_1\cdot\bm{x} &\geq b_1 &\Rightarrow& &
+      \bm{a}_1\cdot\bm{x} - z_1 &=b_1 \quad z_1 \geq 0 \\ 
+      \bm{a}_2\cdot\bm{x} &\leq b_2 &\Rightarrow& &
+      \bm{a}_2\cdot\bm{x} + z_2 &=b_2 \quad z_2 \geq 0
     \end{align*}
     $z_1$ (the excess) and $z_2$ (the deficit) are known as slack
     variables\pause
@@ -451,12 +456,12 @@
 
 \begin{PauseHighLight}
   \begin{itemize}
-  \item A linear program with only equality constraints is said to be in
-    \emph{normal form}\pause
+  \item A linear program whose only constraints are equalities and
+    $\bm{x}\geq\bm{0}$ is said to be in \emph{normal form}\pause
   \item We will find in the next lecture that this is a convenient form
     for solving linear programs\pause
-  \item An equality constraint restricts the solutions to a subspace
-    (some lower dimensional space)\pause
+  \item An equality constraint restricts the solutions to a plane (a
+    lower dimensional space, not necessarily through the origin)\pause
   \end{itemize}
 \end{PauseHighLight}
 
@@ -477,8 +482,8 @@
   \begin{itemize}
   \item The basic feasible points for LP problems with $n$ variables and
     $m$ constraints have at least $n-m$ zero variables\pause
-  \item Typical number of basic feasible solutions is
-    $\binom{n}{m}\geq\left(\frac{n}{m}\right)^m$\pause
+  \item There can be up to $\binom{n}{m}\geq\left(\frac{n}{m}\right)^m$
+    basic feasible solutions\pause
   \item Simplex algorithm organises iterative search for global solutions\pause
   \end{itemize}
 \end{minipage}
@@ -498,8 +503,8 @@
     programs\pause
   \item They are particularly useful in resource allocation where the
     resources are all positive\pause
-  \item The solution to linear programming problems is at the vertex of
-    the feasible space (intersection of constraints)\pause
+  \item If there is an optimum, there is one at a vertex of the
+    feasible space (intersection of constraints)\pause
   \item We can search for solutions by moving from vertex to vertex\pause
   \item We can transform inequality constraints to equality constraints
     using slack variables\pause

@@ -1,0 +1,239 @@
+#+TITLE: AICE1005: Algorithms and Analysis
+#+SUBTITLE: Subsidiary Notes --- Lecture 29: Understand Time Complexity
+#+SETUPFILE: setup.org
+
+* Keywords
+  * time complexity, worst case, average case, best case, Big-Theta, Big-O, Big-Omega, little-o, little-omega, loop counting, recurrence, Euclid's algorithm
+
+* Main Points
+
+This lecture revisits time complexity carefully.  The most common
+confusion is between /worst case/ and /Big-O/.  They answer two different
+questions, and keeping them apart makes everything else straightforward.
+
+** Two Separate Questions
+   * *Which running time?*  For inputs of a given size $n$ the running time
+     usually depends on the input itself.  So we first choose which
+     function of $n$ we are talking about:
+     - the /worst case/ $W(n)$: the longest time over all inputs of size $n$
+     - the /average case/ $A(n)$: the expected time, averaged over inputs of
+       size $n$ (we must say which distribution: usually all inputs equally
+       likely)
+     - the /best case/ $B(n)$: the shortest time over all inputs of size $n$
+   * *How fast does it grow?*  $\Theta$, $O$ and $\Omega$ describe how a
+     function grows: a tight bound, an upper bound and a lower bound
+   * The two choices are independent.  "The worst case is $O(n^2)$", "the
+     best case is $\Theta(n)$" and "the average case is $\Omega(n\log n)$"
+     are all meaningful.  In particular $O$ does /not/ mean "worst case" and
+     $\Omega$ does /not/ mean "best case"
+   * When people say "the algorithm is $O(n^2)$" without naming a case they
+     normally mean the worst case, and then it is true of every case,
+     because $B(n)\leq A(n)\leq W(n)$
+
+** Definitions
+   * $f(n)\in O(g(n))$ if there are constants $c>0$ and $n_0$ such that
+     $f(n)\leq c\,g(n)$ for all $n\geq n_0$.  ($f$ grows no faster than $g$)
+   * $f(n)\in\Omega(g(n))$ if there are constants $c>0$ and $n_0$ such that
+     $f(n)\geq c\,g(n)$ for all $n\geq n_0$.  ($f$ grows no slower than $g$)
+   * $f(n)\in\Theta(g(n))$ if both: $c_1g(n)\leq f(n)\leq c_2g(n)$ for all
+     large $n$.  ($f$ grows like $g$)
+   * $f(n)\in o(g(n))$ if $f(n)/g(n)\to0$, and $f(n)\in\omega(g(n))$ if
+     $f(n)/g(n)\to\infty$: strictly slower and strictly faster
+   * The notation describes sets of functions, so $f(n)\in O(g(n))$ is the
+     honest way to write it; $f(n)=O(g(n))$ is the traditional shorthand
+   * *A quick test.*  If $\lim f(n)/g(n) = c$ exists then $c<\infty$ gives
+     $O$, $c>0$ gives $\Omega$, and $0<c<\infty$ gives $\Theta$.  But the
+     limit need not exist: $f(n)=(2+(-1)^n)\,n$ is $\Theta(n)$
+     ($n\leq f(n)\leq3n$), yet $f(n)/n$ alternates between 1 and 3.  Running
+     times that depend on details of the input, like the number of steps of
+     Euclid's algorithm, often behave like this
+   * Constant factors and lower-order terms do not matter:
+     $4n^2+2n+3\in\Theta(n^2)$.  Neither does the base of a logarithm
+     ($\log_2 n = \log_2 10\,\log_{10} n$), but the base of an exponential
+     does: $2^n\notin\Theta(3^n)$, since $2^n/3^n\to0$
+
+** Ordering the Classes
+   * Write $\Theta(f)<\Theta(g)$ when $f\in o(g)$.  For the functions we
+     usually meet the classes line up:
+     $\Theta(1)<\Theta(\log n)<\Theta(\sqrt n)<\Theta(n)<\Theta(n\log n)<\Theta(n^2)<\Theta(2^n)$.
+     A $\Theta(n\log n)$ algorithm beats a $\Theta(n^2)$ one for all large
+     enough $n$, whatever the constants and whatever the machine
+
+     #+ATTR_LATEX: :width 0.8\linewidth
+     #+CAPTION: The complexity line: functions placed by how fast they grow.
+     [[file:figures/complexitylineAll.pdf]]
+   * Not every pair of functions can be compared: with $f(n) = n$ for even
+     $n$ and $n^3$ for odd $n$, neither $f\in O(n^2)$ nor
+     $f\in\Omega(n^2)$.  The order is partial, not complete
+   * An upper bound says little on its own: $n\in O(n^3)$ is true.  So
+     knowing that one algorithm is $O(n^2)$ and another $O(n^3)$ does not
+     tell you which is faster; knowing they are $\Theta(n^2)$ and
+     $\Theta(n^3)$ does
+
+     #+ATTR_LATEX: :width 0.8\linewidth
+     #+CAPTION: \(O(g)\): everything up to and including \(\Theta(g)\) on the complexity line.
+     [[file:figures/bigOAll.pdf]]
+
+** Examples
+   | algorithm      | best case        | average case      | worst case        |
+   |----------------+------------------+-------------------+-------------------|
+   | linear search  | $\Theta(1)$      | $\Theta(n)$       | $\Theta(n)$       |
+   | binary search  | $\Theta(1)$      | $\Theta(\log n)$  | $\Theta(\log n)$  |
+   | insertion sort | $\Theta(n)$      | $\Theta(n^2)$     | $\Theta(n^2)$     |
+   | merge sort     | $\Theta(n\log n)$ | $\Theta(n\log n)$ | $\Theta(n\log n)$ |
+   | quicksort      | $\Theta(n\log n)$ | $\Theta(n\log n)$ | $\Theta(n^2)$     |
+   | hash table search | $\Theta(1)$   | $\Theta(1)$ (good hash) | $\Theta(n)$ |
+   | Euclid's gcd   | $\Theta(1)$      | $\Theta(\log n)$  | $\Theta(\log n)$  |
+   * So "insertion sort is $O(n^2)$" is true (no input takes longer), but
+     "insertion sort is $\Theta(n^2)$" is only true of its worst or average
+     case; "quicksort is $O(n\log n)$" is false (only its average case is)
+
+** Why the Two Get Confused
+   * To find an /upper/ bound on the worst case we must show that /every/
+     input finishes within $c\,g(n)$ steps.  The easy way is to assume the
+     worst at every turn: every loop runs fully, every condition is true.
+     So "assume the worst" goes with "$O$", and the two get merged
+   * To find a /lower/ bound on the worst case we need only /one/ bad input
+     for each $n$: for insertion sort, the reversed array
+   * Similarly a lower bound on the best case means /every/ input takes at
+     least $c\,g(n)$ steps (for example, a loop that always runs $n$ times)
+   * A loop whose inner loop runs only when a condition holds:
+     #+begin_example
+       for (int i=0; i<n; i++) {
+         // constant work
+         if (condition)
+           for (int j=0; j<n; j++) { /* constant work */ }
+       }
+     #+end_example
+     Every input takes at most $c\,n^2$ steps, so the worst case is $O(n^2)$;
+     every input takes at least $n$ steps, so even the best case is
+     $\Omega(n)$.  If some input makes the condition always true the worst
+     case is $\Theta(n^2)$; if some input makes it always false the best
+     case is $\Theta(n)$
+
+     #+ATTR_LATEX: :width 0.55\linewidth
+     #+CAPTION: Bounding a running time from above and below.
+     [[file:figures/bounding.pdf]]
+
+** Computing Time Complexity
+   * *Loops.*  Sequential pieces add (and the biggest dominates): a $\Theta(n)$
+     loop followed by a $\Theta(n^2)$ double loop is $\Theta(n^2)$.  Nested
+     loops multiply, provided the inner loop's length does not depend on
+     the input in a complicated way
+   * *Recurrences.*  Euclid's algorithm, $\gcd(m,n) = \gcd(n, m \bmod n)$.
+     If $k\leq m/2$ then $m\bmod k<k\leq m/2$; if $m/2<k\leq m$ then
+     $m\bmod k = m-k<m/2$.  So after two steps the larger argument has at
+     least halved, and the worst-case number of steps satisfies
+     $T(m)\leq T(\lfloor m/2\rfloor)+2$, giving
+     $T(m)\leq 1+2\lceil\log_2 m\rceil$: $O(\log m)$.  Consecutive Fibonacci
+     numbers need the most steps (Lamé, 1844), and their step count grows
+     like $\log m$ too, so the worst case is $\Theta(\log m)$.  The best case
+     is 1 step; the average grows like $\frac{12\ln2}{\pi^2}\ln m\approx0.84\ln m$
+     (Heilbronn, 1969)
+   * *Combining.*  The relative-primes program runs $gcd(i,j)$ for all
+     $\binom{n}{2}$ pairs.  With the worst case of gcd, the time is
+     $O(n^2\log n)$; since the /average/ number of gcd steps is
+     $\Theta(\log n)$ too, the total is $\Theta(n^2\log n)$
+   * *Checking empirically.*  Divide measured times (or operation counts) by
+     candidate functions: the right one gives a ratio that levels off
+
+     #+ATTR_LATEX: :width 0.55\linewidth
+     #+CAPTION: Step counts of the relative-primes program divided by three candidates: only \(n^2\log n\) levels off.
+     [[file:figures/testhypothesis.pdf]]
+   * *Scaling.*  If insertion sort takes 2 seconds for 100 000 random items,
+     ten times as many take about $10^2 = 100$ times as long: about 200
+     seconds.  (This uses the average case, $\Theta(n^2)$, and assumes $n$ is
+     already large enough for the leading term to dominate)
+   * *Exponential.*  "Exponential time" means $\log T(n)\in\Theta(n)$: $2^n$,
+     $\mathrm{e}^{0.003n}$ and $n\,10^n$ all qualify, though no two of them
+     are in the same $\Theta$ class
+
+* Further Reading
+  * T. H. Cormen, C. E. Leiserson, R. L. Rivest and C. Stein,
+    /Introduction to Algorithms/: the chapter "Growth of functions"
+  * D. E. Knuth, "Big Omicron and big Omega and big Theta", /SIGACT News/
+    *8*(2), 18--24 (1976): where the modern definitions come from
+  * D. E. Knuth, /The Art of Computer Programming/, volume 2, section
+    4.5.3: the analysis of Euclid's algorithm
+
+* Exercises
+
+** True or false?
+   * Say whether each is true, and why: (a) $3n^2+5n\in O(n^3)$;
+     (b) $3n^2+5n\in\Theta(n^3)$; (c) $2^{n+1}\in\Theta(2^n)$;
+     (d) $2^{2n}\in\Theta(2^n)$; (e) $\log_2 n\in\Theta(\ln n)$;
+     (f) $n\sin^2 n + 1\in O(n)$
+
+** Cases and bounds
+   * For linear search (look through an array for an item), state the
+     best, average and worst cases (if the item is present, in a uniformly
+     random position).  Which of these statements are true: "linear search
+     is $O(n)$"; "linear search is $\Omega(n)$"; "the worst case of linear
+     search is $\Omega(n)$"?
+
+** Proving a bound
+   * Using the definition (find $c$ and $n_0$), show that
+     $4n^2+2n+3\in O(n^2)$ and $4n^2+2n+3\in\Omega(n^2)$
+
+** A worst-case lower bound
+   * Show that insertion sort's worst case is $\Omega(n^2)$ by finding a bad
+     input and counting its comparisons.  Why is it not enough to point out
+     that the code has two nested loops?
+
+** Loop counting
+   * What is the time complexity of
+     #+begin_example
+       for (int i=1; i<n; i*=2)
+         for (int j=0; j<i; j++)
+           sum++;
+     #+end_example
+
+* Experiments
+  * *Cases.*  Download =complexity_cases.cc=:
+    #+begin_example
+      g++ -std=c++17 -O2 complexity_cases.cc -o complexity_cases
+      ./complexity_cases
+    #+end_example
+    It counts insertion sort's comparisons on sorted, random and reversed
+    arrays as $n$ doubles, and the steps of Euclid's algorithm in the
+    worst, average and best cases.  Check which counts double and which
+    quadruple when $n$ doubles
+
+* Answers
+
+** True or false?
+   * (a) True: $3n^2+5n\leq8n^3$ for $n\geq1$.  (b) False: $(3n^2+5n)/n^3\to0$,
+     so it is not $\Omega(n^3)$.  (c) True: $2^{n+1} = 2\cdot2^n$.  (d) False:
+     $2^{2n}/2^n = 2^n\to\infty$.  (e) True: $\log_2 n = \ln n/\ln 2$.  (f) True:
+     $n\sin^2n+1\leq n+1\leq2n$; but it is not $\Theta(n)$ (it comes close to
+     1 infinitely often), and $f(n)/n$ has no limit
+
+** Cases and bounds
+   * Best $\Theta(1)$ (the first element), average about $n/2$ comparisons so
+     $\Theta(n)$, worst $\Theta(n)$.  "Linear search is $O(n)$": true (every
+     input).  "Linear search is $\Omega(n)$": false as a statement about all
+     inputs (the best case is constant).  "The worst case is $\Omega(n)$":
+     true (an absent item forces $n$ comparisons)
+
+** Proving a bound
+   * For $n\geq1$: $4n^2+2n+3\leq4n^2+2n^2+3n^2 = 9n^2$, so $c = 9$, $n_0 = 1$.
+     And $4n^2+2n+3\geq4n^2$, so $c = 4$, $n_0 = 1$, for $\Omega$
+
+** A worst-case lower bound
+   * A reversed array: element $i$ is compared with all $i$ elements before
+     it, $\sum_{i=1}^{n-1} i = n(n-1)/2\geq n^2/4$ comparisons for $n\geq2$.
+     Two nested loops only give an upper bound: the inner loop may stop
+     early (on a sorted array it stops at once, and the time is $\Theta(n)$)
+
+** Loop counting
+   * The inner loop runs $1+2+4+\cdots$ up to the largest power of 2 below
+     $n$, which is less than $2n$.  So it is $\Theta(n)$, not $\Theta(n\log n)$:
+     nested loops do not simply multiply when the inner one depends on the
+     outer
+
+** Experiments
+   * Sorted: $n-1$ comparisons, doubling with $n$ (best case $\Theta(n)$).
+     Random: about $n^2/4$, quadrupling.  Reversed: $n(n-1)/2$, quadrupling.
+     Euclid: the worst case (consecutive Fibonacci numbers) rises by 10
+     steps each time $n$ grows about 120-fold, i.e. $\Theta(\log n)$; the
+     average is about 0.84 times $\ln n$; the best case is 1 step

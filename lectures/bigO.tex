@@ -72,7 +72,7 @@
     and computes an output in $f(n)$ operations\pause
   \item E.g. $f(n) = 4 n^2 + 2n +3$\pause
   \item We can partition all run times into sets by considering only the
-    leading order term and ignoring the constant term\pause
+    leading order term and ignoring its constant factor\pause
   \item We denote these sets by $\Theta(g(n))$\pause
     \begin{itemize}
     \item $4 n^2 + 2n +3 \in \Theta(n^2)$
@@ -91,10 +91,11 @@
 
 \begin{PauseHighLight}
   \begin{itemize}
-  \item A function $f(n) \in \Theta(g(n))$ if
-    \begin{align*}
-      \lim_{n\rightarrow\infty} \frac{f(n)}{g(n)} &= c  & 0<c<\infty\pause
-    \end{align*}
+  \item $f(n) \in \Theta(g(n))$ if there are constants $c_1, c_2 > 0$ and
+    $n_0$ with $c_1\, g(n) \leq f(n) \leq c_2\, g(n)$ for all $n\geq n_0$\pause
+  \item A handy test: if $\displaystyle\lim_{n\rightarrow\infty}
+    \frac{f(n)}{g(n)} = c$ with $0<c<\infty$ then $f(n)\in\Theta(g(n))$
+    {\small (but the limit need not exist)}\pause
   \item E.g.
     \begin{align*}
       \lim_{n\rightarrow\infty} \frac{4 n^2 + 2n +3}{n^2} &= 4 \\
@@ -147,7 +148,9 @@
     and algorithm $B$ has time complexity $\Theta(g(n))$ then if
     $\Theta(f(n))<\Theta(g(n))$ algorithm $A$ is faster for sufficiently
     large $n$\pause
-  \item The relation defines a \emph{complete ordering}\pause
+  \item For the functions we usually meet this puts the classes in a
+    line; {\small in general some pairs cannot be compared (e.g.\
+    $n$ for even $n$ and $n^3$ for odd $n$, against $n^2$)}\pause
   \end{itemize}
 \end{PauseHighLight}
 
@@ -196,8 +199,56 @@
     \item Best case time complexity (the shortest time an algorithm will
       take)---usually not very interesting\pause
     \end{itemize}
-  \item Every algorithm will have a $\Theta$ complexity class for the
-    worst, average and best time complexity\pause
+  \item Each of these is a \emph{function} of $n$, with its own $\Theta$
+    class: e.g.\ insertion sort's worst case is $\Theta(n^2)$, its best
+    case $\Theta(n)$\pause
+  \end{itemize}
+\end{PauseHighLight}
+
+\end{slide}
+
+%%%%%%%%%%%%%%%%%%%%%%% Next Slide %%%%%%%%%%%%%%%%%%%%%%%
+
+\begin{slide}
+\section[-1]{Two Separate Questions}
+
+\begin{PauseHighLight}
+  \begin{itemize}
+  \item \emph{Which running time?}  For inputs of size $n$ the time
+    varies, so choose: the worst case $W(n)$, the average $A(n)$ or the
+    best case $B(n)$---each a function of $n$\pause
+  \item \emph{How fast does it grow?}  $\Theta$, $O$ and $\Omega$
+    describe a function: a tight bound, an upper bound, a lower
+    bound\pause
+  \item The two choices are independent: ``the worst case is in
+    $O(n^2)$'', ``the best case is in $\Theta(n)$'' and ``the average
+    is in $\Omega(n\log n)$'' all make sense\pause
+  \item $O$ does \emph{not} mean ``worst case'', and $\Omega$ does
+    \emph{not} mean ``best case''\pause
+  \end{itemize}
+\end{PauseHighLight}
+
+\end{slide}
+
+%%%%%%%%%%%%%%%%%%%%%%% Next Slide %%%%%%%%%%%%%%%%%%%%%%%
+
+\begin{slide}
+\section[-1]{Common Confusions}
+
+\begin{PauseHighLight}
+  \begin{itemize}\squeeze
+  \item Insertion sort: worst and average $\Theta(n^2)$, best $\Theta(n)$
+    \begin{itemize}
+    \item ``Insertion sort is $O(n^2)$'' is true: no input takes more\pause
+    \item ``Insertion sort is $\Theta(n^2)$'' is only true of its worst
+      or average case\pause
+    \end{itemize}
+  \item Quicksort: average $\Theta(n\log n)$, worst $\Theta(n^2)$, so
+    ``quicksort is $O(n\log n)$'' is false\pause
+  \item An $O$ bound on the worst case: show that \emph{every} input
+    finishes within $c\,g(n)$ (so we ``assume the worst'')\pause
+  \item An $\Omega$ bound on the worst case: find \emph{one} bad input
+    for each $n$\pause
   \end{itemize}
 \end{PauseHighLight}
 
@@ -233,9 +284,10 @@
 
 \begin{PauseHighLight}
   \begin{itemize}
-  \item Big-O is an upper bound on the time complexity\pause
-  \item If an algorithm is $O(g(n))$ then its time complexity is no more
-    than $\Theta(g(n))$
+  \item Big-O is an upper bound on a function (e.g.\ the worst-case
+    time)\pause
+  \item $f(n)\in O(g(n))$ if there are $c>0$ and $n_0$ with
+    $f(n)\leq c\, g(n)$ for all $n\geq n_0$
     \begin{center}
       \includegraphics[width=\linewidth]{bigO-0}\pause
       \multido{\i=1+1}{5}{%
@@ -267,10 +319,11 @@ for(int i=0; i<n; i++)  {
 }
 // clean up $\pause$
 \end{java}\vspace{-0.5cm}
-\item If the \texttt{if} statements is never true this is a $\Theta(n)$
-  algorithm if it is always true it is a $\Theta(n^2)$ algorithm\pause
-\item If we don't know then we can at least say that the run time is in
-  $O(n^2)$\pause---we assume the worst\pauseb, but the worst may never happen\pauseb
+\item If the \texttt{if} statement is never true this takes $\Theta(n)$
+  time; if it is always true, $\Theta(n^2)$\pause
+\item If we don't know, every input still takes at most $c\,n^2$ steps:
+  the worst-case time is in $O(n^2)$\pause---we assume the
+  worst\pauseb, but the worst may never happen\pauseb
   \end{itemize}
 \end{PauseHighLight}
 
@@ -309,8 +362,8 @@ for(int i=0; i<n; i++)  {
   \item It is often easy to obtain a lower bound on a particular
     algorithm\pause, although getting a tight general lower bound is often
     very difficult\pauseb
-  \item I.e. $\Theta(f(n)) \geq \Theta(g(n))$ implies $f(n) \in
-    \Omega(g(n))$
+  \item $f(n)\in\Omega(g(n))$ if there are $c>0$ and $n_0$ with
+    $f(n)\geq c\, g(n)$ for all $n\geq n_0$
     \begin{center}
       \includegraphics[width=\linewidth]{bigOmega-0}\pause
       \multido{\i=1+1}{3}{%
@@ -344,8 +397,9 @@ for(int i=0; i<n; i++)  {
 \item We might not know how frequently the \texttt{if} statement is
   true, but we know in all cases the first \texttt{for} loop iterates
   over $n$\pause
-\item Thus we know this algorithm is in $\Omega(n)$\pause---we assume
-  the best\pauseb, but the best may never happen\pauseb
+\item Every input takes at least $n$ steps, so even the best-case time
+  is in $\Omega(n)$\pause---we assume the best\pauseb, but the best may
+  never happen\pauseb
   \end{itemize}
 \end{PauseHighLight}
 
@@ -379,8 +433,8 @@ for(int i=0; i<n; i++)  {
 
 \begin{PauseHighLight}
   \begin{itemize}
-  \item When we are given an algorithm to analyse we want to compute
-    $\Theta(n)$\pause
+  \item When we are given an algorithm to analyse we want the $\Theta$
+    class of its running time\pause
   \item This may be difficult, however, it is often easy to find bounds
     \begin{center}
       \includegraphics[width=0.8\linewidth]{bounding}\pause
@@ -416,11 +470,13 @@ for(int i=0; i<n; i++)  {
 
 \begin{PauseHighLight}
   \begin{itemize}
-  \item Insertion sort has time complexity $\Theta(n^2)$\pause
-  \item Because it consists of two \texttt{for} loops\pause
-  \item It takes 2 seconds to sort $100\,000$ items\pause
+  \item Insertion sort has average-case (and worst-case) time
+    $\Theta(n^2)$\pause
+  \item Because, on average, its inner loop runs over half the sorted
+    part\pause
+  \item It takes 2 seconds to sort $100\,000$ random items\pause
   \item How long does it take to sort $1\,000\,000$ items?\pause
-  \item $n$ increases by 10, time complexity increases by
+  \item $n$ increases by a factor of 10, the time by about
     $10^2=100$\pauseb
   \item Time taken is approximately 200 seconds or around 3.5
     minutes\pauseb
@@ -538,7 +594,7 @@ for(int i=0; i<n; i++)  {
   \item Example of Euclid's algorithm \jl$gcd(1989,1590)$\pause
   \item Sequence of remainders is 399, 393, 6, 3, 0\pause
   \item The greatest common divisor is 3\pause
-  \item How long does it take compute \jl$gcd(n,m)$ with $n>m$\pause
+  \item How long does it take to compute \jl$gcd(n,m)$ with $n>m$?\pause
   \item This is subtle as could depend in a complex way on the pair $n$
     and $m$\pause
   \end{itemize}
@@ -554,17 +610,18 @@ for(int i=0; i<n; i++)  {
 \begin{PauseHighLight}
   \begin{itemize}
   \item An observation which makes the analysis relatively simple is
-    that the remainder is reduced by at least 2 after two iterations\pause
+    that the first argument at least halves every two iterations\pause
   \item To prove
     \begin{itemize}
-    \item Using the recursion (assuming $m,n<0$)
+    \item Using the recursion (assuming $m,n>0$)
     \begin{align*}
      \hspace{-2em} \gcd(m,n) &= \gcd(n,\rem(m,n)) = \gcd(\rem(m,n),\rem(n,\rem(m,n)))\hspace{1em}\pause
     \end{align*}
-    \item The proof follows by showing that for all $k<n$ we have
-      $\rem(n,k)<n/2\leq k$ for $k>n$ then $\rem(n,k)=n$\pause
+    \item The proof: if $k\leq n/2$ then $\rem(n,k)<k\leq n/2$, and if
+      $n/2<k\leq n$ then $\rem(n,k)=n-k<n/2$\pause
     \end{itemize}
-  \item Thus $T(n)<T(\lfloor n/2 \rfloor)+2$\pause
+  \item So the worst-case number of steps satisfies
+    $T(n)\leq T(\lfloor n/2 \rfloor)+2$\pause
   \end{itemize}
 \end{PauseHighLight}
 
@@ -581,17 +638,18 @@ for(int i=0; i<n; i++)  {
     \begin{itemize}
     \item Note that $T(1) = 1$\pause
       \begin{align*}
-        T(n) < T(2^{-1}n)+2 < T(2^{-2}n)+4 < \cdots < T(2^{-t}n) + 2t\pause
+        T(n) \leq T(2^{-1}n)+2 \leq T(2^{-2}n)+4 \leq \cdots \leq T(2^{-t}n) + 2t\pause
       \end{align*}
     \item Choose $t=\lceil \log_2(n)  \rceil$
     \item then $2^{-t}n = 2^{-\lceil \log_2(n)  \rceil}n\leq
       2^{-\log_2(n)} n = \frac{n}{n} = 1$\pause 
-    \item Thus $T(2^{-t}n)< T(1) = 1$\pause
-    \item $T(n) < 1 + 2 t = 1 +  2 \lceil \log_2(n)  \rceil \in
+    \item Thus $T(2^{-t}n)\leq T(1) = 1$\pause
+    \item $T(n) \leq 1 + 2 t = 1 +  2 \lceil \log_2(n)  \rceil \in
       O(\log(n))$\pause
     \end{itemize}
-  \item A huge calculation shows the average number of iterations is
-    about $(12 \log(2) \log(n))/\pi^2 + 1.47$\pause
+  \item The best case is 1 step; a long calculation (Heilbronn, 1969)
+    shows the average grows like $\frac{12\ln 2}{\pi^2}\ln n\approx
+    0.84\ln n$\pause
   \end{itemize}
 \end{PauseHighLight}
 
@@ -634,8 +692,9 @@ double probRelPrime(int n)
   \begin{itemize}
   \item Program involves two nested loops of size $O(n)$\pause
   \item Then we need to calculate \jl$gcd(i, j)$ at each iteration\pause
-  \item Time complexity is $n \times n \times \log(n) = n^2
-    \log(n)$\pause
+  \item Using the worst case of \jl$gcd$: the time is in
+    $O(n^2\log(n))$\pause{}; using its average it is in
+    $\Theta(n^2\log(n))$\pause
   \item How could we provide empirical support for this calculation?\pause
   \end{itemize}
 \end{PauseHighLight}

@@ -1,0 +1,239 @@
+#+TITLE: AICE1005: Algorithms and Analysis
+#+SUBTITLE: Subsidiary Notes --- Lecture 27: Know What's Important
+#+SETUPFILE: setup.org
+
+* Keywords
+  * optimising code, time complexity, brute force, exhaustive search, divide and conquer, greedy algorithm, dynamic programming, linear programming, backtracking, branch and bound, heuristic search, randomised algorithm, fast Fourier transform
+
+* Main Points
+
+This lecture steps back from individual algorithms.  Faced with a new
+problem, first ask whether it needs to be fast at all; if it does, ask
+which of a handful of /strategies/ fits it.  Most of the algorithms in this
+course are instances of one of them, and so are most of the algorithms you
+will meet later.
+
+** Does It Need to Be Fast?
+   * Most code is not time critical, and in a slow program almost all the
+     time is usually spent in one small part.  Measure (profile) before
+     optimising, and keep the code clear:
+     - "Premature optimization is the root of all evil" (Knuth, 1974,
+       who also said we should not pass up the critical 3%)
+     - "Rule 1: don't do it.  Rule 2 (for experts only): don't do it
+       yet" (M. A. Jackson)
+     - "Strive to write good programs rather than fast ones" (J. Bloch)
+   * The biggest gains come from the right data structure and algorithm,
+     not from tuning loops.  Replacing a linear search through an array by
+     a hash table or a balanced tree turns $O(n^2)$ into $O(n)$ or
+     $O(n\log n)$; tuning the inner loop rarely gains a factor of two
+
+** How Big Can n Be?
+   * At about $10^9$ simple steps per second, the largest $n$ that finishes
+     in about a second is roughly
+     | time         | largest $n$ in a second |
+     |--------------+-------------------------|
+     | $n$          | $10^9$                  |
+     | $n\log_2 n$  | $4\times10^7$           |
+     | $n^2$        | $3\times10^4$           |
+     | $n^3$        | $1000$                  |
+     | $2^n$        | $30$                    |
+     | $n!$         | $12$                    |
+   * Exponential algorithms are fine for small puzzles; otherwise look for
+     a better strategy, change the problem (an approximation), or settle
+     for a good solution.  Cubic algorithms (inverting a matrix, the
+     Hungarian algorithm) are fine for moderate sizes; for large data only
+     near-linear algorithms will do
+
+** Choosing a Strategy
+   #+ATTR_LATEX: :width 0.85\linewidth
+   #+CAPTION: Which strategy?  A rough guide, read from the top.
+   [[file:figures/strategyChart.pdf]]
+   * *Brute force.*  Do the obvious thing: sequential search, the simple
+     sorts, trying every tour.  Sometimes it is the best possible
+     (searching an unsorted array must look at everything), and for small
+     inputs it is the most reliable.  /Exhaustive search/ becomes hopeless
+     quickly: 20 cities have $19!/2\approx6\times10^{16}$ tours
+   * *Divide and conquer.*  Split the problem into parts, solve them
+     (recursively), and combine.  Binary search, merge sort, quicksort,
+     fast exponentiation, the FFT.  If the split halves the problem and the
+     combining is linear, $T(n) = 2T(n/2) + O(n)$ gives $O(n\log n)$
+   * *Greedy.*  Build a solution by always taking the best-looking next
+     piece.  Optimal for Huffman codes, minimum spanning trees (Prim,
+     Kruskal) and shortest paths (Dijkstra), where an exchange argument
+     shows the greedy choice is safe; for most problems (TSP, colouring) it
+     only gives a reasonable start.  Often uses a priority queue
+   * *Dynamic programming.*  Build a table of optimal partial solutions,
+     each from smaller ones, when the partial solutions have a natural
+     order and are not too many: edit distance, line breaking, shortest
+     paths, the knapsack problem, Held--Karp
+   * *Linear programming.*  If the cost and constraints are linear (or a
+     linear approximation is acceptable), formulate a linear program and
+     hand it to a solver.  Some integer problems (assignment, flows) come
+     out in whole numbers automatically
+   * *Backtracking and branch and bound.*  Systematic search that abandons
+     a partial solution as soon as it breaks a constraint (or cannot beat
+     the best found so far).  Puzzles, game playing, planning, verification
+   * *Heuristic search.*  When nothing else works (often, as so many
+     problems are NP-hard): neighbourhood search, simulated annealing,
+     evolutionary algorithms.  Good solutions, no guarantees
+   * *Randomised algorithms.*  Random choices can make an algorithm fast on
+     every input on average (quicksort with a random pivot), or much
+     simpler (random hashing).  Monte Carlo algorithms accept a tiny,
+     controllable chance of a wrong answer: the Miller--Rabin test decides
+     whether a 300-digit number is prime with an error probability below
+     $4^{-k}$ after $k$ rounds, which is how RSA keys are made
+
+** One Problem, Four Strategies
+   * The /maximum subarray/ problem: given numbers, positive and negative,
+     find the largest sum of a run of consecutive numbers (0 for the empty
+     run).  It turns up in finance (the best period to have held a share)
+     and in image processing
+   * *Brute force*, $O(n^3)$: for every start $i$ and end $j$, add up the
+     run.  *Smarter brute force*, $O(n^2)$: for each start, extend the run
+     one number at a time, keeping a running sum
+   * *Divide and conquer*, $O(n\log n)$: the best run lies in the left half,
+     in the right half, or across the middle.  The first two are found
+     recursively; the third is the best run ending just before the middle
+     plus the best run starting at it, found in linear time
+   * *Dynamic programming* (Kadane's algorithm), $O(n)$: let $E_i$ be the
+     best sum of a run ending at position $i$.  Either that run is empty or
+     it extends the best run ending at $i-1$:
+     $E_i = \max(0, E_{i-1} + a_i)$.  The answer is the largest $E_i$
+   * The experiment times all four: for 4000 numbers about 0.6 seconds,
+     4 milliseconds, 25 microseconds and 3 microseconds.  The strategy
+     matters far more than any tuning
+
+** The Fast Fourier Transform
+   * The discrete Fourier transform rewrites a signal as a sum of waves.
+     Done directly it takes $O(n^2)$ operations; the FFT (Cooley and Tukey,
+     1965, though Gauss had the idea in 1805) splits the sum into the even
+     and odd terms, divide and conquer, and takes $O(n\log n)$
+   * It made digital signal processing practical.  A close relative, the
+     discrete cosine transform, is at the heart of JPEG and MP3, and the
+     FFT is used to multiply very large integers quickly
+
+** Algorithms Worth Knowing About
+   * These are not in this course but are worth knowing exist:
+     - /String search/ (Knuth--Morris--Pratt, Boyer--Moore): find a pattern
+       of length $m$ in a text of length $n$ in $O(n+m)$ time, rather than
+       $O(nm)$, by never re-reading text that has already been matched
+     - /A^{*} search/: like Dijkstra's algorithm, but guided by an
+       estimate of the remaining distance (for a route planner, the
+       straight-line distance), which focuses the search towards the goal
+     - /PageRank/: ranks web pages by the links between them; the ranking
+       is the leading eigenvector of a huge sparse matrix, found by
+       repeated multiplication
+     - /Public-key cryptography/ (RSA, elliptic curves) and /cryptographic
+       hash functions/ (SHA-256), built from fast modular arithmetic and
+       Euclid's algorithm (in the recursion lecture)
+     - /Strassen's algorithm/: multiplies matrices by divide and conquer
+       with 7 rather than 8 half-size products, $O(n^{\log_2 7}) = O(n^{2.81})$
+     - /Gradient descent and back-propagation/: how neural networks are
+       trained, by following the slope of the error downhill
+
+** Computer Chess
+   * Chess programs search the game tree with backtracking and pruning
+     (alpha-beta).  David Levy bet in 1968 that no computer would beat him
+     within ten years, and won; Deep Thought beat him in 1989, and Deep
+     Blue beat the world champion Garry Kasparov in 1997.  Today's engines
+     are far stronger than any human: Stockfish (alpha-beta search with a
+     neural network evaluation), and AlphaZero and Leela, which taught
+     themselves by self-play using neural networks and Monte Carlo tree
+     search (the search lecture)
+
+* Further Reading
+  * J. Bentley, /Programming Pearls/ (2nd edition, 2000): short essays on
+    designing algorithms, including the maximum subarray problem
+  * J. Kleinberg and É. Tardos, /Algorithm Design/ (2005): organised by
+    strategy (greedy, divide and conquer, dynamic programming, network
+    flow, local search, randomised algorithms)
+  * D. E. Knuth, "Structured programming with go to statements",
+    /Computing Surveys/ *6*, 261--301 (1974): the source of the
+    "premature optimization" quotation, with its context
+
+* Exercises
+
+** Which strategy?
+   * Suggest a strategy for each: (a) paying an amount with the fewest UK
+     coins (1, 2, 5, 10, 20, 50p, £1, £2); (b) the longest increasing
+     subsequence of a list; (c) the closest pair among $n$ points in the
+     plane; (d) timetabling exams so that no student has two at once;
+     (e) solving a Sudoku; (f) blending animal feed as cheaply as possible
+     from ingredients with known nutrients
+
+** Kadane by hand
+   * Run Kadane's algorithm on $2, -3, 4, -1, 2, -5, 3$.  Give $E_i$ for each
+     $i$ and the answer.  Which run achieves it?
+
+** The recurrence
+   * The divide-and-conquer algorithm for maximum subarray does two
+     half-size problems and linear extra work.  Write the recurrence for
+     its time and solve it.  What would the time be if the crossing part
+     took $O(n^2)$ instead?
+
+** Greedy coins
+   * With coins of 1, 5 and 6, how does greedy pay 10?  What is the best
+     way?  Why does greedy work for UK coins?  (You need not prove it)
+
+** How big?
+   * A program takes 1 second for $n = 1000$.  Estimate how long it takes
+     for $n = 2000$ and $n = 10\,000$ if it is $O(n)$, $O(n^2)$, $O(n^3)$ and
+     $O(2^n)$
+
+* Experiments
+  * *Four strategies.*  Download =max_subarray.cc=:
+    #+begin_example
+      g++ -std=c++17 -O2 max_subarray.cc -o max_subarray
+      ./max_subarray
+    #+end_example
+    It checks that the four algorithms agree on 1000 random lists, then
+    times them for $n$ from 500 to a million.  Check that the cubic time
+    grows about 8 times when $n$ doubles, and the quadratic about 4 times.
+    How large an $n$ can each handle in a second?  Change Kadane's
+    algorithm to report where the best run starts and ends
+
+* Answers
+
+** Which strategy?
+   * (a) Greedy: take the largest coin that fits.  (b) Dynamic programming
+     ($O(n^2)$ simply, $O(n\log n)$ with binary search).  (c) Divide and
+     conquer: split by $x$, solve each half, and check only the points near
+     the dividing line, $O(n\log n)$.  (d) Graph colouring (students' exams
+     clash): NP-hard, so heuristic search, perhaps after a greedy start.
+     (e) Backtracking with constraint propagation.  (f) Linear programming
+     (the diet problem)
+
+** Kadane by hand
+   * $E = 2, 0, 4, 3, 5, 0, 3$ (the $-3$ makes the run ending there
+     negative, so $E_2 = 0$, start again).  The answer is 5, from the run
+     $4, -1, 2$
+
+** The recurrence
+   * $T(n) = 2T(n/2) + cn$: $\log_2 n$ levels each costing $cn$, so
+     $T(n) = O(n\log n)$.  With $O(n^2)$ extra work,
+     $T(n) = 2T(n/2) + cn^2$ is dominated by the top level: $O(n^2)$, no
+     better than the simple quadratic method
+
+** Greedy coins
+   * Greedy takes $6 + 1 + 1 + 1 + 1$, five coins; the best is $5 + 5$,
+     two.  UK coins (like most currencies) are a /canonical/ system, chosen
+     so that greedy is always optimal; this has to be checked for each set
+     of coins (here dynamic programming gives the true answer)
+
+** How big?
+   * Doubling $n$: $O(n)$ 2 s, $O(n^2)$ 4 s, $O(n^3)$ 8 s, $O(2^n)$ multiplies by
+     $2^{1000}$: never.  For $n=10\,000$: 10 s, 100 s, about 17 minutes, and
+     never
+
+** Experiments
+   * Measured on a laptop: cubic 0.0010, 0.0083, 0.070 and 0.60 s for
+     $n = 500$, 1000, 2000 and 4000 (about 8.4 times per doubling);
+     quadratic 2.4 s for $n = 10^5$; divide and conquer 11 ms and Kadane
+     0.7 ms for $n = 10^6$.  (The first run can be slower while the machine
+     warms up: run it twice.)  In a second: cubic about $n = 4700$,
+     quadratic about $6\times10^4$, the other two tens of millions or
+     more.  For the
+     position of the run, remember the index where the current run
+     started each time $E_i$ is reset to 0
+
+* COMMENT [[file:numerics.org][Next]]

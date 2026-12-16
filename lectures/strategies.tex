@@ -7,7 +7,7 @@
 
 \vspace{-2cm}
 \begin{center}
-  \includegraphics[height=10cm]{strategise}
+  \includegraphics[height=10cm]{strategyChart}
 \end{center}
 \keywords{Optimising code, strategies}
 %%%%%%%%%%%%%%%%%%%%%%% Next Slide %%%%%%%%%%%%%%%%%%%%%%%
@@ -27,11 +27,12 @@
     \item \toplink{linearprogramming}{Linear Programming}
     \item \toplink{backtracking}{Backtracking}
     \item \toplink{heuristics}{Heuristic Search}
+    \item \toplink{randomised}{Randomised Algorithms}
     \end{itemize}
   \end{enumerate}
 \end{minipage}\hfill
 \begin{minipage}{10cm}
-  \includegraphics[width=10cm]{strategise}
+  \includegraphics[width=10cm]{strategyChart}
 \end{minipage}
 \end{slide}
 \addtocounter{outlineitem}{1}
@@ -48,7 +49,7 @@
 \begin{PauseHighLight}
   \begin{itemize}
   \item In writing code you will come across new problems\pause---at
-    least if your lucky\pauseb
+    least if you're lucky\pauseb
   \item Your first task is to see if you can map this onto a problem
     with a well known solution\pause
   \item If not you are going to have to come up with a solution\pause
@@ -103,7 +104,7 @@
     \end{itemize}
     \ \hfill M. A. Jackson\pause
   \item ``Strive to write good programs rather than fast ones'' \hfill
-    J. Block\pause
+    J. Bloch\pause
   \end{itemize}
 \end{PauseHighLight}
 
@@ -143,7 +144,7 @@
   \item or planning a short sequence of actions\pause
   \item However, in many cases exponential is just too long
     \begin{itemize}
-    \item Look for an efficient solution (e.g. dynamics programming)\pause
+    \item Look for an efficient solution (e.g. dynamic programming)\pause
     \item Redefine the problem (e.g. use a linear approximation)\pause
     \item Settle for a sub-optimal solution  (e.g. using heuristic
       search)\pause
@@ -160,8 +161,8 @@
 
 \begin{PauseHighLight}
   \begin{itemize}
-  \item There are algorithms which are cubic (e.g. LP, inverting a
-    matrix)\pause
+  \item There are algorithms which are cubic (e.g. inverting a matrix,
+    the Hungarian algorithm)\pause
   \item For many applications this is acceptable because there is no
     hurry for the solution or the problem isn't that big\pause
   \item For large data sets these algorithms might just be
@@ -249,7 +250,7 @@
   \begin{itemize}
   \item Many problems have obvious \emph{brute force} solutions\pause
   \item E.g. in sorting; selection sort, insertion sort and bubble sort
-    are fairly simple algorithm that do the obvious\pause
+    are fairly simple algorithms that do the obvious\pause
   \item Similarly searching an array using sequential search provides an
     obvious solution\pause
   \item Sometimes, brute force methods are the best you can
@@ -331,9 +332,9 @@
 \toptarget{fft}
 
 \begin{PauseHighLight}
-  \begin{itemize}
+  \begin{itemize}\squeeze
   \item The Fourier Transform provides a different ``view'' of a
-    sequence such as a signals, images, etc.
+    sequence such as a signal, an image, etc.
     \begin{align*}
       \tilde{f}(\bm{k}) = \sum_{x_1=0}^{n-1}\cdots \sum_{x_d=0}^{n-1} f(\bm{x})\,\e{2\pi\mathrm{i}
         \bm{k}\cdot\bm{x}/n}\pause
@@ -341,10 +342,10 @@
   \item The \emph{Fast Fourier Transform} was an algorithm devised by
     John Tukey and James Cooley in 1965 to compute the Fourier
     Transform quickly\pause
-  \item Gauss had used exactly this idea in a paper in 1805 to save
-    himself work computing a Fourier transform by hand\pause
+  \item Gauss had used the same idea in 1805 (published after his death)
+    to save work computing by hand\pause
   \item It is based on a divide-and-conquer strategy and takes
-    $O(n\log(n))$ operation compared to the $O(n^2)$ brute force
+    $O(n\log(n))$ operations compared to the $O(n^2)$ brute force
     method\pause
   \end{itemize}
 \end{PauseHighLight}
@@ -359,12 +360,13 @@
 
 \begin{PauseHighLight}
   \begin{itemize}
-  \item The application of FFT are enormous\pause
+  \item The applications of the FFT are enormous\pause
   \item It lies at the heart of digital signal processing\pause
   \item It is frequently used in image analysis\pause
-  \item It is a type of wavelet transform used in JPEG\pause
-  \item It is even used in fast multiplication of very large
-    integers---with important applications in cryptography\pause
+  \item A close relative, the discrete cosine transform, is at the heart
+    of JPEG and MP3\pause
+  \item It is even used to multiply huge integers quickly (e.g.\ in
+    computing record numbers of digits of $\pi$)\pause
   \end{itemize}
 \end{PauseHighLight}
 
@@ -385,7 +387,7 @@
     include
     \begin{itemize}\squeeze
     \item Constructing Huffman trees
-    \item Prim's algorithms
+    \item Prim's algorithm
     \item Kruskal's algorithm
     \item Dijkstra's algorithm\pause
     \end{itemize}
@@ -406,12 +408,13 @@
     problems such as the travelling salesperson problem\pause
   \item In the TSP we can start at some city and move to the nearest
     as-yet-unvisited city\pause
-  \item The algorithm is guaranteed to find a solution no longer than
-    $0.5(\lfloor \log_2(n)\rfloor +1)$ times the optimal tour length\pause
+  \item If distances obey the triangle inequality, its tour is at most
+    about $\frac12\log_2 n$ times the optimal length (Rosenkrantz,
+    Stearns and Lewis, 1977)\pause
   \item It usually does substantially better, but it is very unlikely to
     find the optimal for very long tours\pause
   \item It is more the exception rather than the rule that Greedy
-    algorithms find an optimal solutions\pause
+    algorithms find an optimal solution\pause
   \end{itemize}
 \end{PauseHighLight}
 
@@ -438,63 +441,29 @@
 %%%%%%%%%%%%%%%%%%%%%%% Next Slide %%%%%%%%%%%%%%%%%%%%%%%
 
 \begin{slide}
-\section[-2]{Uses of Dynamic Programming}
+\section[-1]{Uses of Dynamic Programming}
 
 \begin{PauseHighLight}
-  \begin{itemize}\small\squeeze
-  \item Recurrent solutions to lattice models for protein-DNA binding
-  \item Backward induction as a solution method for finite-horizon
-    discrete-time dynamic optimisation problems 
-  \item Method of undetermined coefficients can be used to solve the
-    Bellman equation in infinite-horizon, discrete-time, discounted,
-    time-invariant dynamic optimisation problems 
-  \item Many string algorithms including longest common subsequence,
-    longest increasing subsequence, longest common substring,
-    Levenshtein distance (edit distance) 
-  \item Many algorithmic problems on graphs can be solved efficiently
-    for graphs of bounded treewidth or bounded clique-width by using
-    dynamic programming on a tree decomposition of the graph. 
-  \item The Cocke–Younger–Kasami (CYK) algorithm which determines
-    whether and how a given string can be generated by a given
-    context-free grammar 
-  \item Knuth's word wrapping algorithm that minimises raggedness when
-    word wrapping text 
-  \item The use of transposition tables and refutation tables in
-    computer chess 
-  \item The Viterbi algorithm (used for hidden Markov models)
-  \item The Earley algorithm (a type of chart parser)
-  \item The Needleman–Wunsch and other algorithms used in
-    bioinformatics, including sequence alignment, structural alignment,
-    RNA structure prediction 
-  \item Floyd's all-pairs shortest path algorithm
-  \item Optimising the order for chain matrix multiplication
-  \item Pseudo-polynomial time algorithms for the subset sum and
-    knapsack and partition problems 
-  \item The dynamic time warping algorithm for computing the global
-    distance between two time series 
-  \item The Selinger (a.k.a. System R) algorithm for relational database
-    query optimisation 
-  \item De Boor algorithm for evaluating B-spline curves
-  \item Duckworth–Lewis method for resolving the problem when games of
-    cricket are interrupted 
-  \item The value iteration method for solving Markov decision processes
-  \item Some graphic image edge following selection methods such as the
-    "magnet" selection tool in Photoshop 
-  \item Some methods for solving interval scheduling problems
-  \item Some methods for solving word wrap problems
-  \item Some methods for solving the travelling salesman problem, either
-    exactly (in exponential time) or approximately (e.g. via the bitonic
-    tour) 
-  \item Recursive least squares method
-  \item Beat tracking in music information retrieval
-  \item Adaptive-critic training strategy for artificial neural networks
-  \item Stereo algorithms for solving the correspondence problem used in
-    stereo vision 
-  \item Seam carving (content aware image resizing)
-  \item The Bellman–Ford algorithm for finding the shortest distance in
-    a graph 
-  \item Some approximate solution methods for the linear search problem
-  \item Kadane's algorithm for the maximum subarray problem
+  \begin{minipage}[t]{0.49\linewidth}
+  \begin{itemize}\small\squeeze\raggedright
+  \item Edit distance and \texttt{diff}
+  \item Aligning DNA and protein sequences
+  \item Speech recognition (the Viterbi algorithm)
+  \item Shortest paths (Bellman--Ford, Floyd--Warshall)
+  \item The knapsack problem
+  \end{itemize}
+  \end{minipage}\hfill
+  \begin{minipage}[t]{0.49\linewidth}
+  \begin{itemize}\small\squeeze\raggedright
+  \item Line breaking in \TeX
+  \item Seam carving (resizing images)
+  \item Reinforcement learning (the Bellman equation)
+  \item Planning database queries
+  \item Parsing (the CYK algorithm)
+  \end{itemize}
+  \end{minipage}\pause
+  \begin{itemize}
+  \item (More in the dynamic programming lecture)\pause
   \end{itemize}
 \end{PauseHighLight}
 
@@ -510,7 +479,7 @@
   \begin{itemize}
   \item Look out for problems with linear objectives or where a
     linearisation approximation is acceptable\pause
-  \item These can often be turned in linear programs which can be solved
+  \item These can often be turned into linear programs which can be solved
     efficiently\pause
   \item The constraints have to be linear and the variables take on
     continuous values\pause
@@ -536,7 +505,7 @@
   \begin{itemize}
   \item Backtracking is in many ways a brute force method\pause
   \item It is just a way of exploring a search space\pause
-  \item However, when we solving problems with constraints then we can
+  \item However, when we are solving problems with constraints then we can
     vastly reduce the number of solutions that we visit\pause
   \item Used in many game playing, planning, verification, puzzle
     solving situations\pause
@@ -561,11 +530,11 @@
   \item In 1968 International Master David Levy bet that he would not be
     beaten by a computer in the next decade, a bet he won\pause
   \item He was beaten in 1989 by Deep Thought\pause
-  \item In 1997 Deep Blue beat Gary Kasparov the reigning world
+  \item In 1997 Deep Blue beat Garry Kasparov, the reigning world
     champion\pause
-  \item Modern chess engines such as Deep Rybka and Houdini have a chess
-    rating of around 3200 (c.f. Magnus Carlsen's 2872---the top human
-    player)\pause
+  \item Today's engines (Stockfish; AlphaZero and Leela, which learn by
+    self-play with neural networks and Monte Carlo tree search) are far
+    stronger than any human (Magnus Carlsen's peak rating: 2882)\pause
   \end{itemize}
 \end{PauseHighLight}
 
@@ -597,6 +566,62 @@
 %%%%%%%%%%%%%%%%%%%%%%% Next Slide %%%%%%%%%%%%%%%%%%%%%%%
 
 \begin{slide}
+\section[-1]{Randomised Algorithms}
+\toptarget{randomised}
+
+\begin{PauseHighLight}
+  \begin{itemize}
+  \item Making random choices can make an algorithm fast for \emph{every}
+    input on average, or much simpler\pause
+  \item Quicksort with a random pivot: expected $O(n\log n)$ whatever
+    the input\pause
+  \item Hash tables with randomly chosen hash functions; Bloom filters\pause
+  \item Testing whether a 300-digit number is prime (Miller--Rabin): a
+    tiny, controllable chance of error, used to make RSA keys\pause
+  \item Random restarts and simulated annealing (heuristic search)\pause
+  \end{itemize}
+\end{PauseHighLight}
+
+\end{slide}
+
+%%%%%%%%%%%%%%%%%%%%%%% Next Slide %%%%%%%%%%%%%%%%%%%%%%%
+
+\begin{slide}
+\section[-1]{Algorithms Worth Knowing About}
+
+\begin{PauseHighLight}
+  \begin{itemize}\squeeze
+  \item String search (Knuth--Morris--Pratt, Boyer--Moore): find a
+    pattern of length $m$ in a text of length $n$ in $O(n+m)$\pause
+  \item A$^*$ search: shortest paths guided by an estimate of the
+    remaining distance (route planners, games)\pause
+  \item PageRank: ranking web pages from the links between them (an
+    eigenvector of a huge sparse matrix)\pause
+  \item Public-key cryptography (RSA, elliptic curves) and cryptographic
+    hashing (SHA-256)\pause
+  \item Strassen's matrix multiplication: divide and conquer in
+    $O(n^{2.81})$\pause
+  \item Gradient descent and back-propagation: training neural
+    networks\pause
+  \end{itemize}
+\end{PauseHighLight}
+
+\end{slide}
+
+%%%%%%%%%%%%%%%%%%%%%%% Next Slide %%%%%%%%%%%%%%%%%%%%%%%
+
+\begin{slide}
+\section[-2]{Choosing a Strategy}
+
+\begin{center}
+  \includegraphics[height=14cm]{strategyChart}
+\end{center}
+
+\end{slide}
+
+%%%%%%%%%%%%%%%%%%%%%%% Next Slide %%%%%%%%%%%%%%%%%%%%%%%
+
+\begin{slide}
 \section{Lessons}
 
 \begin{PauseHighLight}
@@ -606,7 +631,7 @@
     common algorithms\pause
   \item However, often you face a new challenge requiring thought\pause
   \item Thinking in terms of strategies and having a feel for time
-    complexity is part of armoury of a professional programmer\pause
+    complexity is part of the armoury of a professional programmer\pause
   \end{itemize}
 \end{PauseHighLight}
 

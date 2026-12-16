@@ -104,6 +104,16 @@ code:
     "random 3-SAT: easy, hard and easy again": sat_phase.cc
   optimisation:
     "TSP: nearest neighbour, 2-opt and simulated annealing": tsp_heuristics.cc
+  linearprog:
+    "LP by trying every vertex (basic solution)": lp_vertices.cc
+  simplex:
+    "the simplex method in dictionary form, and the Klee-Minty cube": simplex.cc
+  strategies:
+    "maximum subarray four ways: brute force, divide and conquer, dynamic programming": max_subarray.cc
+  numerics:
+    "floating-point traps: rounding, summation order, cancellation, instability": numerics_traps.cc
+  bigO:
+    "worst, average and best case: insertion sort and gcd": complexity_cases.cc
   search:
     "n-queens by backtracking": nqueens.cc
 
@@ -138,7 +148,7 @@ lectures:
   - strategies
   - numerics
   - bigO
-  - quiz
+
 
 
 draft_lectures:
@@ -150,7 +160,7 @@ draft_lectures:
   - games
   - others
   - stringology
-
+  - quiz
 
 old_lectures: []
 
@@ -166,19 +176,19 @@ old_lectures: []
 # teaching_weeks is always 12; break weeks do not count towards it.
 # ---------------------------------------------------------------------------
 timetable:
-  year: "2025-26"
-  term_start: 2026-01-26      # <-- CHECK: last year's date
+  year: "2026-27"
+  term_start: 2027-01-25      # <-- CHECK: last year's date
   teaching_weeks: 12
   startweek: 1
 
   slots:
-    - {day: Mon, time: "16:00", location: "02/1089", type: lecture}
-    - {day: Thu, time: "12:00", location: "02/1039", type: lecture}
-    - {day: Thu, time: "14:00", location: "AICE Lab", type: lab}
-    - {day: Fri, time: "14:00", location: "35/1005", type: lecture}
+    - {day: Mon, time: "10:00", location: "29/1101", type: lecture}
+    - {day: Wed, time: "12:00", location: "02/1039", type: lecture}
+    - {day: Thu, time: "10:00", location: "AICE Lab", type: lab}
+    - {day: Fri, time: "11:00", location: "29/1101", type: lecture}
 
   breaks:
-    - {start: 2026-03-23, end: 2026-04-17, name: "Easter"}
+    - {start: 2026-03-22, end: 2026-04-12, name: "Easter"}
 
   bank_holidays:
-    - 2026-05-04
+    - 2027-05-03

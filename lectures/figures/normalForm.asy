@@ -5,6 +5,18 @@ render = 0;
 size(0,320);
 size3(320,IgnoreAspect);
 
+// frames are opaque, so the second sequence (which starts again) hides
+// the first; the white constraint planes fix every frame's size
+int frameNo = 0;
+void shipo() {
+  frame f = currentpicture.fit();
+  frame g;
+  fill(g, box(min(f), max(f)), white);
+  add(g, f);
+  shipout("normalForm-" + string(frameNo), g);
+  ++frameNo;
+}
+
 triple pa = (0.7, 0, 0);
 triple pb = (0, 0.5, 0);
 triple pc = (0, 0, 0.6);
@@ -37,14 +49,14 @@ string toString(triple t) {
 xaxis3(XZ()*"$x_1$", 0, 1, Arrow3);
 yaxis3(YZ()*"$x_2$", 0, 1, Arrow3);
 zaxis3(XZ()*"$x_3$", 0, 1, Arrow3);
-ship();
+shipo();
 label("$\mbox{equality}\atop\mbox{constraint}$",(0.3,0,0.7));
 draw(constraint1);
-ship();
+shipo();
 draw(surface(feasibleRegion), pink+opacity(0.5));
 draw(feasibleRegion);
 label("$\mbox{feasible}\atop\mbox{region}$", (0,0,0));
-ship();
+shipo();
 dot(pa, red+linewidth(5));
 dot(pb, red+linewidth(5));
 dot(pc, red+linewidth(5));
@@ -56,7 +68,7 @@ label("$\mbox{basic feasible}\atop\mbox{points}$", p4, red);
 draw(p4+0.4(pa-p4)--pa, red, Arrow3);
 draw(p4+0.4(pb-p4)--pb, red, Arrow3);
 draw(p4+0.1(pc-p4)--pc, red, Arrow3);
-ship();
+shipo();
 
 
 erase();
@@ -71,13 +83,13 @@ zaxis3(XZ()*"$x_3$", 0, 1, Arrow3);
 draw(constraint1);
 draw(surface(feasibleRegion), pink+opacity(0.5));
 draw(feasibleRegion);
-ship();
+shipo();
 draw(constraint2);
 draw(commonLine);
-ship();
+shipo();
 draw(p1--p2, blue+linewidth(2));
 label("$\mbox{feasible}\atop\mbox{region}$", p3, W, blue);
-ship();
+shipo();
 dot(p1, red+linewidth(5));
 dot(p2, red+linewidth(5));
 label(toString(p1), p1, W, red);
@@ -86,5 +98,5 @@ triple p5 = (0.1,0.25,-0.25);
 label("$\mbox{basic feasible}\atop\mbox{points}$", p5, red);
 draw(p5+0.35(p1-p5)--p1, red, Arrow3);
 draw(p5+0.12(p2-p5)--p2, red, Arrow3);
-ship();
+shipo();
 

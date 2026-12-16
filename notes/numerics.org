@@ -1,0 +1,328 @@
+#+TITLE: AICE1005: Algorithms and Analysis
+#+SUBTITLE: Subsidiary Notes --- Lecture 28: Understand Numerics
+#+SETUPFILE: setup.org
+
+* Keywords
+  * floating point, mantissa, exponent, rounding error, machine precision, overflow, underflow, inf, NaN, cancellation, associativity, truncation error, convergence, bisection, Newton-Raphson, stability, LU decomposition, pivoting, condition number
+
+* Main Points
+
+Discrete algorithms work with exact objects: an integer comparison is
+right or wrong, and a sorted list is sorted.  Numerical algorithms work
+with real numbers, which a computer can only approximate.  Every operation
+can introduce a tiny error, and the art is to stop those errors growing.
+Things that are "obviously true" of real numbers (that $a+b+c$ does not
+depend on the order, that a smaller step is always more accurate) are
+false on a computer.
+
+** Representing Real Numbers
+   * A /floating-point/ number is $\pm m\times 2^{e-t}$, where the
+     /mantissa/ $m$ is a $t$-bit whole number with its top bit set
+     ($2^{t-1}\leq m < 2^t$) and $e$ is the /exponent/.  An IEEE
+     =double= has $t = 53$ and exponents from $-1021$ to $1024$, so it
+     covers about $10^{-308}$ to $1.8\times10^{308}$ with about 16
+     significant decimal digits
+   * The numbers are not evenly spaced: the gap between neighbouring
+     doubles is $2^{-52}\approx2.2\times10^{-16}$ near 1, but 2 near
+     $10^{16}$.  The /relative/ gap is about the same everywhere
+
+     #+ATTR_LATEX: :width 0.8\linewidth
+     #+CAPTION: The numbers a tiny floating-point system (3-bit mantissa, 2-bit exponent) can represent: dense near 0, sparse further out.
+     [[file:figures/numberline-2.pdf]]
+   * Every result is rounded to the nearest representable number, so each
+     operation has a /relative/ error of at most
+     $u = 2^{-53}\approx1.1\times10^{-16}$, the /unit roundoff/.  Measure
+     errors relatively: $|\text{approx} - \text{exact}|/|\text{exact}|$
+   * *Overflow and underflow.*  A result beyond about $1.8\times10^{308}$
+     becomes =inf=; a result below about $10^{-308}$ fades into tiny
+     "subnormal" numbers and then 0.  Then =log(0)= is =-inf=, =1.0/0.0= is
+     =inf=, and =0.0/0.0= is =nan= (not a number).  Nothing crashes: =inf= and
+     =nan= spread silently through every later calculation, so a program
+     can run to the end and print nonsense.  (Integer overflow in C++ is
+     worse: the behaviour is undefined)
+
+** Arithmetic Is Not Quite Arithmetic
+   * $0.1 = \frac{1}{10}$ has no finite binary expansion (just as $\frac13$
+     has no finite decimal one), so the double nearest to 0.1 is
+     0.1000000000000000055511\ldots  As a result =0.1 + 0.2 == 0.3= is
+     false: the sum is 0.30000000000000004
+   * Addition is not associative:
+     \[
+       (0.1 + 0.2) + 0.3 = 0.6000000000000001,\qquad
+       0.1 + (0.2 + 0.3) = 0.6
+     \]
+     and a small number added to a large one can vanish:
+     $(10^{16}+1)-10^{16} = 0$ but $(10^{16}-10^{16})+1 = 1$, because the
+     doubles near $10^{16}$ are 2 apart
+   * Consequences:
+     - never compare doubles with ~==~; test whether they are close,
+       relative to their size: ~abs(x - y) <= 1e-10 * max(abs(x), abs(y))~
+     - the order of a long sum matters.  Adding $\frac1k$ for
+       $k = 1,\ldots,10^7$ in single precision (=float=, about 7 digits)
+       gives 15.40 adding forwards but 16.686 adding backwards; the true
+       value is 16.695.  Forwards, the running total soon becomes so large
+       that $\frac1k$ is less than half its spacing, and adding it changes
+       nothing.  Add the small numbers first (or use /Kahan summation/,
+       which carries the lost low-order part along)
+     - a compiler keeps your order of operations unless you allow it to
+       reorder them (the option =-ffast-math=), which changes results
+   * In a long calculation the rounding errors usually partly cancel (IEEE
+     rounds to nearest, so errors are as likely up as down) and grow like
+     $\sqrt{n}$; but they can also accumulate steadily, and some
+     calculations magnify them
+
+** Losing Precision
+   * *Cancellation.*  Subtracting two nearly equal numbers loses the digits
+     they share.  Each is accurate to about 16 digits, but their
+     difference may have only a few correct digits
+   * *Finite differences.*  $f'(x)\approx(f(x+\epsilon)-f(x-\epsilon))/(2\epsilon)$
+     has a truncation error of about $\epsilon^2|f'''|/6$, which falls as
+     $\epsilon$ shrinks, and a rounding error of about $u|f|/\epsilon$, which
+     grows.  The best compromise is $\epsilon\approx(3u)^{1/3}\approx10^{-5}$;
+     for $\sin$ at 1 the relative error is $5\times10^{-11}$ at
+     $\epsilon = 10^{-6}$ but $7\times10^{-3}$ at $\epsilon = 10^{-14}$
+   * *The quadratic formula.*  For $x^2 + 10^8x + 1 = 0$ the small root is
+     about $-10^{-8}$, but $(-b + \sqrt{b^2-4ac})/(2a)$ subtracts two numbers
+     that agree to 16 digits and gives $-7.45\times10^{-9}$, 25% wrong.
+     Instead compute the large root
+     $x_1 = (-b - \mathrm{sgn}(b)\sqrt{b^2-4ac})/(2a)$, which adds numbers of
+     the same sign, and then $x_2 = c/(a\,x_1)$
+   * *Series.*  $\mathrm{e}^{-20} = \sum_k (-20)^k/k!$ has terms as large as
+     $4\times10^7$ with alternating signs, and in doubles the sum comes out
+     as $6.1\times10^{-9}$ instead of $2.06\times10^{-9}$.  Computing
+     $1/\mathrm{e}^{20}$ (all terms positive) is accurate.  Mathematically
+     equivalent formulas can behave very differently
+   * *Accumulation.*  Taking the square root of 1.6 fifty times and then
+     squaring fifty times gives 1.2840, not 1.6; sixty times gives exactly
+     1 (the square roots reach the double nearest 1, and the information is
+     gone)
+
+** Iterating to a Solution
+   * Many numerical algorithms produce a sequence of better and better
+     approximations, stopping when the change is around the rounding
+     error.  Their running time depends on how fast they converge
+   * *Bisection* for $f(x)=0$ keeps an interval where $f$ changes sign and
+     halves it each step: the error halves each step (/linear/ convergence,
+     about 0.3 decimal digits a step), so 50 steps reach double precision.
+     It always works if $f$ is continuous and changes sign
+   * *Newton--Raphson*, $x^{(i+1)} = x^{(i)} - f(x^{(i)})/f'(x^{(i)})$,
+     follows the tangent.  For $f(x) = x^2-2$ it is
+     $x^{(i+1)} = ((x^{(i)})^2+2)/(2x^{(i)})$.  Near a simple root the number
+     of correct digits doubles each step (/quadratic/ convergence): from 2,
+     it reaches double precision in 5 steps
+
+     #+ATTR_LATEX: :width 0.65\linewidth
+     #+CAPTION: Errors of bisection and Newton--Raphson for \(\sqrt2\): a straight line against a cliff, both stopped by the rounding error of a double.
+     [[file:figures/convergence-3.pdf]]
+   * But only near the root.  For $x^6-1=0$ from $x=0.5$ the first step
+     overshoots to 5.75, and the iterates then fall back slowly, by about a
+     sixth each step, before the quadratic convergence begins.  From a bad
+     start Newton--Raphson can also cycle or diverge, and it slows down at
+     a root where $f'=0$ too.  Practical root finders combine it with
+     bisection
+
+     #+ATTR_LATEX: :width 0.6\linewidth
+     #+CAPTION: Newton--Raphson for \(x^6-1\) from 0.5: a wild first step, then slow progress.
+     [[file:figures/newtonRaphson10-17.pdf]]
+   * *Stopping.*  Demand only what a double can give.  For example, with
+     $x$ the double nearest $\sqrt2$, $x\cdot x - 2$ is about $4\times10^{-16}$,
+     not 0; a loop waiting for $|x^2-2| < 4\times10^{-16}$ may never stop.
+     Stop when the change in $x$ is a small multiple of $u|x|$, or when $x$
+     stops changing
+
+** Series and Truncation Error
+   * Functions such as $\mathrm{e}^x$, $\sin x$ and $\log x$ are computed
+     from series or other approximations.  Stopping after finitely many
+     terms leaves a /truncation error/, which we want around the rounding
+     error.  $\mathrm{e}^x = \sum x^k/k!$ converges fast once $k$ is larger
+     than $|x|$, because $k!$ grows faster than $x^k$
+
+     #+ATTR_LATEX: :width 0.6\linewidth
+     #+CAPTION: The error of the series for \(\mathrm{e}^x\) after \(n\) terms.
+     [[file:figures/expTaylor.pdf]]
+   * $\log 2 = 1 - \frac12 + \frac13 - \cdots$ converges, but slowly: the
+     error after $n$ terms is about $\frac1{2n}$, still $10^{-3}$ after 500
+     terms.  Library functions therefore use different formulas for
+     different arguments (for $\log$, first reduce $x$ to a narrow range
+     using powers of 2)
+
+     #+ATTR_LATEX: :width 0.6\linewidth
+     #+CAPTION: The error of the series for \(\log 2\): after 500 terms it is still \(10^{-3}\).
+     [[file:figures/logTaylor.pdf]]
+
+** Differential Equations and Stability
+   * $\ddot{x} = 2\dot{x} + 3x$ has solutions $c_1\mathrm{e}^{-t} + c_2\mathrm{e}^{3t}$.
+     With $x(0)=1$, $\dot{x}(0)=-1$ the solution is $\mathrm{e}^{-t}$: the
+     growing part is exactly zero
+   * Euler's method steps forward with
+     $x(t+\epsilon)\approx x(t)+\epsilon\dot{x}(t)$ and
+     $\dot{x}(t+\epsilon)\approx\dot{x}(t)+\epsilon\ddot{x}(t)$.  But every
+     step makes a small error, which adds a little of the growing solution
+     $\mathrm{e}^{3t}$, and that then grows by a factor $\mathrm{e}^{3}\approx20$
+     every unit of time.  With $\epsilon = 0.01$ the computed solution follows
+     $\mathrm{e}^{-t}$ until about $t = 10$, then explodes ($6\times10^7$ at
+     $t=20$).  Smaller steps only delay this
+   * This is /instability/: the problem itself amplifies errors, so tiny
+     errors decide the answer.  It shows up startlingly in the experiment:
+     with $\epsilon = 10^{-4}$ the program stayed accurate up to $t = 40$ on
+     one Mac, but compiled with one option changed (whether the compiler
+     may fuse a multiplication and an addition into one rounded operation)
+     it was wrong by $t=20$, and gave $-1.8\times10^{24}$ at $t = 40$.  The
+     cure is a better formulation, not more care with arithmetic: for some
+     problems, for example, one can integrate backwards in time, where the
+     unwanted solution decays instead of growing
+
+     #+ATTR_LATEX: :width 0.6\linewidth
+     #+CAPTION: Euler's method for the lecture's equation: the computed solution leaves \(\mathrm{e}^{-t}\) and grows like \(\mathrm{e}^{3t}\).
+     [[file:figures/stability-5.pdf]]
+
+** Linear Algebra
+   * Solving $\mathbf{A}\mathbf{x} = \mathbf{b}$ is the most common task in
+     scientific computing.  Do not compute $\mathbf{A}^{-1}$: instead factor
+     $\mathbf{A} = \mathbf{L}\mathbf{U}$ (lower times upper triangular) by
+     Gaussian elimination.  This is still $\Theta(n^3)$, about $\frac23 n^3$
+     operations, a third of the work of inverting; then each solve is two
+     triangular back-substitutions, $\Theta(n^2)$.  The lecture's example:
+     \begin{equation*}
+       \begin{pmatrix} 4 & 2 & 6 \\ 3 & 5 & 9 \\ 1 & 2 & 3 \end{pmatrix}
+       =
+       \begin{pmatrix} 1 & 0 & 0 \\ \frac34 & 1 & 0 \\ \frac14 & \frac37 & 1 \end{pmatrix}
+       \begin{pmatrix} 4 & 2 & 6 \\ 0 & \frac72 & \frac92 \\ 0 & 0 & -\frac37 \end{pmatrix}
+     \end{equation*}
+   * *Pivoting.*  Dividing by a small pivot magnifies rounding errors, so
+     the rows are swapped to put the largest available number in the pivot
+     position (partial pivoting).  Every library does this
+   * *Iterative refinement.*  Given a computed $\hat{\mathbf{x}}$, the
+     residual $\mathbf{r} = \mathbf{A}\hat{\mathbf{x}}-\mathbf{b}$ (best
+     computed in higher precision) satisfies
+     $\mathbf{A}(\hat{\mathbf{x}}-\mathbf{x}) = \mathbf{r}$, so solve
+     $\mathbf{A}\boldsymbol{\delta} = \mathbf{r}$ with the same $\mathbf{L}$ and
+     $\mathbf{U}$ (cheap) and use $\hat{\mathbf{x}}-\boldsymbol{\delta}$
+   * *Conditioning.*  If $\mathbf{b}$ has an error $\delta\mathbf{b}$, the
+     answer changes by $\delta\mathbf{x} = \mathbf{A}^{-1}\delta\mathbf{b}$, and
+     \[
+       \frac{\|\delta\mathbf{x}\|}{\|\mathbf{x}\|}
+       \leq \kappa(\mathbf{A})\,\frac{\|\delta\mathbf{b}\|}{\|\mathbf{b}\|},
+       \qquad \kappa(\mathbf{A}) = \|\mathbf{A}\|\,\|\mathbf{A}^{-1}\|
+     \]
+     The /condition number/ $\kappa$ says how much the problem magnifies
+     relative errors.  For
+     $\mathbf{A} = \bigl(\begin{smallmatrix}1&1\\1&1.0001\end{smallmatrix}\bigr)$,
+     $\kappa\approx4\times10^4$: with $\mathbf{b} = (2, 2.0001)$ the solution
+     is $(1,1)$, but changing $b_2$ by $10^{-4}$ moves it to $(0,2)$.  No
+     algorithm can fix this: ill-conditioning belongs to the problem, not
+     to the rounding.  With $\kappa\approx10^k$, expect to lose about $k$ of
+     the 16 digits
+
+** What To Do
+   * Use well-tested libraries (LAPACK, Eigen, NumPy/SciPy) rather than
+     writing your own numerical code, and read what they say about
+     accuracy
+   * Avoid subtracting nearly equal numbers; prefer formulas that add
+     quantities of the same sign
+   * Compare with a tolerance, not ~==~
+   * Check results: compute a residual, try another step size, or compare
+     single and double precision.  If changing something that should not
+     matter changes the answer, the problem may be ill-conditioned or the
+     method unstable
+
+* Further Reading
+  * W. H. Press, S. A. Teukolsky, W. T. Vetterling and B. P. Flannery,
+    /Numerical Recipes/ (3rd edition, 2007): the issues, with code
+  * D. Goldberg, "What every computer scientist should know about
+    floating-point arithmetic", /ACM Computing Surveys/ *23*, 5--48 (1991)
+  * N. J. Higham, /Accuracy and Stability of Numerical Algorithms/ (2nd
+    edition, 2002): the authoritative treatment
+
+* Exercises
+
+** Spacing
+   * The doubles between 1 and 2 are spaced $2^{-52}$ apart.  How far apart
+     are they between $2^{52}$ and $2^{53}$, and between $2^{53}$ and
+     $2^{54}$?  Explain why $(10^{16}+1)-10^{16}=0$
+
+** Summing
+   * You must add a million positive numbers of very different sizes.  In
+     which order should you add them, and why?
+
+** The best step
+   * The central difference has truncation error about $\epsilon^2|f'''|/6$
+     and rounding error about $u|f|/\epsilon$.  Taking $|f'''|\approx|f|$,
+     find the $\epsilon$ that minimises their sum
+
+** Division without dividing
+   * Show that Newton--Raphson for $f(x) = a - 1/x$ gives
+     $x^{(i+1)} = x^{(i)}(2 - a\,x^{(i)})$, which needs no division.  Run it
+     by hand for $a = 3$ from $x = 0.3$
+
+** LU by hand
+   * Factor $\bigl(\begin{smallmatrix}2&1\\4&5\end{smallmatrix}\bigr)$ as
+     $\mathbf{L}\mathbf{U}$ and use it to solve
+     $\mathbf{A}\mathbf{x} = (3, 9)$
+
+** An ill-conditioned matrix
+   * Solve $x + y = 2$, $x + 1.0001\,y = 2.0001$, then change the second
+     right-hand side to 2.0002 and solve again.  What does this say about
+     the matrix?
+
+* Experiments
+  * *Floating-point traps.*  Download =numerics_traps.cc=:
+    #+begin_example
+      g++ -std=c++17 -O2 numerics_traps.cc -o numerics_traps
+      ./numerics_traps
+    #+end_example
+    It shows each trap in these notes: =0.1 + 0.2=, non-associativity,
+    summing $1/k$ forwards and backwards in =float=, the finite-difference
+    table, the textbook and stable quadratic formulas, bisection against
+    Newton--Raphson, and Euler's method going unstable.  Try compiling
+    with =-ffp-contract=off= (or =-ffast-math=) and compare the Euler
+    results
+
+* Answers
+
+** Spacing
+   * Between $2^{52}$ and $2^{53}$ the spacing is 1; between $2^{53}$ and
+     $2^{54}$ it is 2 (the spacing is $2^{e-53}$ for numbers in
+     $[2^{e-1}, 2^e)$).  $10^{16}$ lies between $2^{53}\approx9\times10^{15}$
+     and $2^{54}$, so $10^{16}+1$ is exactly halfway between two doubles and
+     rounds (to even) back to $10^{16}$
+
+** Summing
+   * Smallest first.  Adding a small number to a large running total loses
+     its low-order digits; adding the small ones together first lets their
+     sum grow large enough to count.  (Better still, Kahan summation, or
+     adding in pairs as a tree)
+
+** The best step
+   * Minimise $\epsilon^2/6 + u/\epsilon$: the derivative $\epsilon/3 - u/\epsilon^2$
+     is zero at $\epsilon = (3u)^{1/3}\approx7\times10^{-6}$, where the error is
+     about $2\times10^{-11}$ relative; this matches the table's best entry
+     at $\epsilon = 10^{-6}$
+
+** Division without dividing
+   * $f' = 1/x^2$, so $x - (a - 1/x)x^2 = x - a x^2 + x = x(2 - ax)$.  From
+     0.3: 0.33, 0.3333, 0.33333333, 0.3333333333333333: the number of
+     correct digits doubles each step.  (Computers have used this to
+     divide)
+
+** LU by hand
+   * $\mathbf{L} = \bigl(\begin{smallmatrix}1&0\\2&1\end{smallmatrix}\bigr)$,
+     $\mathbf{U} = \bigl(\begin{smallmatrix}2&1\\0&3\end{smallmatrix}\bigr)$.
+     Forward: $y_1 = 3$, $y_2 = 9 - 2\times3 = 3$.  Back: $3x_2 = 3$ so
+     $x_2 = 1$, and $2x_1 + 1 = 3$ so $x_1 = 1$
+
+** An ill-conditioned matrix
+   * The first gives $(1,1)$; the second $(0,2)$.  A change of $10^{-4}$ in
+     the data changed the answer by 1: the matrix is ill-conditioned
+     ($\kappa\approx4\times10^4$), because its two rows are nearly parallel
+
+** Experiments
+   * On an arm64 Mac with clang: 15.403683 forwards and 16.686031 backwards
+     against 16.695311; the textbook root $-7.45\times10^{-9}$ against
+     $-10^{-8}$; bisection 50 steps, Newton--Raphson about 6.  Euler with
+     step $10^{-2}$ and $10^{-3}$ explodes by $t=20$.  With step $10^{-4}$ the
+     default build stays accurate up to $t=40$, but with
+     =-ffp-contract=off= it is wrong by $t=20$: the computer's rounding
+     decides the answer of an unstable calculation
+
+* COMMENT [[file:bigO.org][Next]]

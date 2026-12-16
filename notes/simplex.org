@@ -1,0 +1,358 @@
+#+TITLE: AICE1005: Algorithms and Analysis
+#+SUBTITLE: Subsidiary Notes --- Lecture 26: Solving Linear Programs
+#+SETUPFILE: setup.org
+
+* Keywords
+  * simplex method, basic and non-basic variables, dictionary, restricted normal form, tableau, pivot, ratio test, degeneracy, Bland's rule, phase one, Klee-Minty, interior point method, maximum flow, minimum cut, linear assignment, Hungarian algorithm
+
+* Main Points
+
+The simplex method walks from vertex to vertex of the feasible region,
+always improving the objective, until no neighbouring vertex is better.
+Because the region is convex, that vertex is optimal.  The algorithm
+itself is just careful bookkeeping of a set of linear equations, and it
+is easiest to understand on a small example worked by hand, which these
+notes do in full.
+
+** Vertices and Basic Variables
+   * In normal form we have $n$ variables, $m$ equality constraints
+     $\mathbf{A}\mathbf{x} = \mathbf{b}$, and $n$ non-negativity
+     constraints $x_i\geq0$ (some of the variables are slack variables).
+     With slack variables $n > m$ automatically
+   * A vertex of the feasible region in $n$ dimensions needs $n$ tight
+     constraints: the $m$ equalities and at least $n-m$ of the
+     $x_i \geq 0$.  So at a vertex at least $n-m$ variables are zero: these
+     are the /non-basic/ variables; the other $m$ are /basic/
+
+** The Dictionary
+   * At a vertex, write $f$ and each basic variable in terms of the
+     non-basic variables.  This is the /restricted normal form/, also
+     called a /dictionary/.  Setting the non-basic variables to zero, we
+     read off the vertex and the value of $f$ there
+   * The example (from the notes of the last lecture): a workshop makes
+     chairs ($x_1$, profit 30) and tables ($x_2$, profit 50) from 40 units
+     of wood ($2x_1 + 4x_2 \leq 40$) and 36 hours ($3x_1 + 2x_2 \leq 36$).
+     With slack variables $x_3$ (unused wood) and $x_4$ (unused hours) the
+     starting dictionary is
+     \begin{align*}
+       f   &= 0 + 30x_1 + 50x_2 \\
+       x_3 &= 40 - 2x_1 - 4x_2 \\
+       x_4 &= 36 - 3x_1 - 2x_2
+     \end{align*}
+     At the vertex $x_1 = x_2 = 0$: $x_3 = 40$, $x_4 = 36$, $f = 0$.  This
+     is a vertex because every constraint is $\leq$ with a non-negative
+     right-hand side; otherwise phase one (below) is needed first
+
+** One Simplex Step
+   1. *Choose the entering variable*: a non-basic variable with a positive
+      coefficient in $f$.  Raising it from 0 improves $f$.  Dantzig's rule
+      takes the largest coefficient
+   2. *Ratio test*: raise it until the first basic variable reaches 0.
+      Each basic variable whose coefficient is negative sets a limit
+      (constant over minus the coefficient); the smallest limit wins, and
+      that basic variable /leaves/.  Taking the smallest keeps every
+      variable non-negative
+   3. *Pivot*: solve the leaving variable's equation for the entering
+      variable, and substitute it into $f$ and every other equation
+   4. Repeat.  If no coefficient in $f$ is positive, stop.  Then
+      $f = \text{constant} - \sum_j d_j x_j$ with every $d_j \geq 0$ and
+      every $x_j \geq 0$, so no feasible point has $f$ larger than the
+      constant: the current vertex is optimal.  This one line is the whole
+      proof of optimality
+
+** The Worked Example
+   * *Step 1.*  In $f = 30x_1 + 50x_2$ both coefficients are positive;
+     Dantzig's rule picks $x_2$ (50).  Raising $x_2$ with $x_1 = 0$:
+     $x_3 = 40 - 4x_2 \geq 0$ needs $x_2 \leq 10$, and
+     $x_4 = 36 - 2x_2 \geq 0$ needs $x_2 \leq 18$.  The smaller limit is 10,
+     so $x_3$ leaves.  Solve its equation for $x_2$:
+     \[
+       x_2 = 10 - \tfrac12 x_1 - \tfrac14 x_3
+     \]
+     and substitute:
+     \begin{align*}
+       f   &= 500 + 5x_1 - \tfrac{25}{2}x_3 \\
+       x_2 &= 10 - \tfrac12 x_1 - \tfrac14 x_3 \\
+       x_4 &= 16 - 2x_1 + \tfrac12 x_3
+     \end{align*}
+     We are at the vertex $(x_1, x_2) = (0, 10)$ (all tables), with
+     $f = 500$
+
+     #+ATTR_LATEX: :width 0.85\linewidth
+     #+CAPTION: The first step in the lecture's animation: \(x_2\) enters (blue), and \(x_3\) reaches zero first (red).
+     [[file:figures/simplexSteps-2.pdf]]
+   * *Step 2.*  Only $x_1$ has a positive coefficient (5): each chair now
+     adds 5 to the profit, once the wood it uses is taken from tables.
+     Limits: $x_2 = 10 - \tfrac12 x_1 \geq 0$ needs $x_1 \leq 20$, and
+     $x_4 = 16 - 2x_1 \geq 0$ needs $x_1 \leq 8$.  So $x_4$ leaves, with
+     $x_1 = 8 + \tfrac14 x_3 - \tfrac12 x_4$, giving
+     \begin{align*}
+       f   &= 540 - \tfrac{45}{4}x_3 - \tfrac52 x_4 \\
+       x_1 &= 8 + \tfrac14 x_3 - \tfrac12 x_4 \\
+       x_2 &= 6 - \tfrac38 x_3 + \tfrac14 x_4
+     \end{align*}
+   * *Stop.*  No coefficient in $f$ is positive, so $f = 540$ at
+     $(8, 6)$ is optimal: 8 chairs and 6 tables, using all the wood and
+     all the hours.  The coefficients have a meaning: an extra unit of
+     wood (raising $x_3$ above zero is like having one unit less) is worth
+     $\tfrac{45}{4} = 11.25$, and an extra hour $2.50$.  These are the
+     /shadow prices/, and they are the solution of the /dual/ program
+
+     #+ATTR_LATEX: :width 0.85\linewidth
+     #+CAPTION: The last frame of the animation: the path \((0,0)\to(0,10)\to(8,6)\).
+     [[file:figures/simplexSteps-7.pdf]]
+
+** The Tableau
+   * A program stores only the numbers of the dictionary: one row for $f$
+     and one per basic variable, one column for the constants and one per
+     non-basic variable.  The three tableaux of the example are
+     #+ATTR_LATEX: :align c|r|rr
+     |         | const |  $x_1$ |  $x_2$ |
+     |---------+-------+--------+--------|
+     | $f$     |     0 |     30 |     50 |
+     | $x_3$   |    40 |   $-2$ |   $-4$ |
+     | $x_4$   |    36 |   $-3$ |   $-2$ |
+
+     #+ATTR_LATEX: :align c|r|rr
+     |         | const |               $x_1$ |               $x_3$ |
+     |---------+-------+---------------------+---------------------|
+     | $f$     |   500 |                   5 | $-\tfrac{25}{2}$    |
+     | $x_2$   |    10 | $-\tfrac12$         | $-\tfrac14$         |
+     | $x_4$   |    16 |                $-2$ | $\tfrac12$          |
+
+     #+ATTR_LATEX: :align c|r|rr
+     |         | const |               $x_3$ |              $x_4$ |
+     |---------+-------+---------------------+--------------------|
+     | $f$     |   540 | $-\tfrac{45}{4}$    | $-\tfrac52$        |
+     | $x_1$   |     8 | $\tfrac14$          | $-\tfrac12$        |
+     | $x_2$   |     6 | $-\tfrac38$         | $\tfrac14$         |
+   * A pivot swaps one row label with one column label and recomputes
+     every entry: $O(mn)$ work.  (Many books write the constraint rows
+     with the opposite signs, as $x_B + \ldots = b$; the bookkeeping is the
+     same)
+
+** Things That Can Go Wrong
+   * *Unbounded.*  If the entering variable's column has no negative
+     entry, no basic variable ever reaches zero as it rises: $f$ grows
+     without limit
+   * *Degenerate vertices.*  A basic variable may already be zero.  The
+     ratio test then allows a step of length 0: the pivot changes the
+     dictionary but not the vertex or $f$.  With an unlucky choice of
+     entering variables the method can return to a dictionary it has
+     already seen and /cycle/ for ever.  /Bland's rule/ (enter the
+     lowest-numbered variable with a positive coefficient, and break ties
+     in the ratio test by the lowest number) never cycles
+   * *No starting vertex.*  With $\geq$ or $=$ constraints, or negative
+     right-hand sides, $\mathbf{x} = \mathbf{0}$ may be infeasible.  /Phase
+     one/ first makes every $b_k \geq 0$ (multiplying equations by $-1$),
+     then adds an artificial variable $\xi_k \geq 0$ to each equation,
+     $\xi_k + \sum_i A_{ki} x_i = b_k$, so that $\mathbf{x}=\mathbf{0}$,
+     $\xi_k = b_k$ is a vertex of the enlarged problem.  The simplex method
+     then minimises $\sum_k \xi_k$.  If the minimum is above zero the
+     original problem is infeasible; if it is zero, the final vertex gives
+     a starting vertex for the real problem (phase two)
+
+** How Fast?
+   * Each pivot costs $O(mn)$.  In practice the number of pivots is
+     typically a small multiple of $m$, and the method is very fast
+   * But the worst case is exponential.  Klee and Minty (1972) built a
+     squashed cube in $N$ dimensions on which Dantzig's rule visits all
+     $2^N$ vertices (the experiment shows it).  Other pivot rules,
+     including Bland's, have their own bad examples, and no pivot rule is
+     known to be polynomial.  /Smoothed analysis/ (Spielman and Teng, 2004)
+     goes some way to explaining the good behaviour in practice: for one
+     pivot rule (the "shadow vertex" rule), a problem whose data has been
+     randomly perturbed needs only polynomially many pivots on average
+   * Linear programming /is/ solvable in polynomial time: Khachiyan's
+     ellipsoid method (1979) proved it, and Karmarkar's /interior point
+     method/ (1984) made it practical.  Interior point methods move through
+     the inside of the region towards the optimum; on very large problems
+     they compete with, and often beat, the simplex method.  Industrial
+     solvers use the /revised/ simplex method (which keeps a factorisation
+     of the basis rather than the whole tableau, and exploits sparsity)
+     alongside interior point methods
+
+** Maximum Flow
+   * A directed graph with a source $s$, a sink $t$ and a capacity
+     $c(i,j)$ on each edge.  Choose flows $0\leq f(i,j)\leq c(i,j)$ so that
+     at every other vertex what flows in flows out, and maximise the flow
+     leaving $s$.  This is a linear program, and with whole-number
+     capacities every vertex of its feasible region is a whole-number flow,
+     so the simplex method returns one
+   * A /cut/ splits the vertices into a part containing $s$ and a part
+     containing $t$; its capacity is the total capacity of the edges from
+     the first part to the second.  Every unit of flow must cross every
+     cut, so no flow exceeds any cut.  The /max-flow min-cut theorem/ says
+     the largest flow equals the smallest cut (an instance of LP duality)
+
+     #+ATTR_LATEX: :width 0.6\linewidth
+     #+CAPTION: The haggis network: a maximum flow of 8 crates (flow/capacity in blue) and a cut of capacity \(3+2+3 = 8\) (red), which proves no larger flow exists.
+     [[file:figures/maxFlow-2.pdf]]
+   * The Ford--Fulkerson method repeatedly finds a path from $s$ to $t$
+     with spare capacity (allowing flow to be sent backwards along edges
+     that already carry some) and pushes flow along it.  With whole-number
+     capacities it takes $O(|\mathcal{E}|\, f_{\max})$ time; choosing
+     shortest paths (Edmonds and Karp) gives $O(|\mathcal{V}|\,|\mathcal{E}|^2)$
+
+** Linear Assignment
+   * Assign $n$ agents to $n$ tasks, one each, minimising the total cost
+     $\sum c(a,t)$.  As a linear program: $x_{a,t}\geq0$ with each row and
+     each column of $x$ summing to 1.  There is no need to insist on
+     $x_{a,t}\in\{0,1\}$: every vertex of this region is an assignment
+     (a theorem of Birkhoff and von Neumann), so the simplex method returns
+     one
+
+     #+ATTR_LATEX: :width 0.25\linewidth
+     #+CAPTION: Linear assignment: each agent (left) is matched to one task (right).
+     [[file:figures/linear_assignment.pdf]]
+   * *The Hungarian algorithm* (Kuhn, 1955, building on the work of the
+     Hungarian mathematicians Kőnig and Egerváry) is the classic special
+     algorithm.  It adjusts a "price" for each agent and task until a
+     complete assignment using only zero-reduced-cost pairs exists; with
+     later improvements it takes $O(n^3)$ time
+   * *What is used today.*  The Hungarian algorithm is now mostly of
+     historical and teaching interest; it is not what a library calls.
+     - /Exact, and faster in practice/: shortest augmenting path methods,
+       especially Jonker and Volgenant's (1987).  The worst case is still
+       $O(n^3)$, but they are usually much faster; SciPy's
+       =linear_sum_assignment= uses a variant.  Bertsekas' /auction
+       algorithm/ (from 1979), in which tasks are bid for and prices rise,
+       is easy to run in parallel and is exact for whole-number costs when
+       the bidding increment is small enough
+     - /Fast approximations/: stopping the auction algorithm with a large
+       increment gives an assignment within a known distance of the
+       optimum.  /Sinkhorn iterations/ (popular in machine learning since
+       Cuturi, 2013) solve an "entropy-regularised" version by repeatedly
+       rescaling the rows and columns of a matrix, $O(n^2)$ work per sweep
+       and ideal for GPUs; the result is a "soft" assignment that is close
+       to optimal and is rounded to a real one.  For maximising total
+       weight, simply taking the best remaining pair each time (greedy)
+       gets at least half the optimum
+     - /In theory/: minimum-cost flow, which includes assignment, can now
+       be solved exactly in almost-linear time (Chen, Kyng, Liu, Peng,
+       Probst Gutenberg and Sachdeva, 2022), a landmark result but not
+       (yet) a practical algorithm
+
+** Quadratic Programming
+   * Linear constraints with a quadratic objective.  If the objective is
+     convex (bowl-shaped, as in least squares or support vector machines)
+     it can be solved in polynomial time, by interior point methods or
+     simplex-like active-set methods.  Without convexity it is NP-hard
+
+* Further Reading
+  * V. Chvátal, /Linear Programming/ (1983): the dictionary form used in
+    these notes, with many worked examples
+  * T. H. Cormen, C. E. Leiserson, R. L. Rivest and C. Stein,
+    /Introduction to Algorithms/: the chapters on linear programming and
+    maximum flow
+  * J. Matoušek and B. Gärtner, /Understanding and Using Linear
+    Programming/ (2007): the simplex method, duality, and why it is fast
+    in practice
+
+* Exercises
+
+** Pricier chairs
+   * Change the chair profit to 80 (so $f = 80x_1 + 50x_2$) and run the
+     simplex method by hand from $x_1 = x_2 = 0$.  Which variable enters
+     first, which leaves, and where does it stop?
+
+** The other way round
+   * In the worked example, suppose at the first step we choose $x_1$ to
+     enter instead (it also has a positive coefficient).  Follow the method
+     to the end.  Does it reach the same optimum?  In how many steps?
+
+** Spotting unboundedness
+   * Maximise $x_1 + x_2$ subject to $x_1 - x_2 \leq 1$.  Write the starting
+     dictionary and show how the simplex method detects that the problem is
+     unbounded
+
+** Phase one
+   * The constraints $x_1 + x_2 \geq 2$ and $x_1 \leq 3$ (with
+     $x_1, x_2 \geq 0$) do not allow $x_1 = x_2 = 0$.  Write them in normal
+     form, and describe the phase-one problem.  Find a feasible vertex by
+     inspection
+
+** A minimum cut
+   * In the haggis network find a cut of capacity 8, and explain why that
+     proves the flow of 8 is maximal
+
+** A small assignment
+   * Three taxis $a, b, c$ and three clients have costs
+     #+ATTR_LATEX: :align c|ccc
+     |     | 1 | 2 | 3 |
+     |-----+---+---+---|
+     | $a$ | 4 | 1 | 3 |
+     | $b$ | 2 | 0 | 5 |
+     | $c$ | 3 | 2 | 2 |
+     Find the cheapest assignment by trying all $3! = 6$.  How many would
+     there be for 20 taxis?
+
+* Experiments
+  * *The simplex method.*  Download =simplex.cc=:
+    #+begin_example
+      g++ -std=c++17 -O2 simplex.cc -o simplex
+      ./simplex
+      ./simplex 12
+    #+end_example
+    With no argument it solves the chairs-and-tables problem and prints
+    each dictionary: compare with these notes (it prints decimals).  With
+    an argument $N$ it builds the Klee--Minty cube in $N$ dimensions and
+    counts the pivots taken with Dantzig's rule and with Bland's rule.
+    Plot the counts against $N$.  Then multiply each number in the cube's
+    data by a random factor close to 1 and count again
+
+* Answers
+
+** Pricier chairs
+   * $x_1$ enters (80 > 50).  Limits: $x_3 = 40 - 2x_1$ allows 20,
+     $x_4 = 36 - 3x_1$ allows 12, so $x_4$ leaves:
+     $x_1 = 12 - \tfrac23 x_2 - \tfrac13 x_4$ and
+     $f = 960 - \tfrac{10}{3}x_2 - \tfrac{80}{3}x_4$.  No positive
+     coefficient: the optimum is 12 chairs and no tables, profit 960, after
+     a single pivot
+
+** The other way round
+   * $x_1$ enters; $x_4$ leaves at $x_1 = 12$, giving
+     $x_1 = 12 - \tfrac23 x_2 - \tfrac13 x_4$ and
+     $f = 360 + 30x_2 - 10x_4$.  Now $x_2$ enters; $x_3 = 16 - \tfrac83 x_2 + \tfrac23 x_4$
+     allows $x_2 = 6$ and $x_1$ allows 18, so $x_3$ leaves, and we reach
+     $(8,6)$ with $f = 540$: the same optimum, also in two steps, but by
+     the other route round the region, $(0,0)\to(12,0)\to(8,6)$
+
+** Spotting unboundedness
+   * $f = x_1 + x_2$, $x_3 = 1 - x_1 + x_2$.  $x_1$ enters (Bland: lowest
+     number) and $x_3$ leaves at $x_1 = 1$: $x_1 = 1 + x_2 - x_3$ and
+     $f = 1 + 2x_2 - x_3$.  Now $x_2$ has a positive coefficient, but its
+     coefficient in the only constraint row is $+1$: raising $x_2$ never
+     drives a basic variable to zero, so $f$ is unbounded
+
+** Phase one
+   * $x_1 + x_2 - x_3 = 2$ and $x_1 + x_4 = 3$ with surplus $x_3$ and slack
+     $x_4$; at $x_1=x_2=0$ we would need $x_3 = -2$.  Add an artificial
+     $\xi \geq 0$: $\xi + x_1 + x_2 - x_3 = 2$, start from $\xi = 2$, $x_4 = 3$,
+     and minimise $\xi$.  A feasible vertex is $(x_1, x_2) = (2, 0)$ (then
+     $x_3 = 0$, $x_4 = 1$), or $(0, 2)$
+
+** A minimum cut
+   * Put $S, A, C, D$ on one side and $B, T$ on the other.  The edges
+     crossing from the first side to the second are $S\to B$ (3), $C\to T$
+     (2) and $D\to T$ (3), total 8.  Every crate must cross the cut, so no
+     flow can exceed 8; the flow of 8 is therefore maximal
+
+** A small assignment
+   * The six costs are $a1+b2+c3 = 6$, $a1+b3+c2 = 11$, $a2+b1+c3 = 5$,
+     $a2+b3+c1 = 9$, $a3+b1+c2 = 7$, $a3+b2+c1 = 6$.  The cheapest is $a\to2$,
+     $b\to1$, $c\to3$, cost 5.  With 20 taxis there are
+     $20! \approx 2.4\times10^{18}$ assignments, so trying them all is
+     hopeless, but an $O(n^3)$ algorithm needs only about 8000 steps
+
+** Experiments
+   * Dantzig's rule takes $2^N - 1$ pivots on the Klee--Minty cube: 7, 31,
+     255 and 4095 for $N = 3$, 5, 8 and 12, visiting every vertex.  Bland's
+     rule takes fewer here (5, 15, 67, 465) but is exponential on other
+     examples.  The long path is robust: with $N = 10$, changing every
+     number by about 1% at random still gave 1023 pivots in 20 out of 20
+     trials; changes of about 10% cut the median to about 200.  (Smoothed
+     analysis is about a different pivot rule)
+
+* COMMENT [[file:strategies.org][Next]]
